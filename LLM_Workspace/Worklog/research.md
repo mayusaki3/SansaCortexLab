@@ -1,6 +1,6 @@
 # SansaCortexLab — Worklog
 
-更新日: 2026-12-17
+更新日: 2026-12-21
 
 ## 現在工程
 プロジェクト目的および対象範囲の確定。HLDocS共通仕様14要素をGitHub mainから取得済み。公開目次上の最新版はv0.6.1-preview。
@@ -136,6 +136,15 @@
 - MM-07: 固有記憶・共有記憶の双方に適用する。
 - 具体的な期間、評価方法、忘却条件、登録・更新・削除権限は未確定。MM番号は整理用。
 
+## Azure検証環境の確定事項・進捗
+- 利用者承認によりAzureを採用。チャットからGitHub Actionsを経由して検証する構成を目指す。
+- AZ-01: Japan EastのSKU・クォータ確認済み。AZ-02: rg-sansacortexlab-dev作成済み。
+- AZ-03: Standard_B2ms CPU VM（vm-sansacortexlab-cpu）、Ubuntu 24.04 LTS、64 GiB Standard SSD、専用VNet/subnet/NSG/NIC/Public IP構成。インターネットからの新規着信を拒否。Run Command、DNS、GitHub HTTPS疎通確認済み。OS・実行ユーザーの詳細確認は出力切り詰めにより保留。VM割り当て解除確認済み。
+- AZ-04-B～D: ユーザー割り当てマネージドID id-sansacortexlab-github と develop 限定のOIDCフェデレーション資格情報 fic-sansacortexlab-develop を作成・確認済み。
+- AZ-04-E/F: C案採用。SansaCortexLab VM Test Operator カスタムロール（VM read、instanceView/read、start/action、deallocate/action、runCommand/action）をCPU VM単体に割り当て、定義と直接割り当てを確認済み。Run CommandはVM内の特権実行能力を持つ。
+- AZ-04-G: 利用者報告によりSecrets 3項目（AZURE_CLIENT_ID、AZURE_TENANT_ID、AZURE_SUBSCRIPTION_ID）、Variables 2項目（AZURE_RESOURCE_GROUP、AZURE_CPU_VM_NAME）の登録完了。値の有効性は未検証。
+- AZ-04-H: OIDC認証と読み取り専用VM情報取得の検証を次に行う。mainは変更しない。GPU VM未作成。認証識別子の実値は公開作業記録に記載しない。
+
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
 - 初期実装範囲、モデル選定、外部知識方式、専門家構成、評価指標、ライセンス。
@@ -148,9 +157,10 @@
 - HLDocS: https://github.com/mayusaki3/HLDocS/tree/main/docs/ja-JP/仕様
 
 ## 最新検証結果
-モデルの技術検証は未実施。
+モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
+AZ-04-Hの認証テスト設計・実施を先行する。
 専門家AI内部の生成系・評価系の機能分担を検討する。記憶の保持期間、共有範囲、更新権限の検討は保留中。その後、初期実装範囲と開発優先順位を検討する。日英READMEおよび必要な文書を整備する。
 
 ## 次成果物
