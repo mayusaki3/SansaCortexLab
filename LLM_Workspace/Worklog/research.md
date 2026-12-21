@@ -150,6 +150,9 @@
 - AZ-04-H3: 利用者承認済み。ワークフロー .github/workflows/azure-oidc-verification.yml、要求 verification/azure/oidc/request.json（schema_version、request_id）。developの要求ファイル変更で起動、GitHub-hosted Ubuntu、contents: read、id-token: write、5分タイムアウト、同一検証の並列実行禁止、VM状態変更・任意コマンド入力・PR起動なし。ログ、Job Summary、JSON Artifact、Job終了状態で結果を取得する。読み取り専用はワークフロー上の制限でありRBACによる強制ではない。
 - 次工程: AZ-04-H4テストケース定義の確認。Actionsのバージョン・SHAは未選定。
 
+- AZ-04-H4: 利用者承認済み。静的検証 S01～S10（YAML、ブランチ、パス、権限、OIDC、タイムアウト、同時実行、変更処理なし、任意コマンドなし、認証情報出力なし）、要求形式 R01～R11（正常、JSON不正、欠落、バージョン欠落・未対応・型不正、ID欠落・空・型不正、未知フィールド、不正ID）、Azure接続 A01～A13（認証、tenant、subscription、主体、VM取得、名前、RG、サイズ、OS、イメージ、provisioning、開始時・終了時電源状態）、結果出力 O01～O11（番号、集計、JSON、要求ID、Summary、Artifact、成功・失敗終了、認証失敗時SKIP、後処理、トークン非出力）の計45件。全件PASS、単体ステートメント・分岐カバレッジ100%、VM状態変更なし、認証情報漏洩なし、main変更なし、ChatGPTから結果取得・判定可能を総合合格条件とする。異常系は可能な限りモックを利用する。
+- 次工程: AZ-04-H5実装準備、テストコード作成を実装より先行する。
+
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
 - 初期実装範囲、モデル選定、外部知識方式、専門家構成、評価指標、ライセンス。
