@@ -153,6 +153,9 @@
 - AZ-04-H4: 利用者承認済み。静的検証 S01～S10（YAML、ブランチ、パス、権限、OIDC、タイムアウト、同時実行、変更処理なし、任意コマンドなし、認証情報出力なし）、要求形式 R01～R11（正常、JSON不正、欠落、バージョン欠落・未対応・型不正、ID欠落・空・型不正、未知フィールド、不正ID）、Azure接続 A01～A13（認証、tenant、subscription、主体、VM取得、名前、RG、サイズ、OS、イメージ、provisioning、開始時・終了時電源状態）、結果出力 O01～O11（番号、集計、JSON、要求ID、Summary、Artifact、成功・失敗終了、認証失敗時SKIP、後処理、トークン非出力）の計45件。全件PASS、単体ステートメント・分岐カバレッジ100%、VM状態変更なし、認証情報漏洩なし、main変更なし、ChatGPTから結果取得・判定可能を総合合格条件とする。異常系は可能な限りモックを利用する。
 - 次工程: AZ-04-H5実装準備、テストコード作成を実装より先行する。
 
+- AZ-04-H5-01～02: 利用者承認済み。Python 3.12、pytest、pytest-cov、PyYAML、actionlint、Azure CLI、unittest.mockを使用。verification/azure/oidc/ に verify.py、requirements.txt、request.json、tests/test_workflow.py、test_request.py、test_azure.py、test_result.py を配置する。GitHub Actionsは起動・OIDC認証・時間制限・同時実行制御・Artifact登録・認証後処理、Pythonは要求解析・CLI呼び出し・判定・JSON/Summary生成を担当する。共通フレームワーク化は行わない。依存バージョン未選定。
+- 次工程: AZ-04-H5-03内部インターフェース設計の確認後、テストコードを先行作成する。
+
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
 - 初期実装範囲、モデル選定、外部知識方式、専門家構成、評価指標、ライセンス。
