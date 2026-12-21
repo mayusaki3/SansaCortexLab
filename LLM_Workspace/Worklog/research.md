@@ -156,7 +156,8 @@
 - AZ-04-H5-01～02: 利用者承認済み。Python 3.12、pytest、pytest-cov、PyYAML、actionlint、Azure CLI、unittest.mockを使用。verification/azure/oidc/ に verify.py、requirements.txt、request.json、tests/test_workflow.py、test_request.py、test_azure.py、test_result.py を配置する。GitHub Actionsは起動・OIDC認証・時間制限・同時実行制御・Artifact登録・認証後処理、Pythonは要求解析・CLI呼び出し・判定・JSON/Summary生成を担当する。共通フレームワーク化は行わない。依存バージョン未選定。
 - AZ-04-H5-03: 利用者承認済み。内部インターフェース・固定CLI操作（account show / vm show / vm get-instance-view）、要求形式、出力形式、終了コードを確定。認証失敗時は後続VM読み取りをSKIPし、状態変更は行わない。具体的契約は [Azure OIDC検証・内部設計／テスト仕様](../../verification/azure/oidc/README.md) を参照。
 - AZ-04-H5-04: 45の基本確認項目をカバーする4テストファイル（test_workflow.py、test_request.py、test_azure.py、test_result.py）と内部設計／テスト仕様を実装前に作成。Python 3.12で構文検査全ファイル成功。pytest・actionlint未導入、verify.pyおよびWorkflow未作成のためテスト実行・カバレッジ測定は未実施。要求ファイルは作成せず、Azure操作は未実施。
-- 次工程: AZ-04-H5-05 実装（依存関係のバージョン選定、verify.py・Workflow作成、テスト実行とカバレッジ測定）。要求ファイルのpushによる実接続は別工程とする。
+- AZ-04-H5-05: 利用者承認により実装。verify.py（標準ライブラリのみ）、requirements.txt、.github/workflows/azure-oidc-verification.ymlを作成。公式タグの完全コミットSHAで4 Actionsを固定。先行テストに異常系を追加し、Python 3.12.16、pytest 8.4.2、pytest-cov 7.0.0、coverage 7.10.6、PyYAML 6.0.3、公式actionlint 1.7.7で124件PASS、ステートメント156/156・分岐56/56（100%）、actionlint/Python依存関係確認PASS。実装・固定値・検証結果は [仕様書](../../verification/azure/oidc/README.md) を参照。request.json/result.json未作成、Azure実接続・状態変更なし。
+- 次工程: AZ-04-H6（初回GitHub Actions実接続検証）。利用者承認後のみ要求ファイルのpushにより起動する。
 
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
@@ -173,8 +174,8 @@
 モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
-AZ-04-H5-05の実装・テストを先行する。
+AZ-04-H6の初回OIDC認証・読み取り検証を先行する。
 専門家AI内部の生成系・評価系の機能分担を検討する。記憶の保持期間、共有範囲、更新権限の検討は保留中。その後、初期実装範囲と開発優先順位を検討する。日英READMEおよび必要な文書を整備する。
 
 ## 次成果物
-Azure OIDC検証プログラム・Workflowと実装テスト結果。その後、生成系・評価系の構成の合意記録。
+Azure OIDC実行結果（ジョブ・Summary・JSON Artifact・認証後処理）。その後、生成系・評価系の構成の合意記録。

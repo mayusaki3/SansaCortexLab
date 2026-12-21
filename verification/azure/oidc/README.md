@@ -8,7 +8,7 @@ AZ-04-H5-03の承認内容を具体化し、AZ-04-H5-04で実装に先行して�
 
 ## 内部インターフェース
 
-実装先: `verification/azure/oidc/verify.py`（本工程では作成しない）。
+実装先: `verification/azure/oidc/verify.py`。AZ-04-H5-05で実装済み。
 
 | 関数 | 入出力・責任 |
 | --- | --- |
@@ -17,7 +17,7 @@ AZ-04-H5-03の承認内容を具体化し、AZ-04-H5-04で実装に先行して�
 | run_azure_cli(operation, config) | 固定操作account / vm / powerのみ。JSONオブジェクトを返す。不許可操作はValueError、処理失敗は生の診断情報を含まないRuntimeError。 |
 | verify_account(account, config) | テナント・サブスクリプション・主体（A02～A04）を照合。 |
 | verify_vm(vm, config) | VM属性（A06～A11）を照合。 |
-| verify_power_state(payload, test_id) | 状態コードのPowerState/deallocatedを照合。複数・欠落・型不正はFAIL。 |
+| verify_power_state(payload, test_id) | test_idは実行時番号12または13。状態コードのPowerState/deallocatedを照合。複数・欠落・型不正はFAIL。 |
 | execute_verification(request, config, oidc_outcome) | A01～A13の実行結果行を番号順に返す。 |
 | build_result(request_id, rows) | 結果JSON用辞書を構成する。 |
 | write_result(path, result) | JSONを保存する。 |
@@ -46,16 +46,16 @@ AZ-04-H5-03の承認内容を具体化し、AZ-04-H5-04で実装に先行して�
 
 ### 出力
 
-JSONはschema_version、request_id、status、summary（total、passed、failed、skipped）、testsの各項目で構成する。testsの各行はtest_id、status、expected、actual。実行時IDはAZ-04-H-A01～A13。全13件PASSのみ全体PASS、1件でもFAIL/SKIPなら全体FAIL。ID照合等は真偽値または固定された安全な説明のみを記録し、認証識別子実値、トークン、CLI stdout/stderr原文、例外原文は出力しない。
+JSONはschema_version、request_id、status、summary（total、passed、failed、skipped）、testsの各項目で構成する。testsの各行はtest_id、status、expected、actual。実行時IDはAZ-04-H-A01～A13。全13件PASSのみ全体PASS、1件でもFAIL/SKIPなら全体FAIL。ID照合等は真偽値（SKIPはnull）を記録し、認証識別子実値、トークン、CLI stdout/stderr原文、例外原文は出力しない。
 
-終了コードは0=成功、1=検証FAIL/SKIP、2=入力・設定不正、3=内部・出力失敗。認証失敗時でも入力が正常ならA01=FAIL、A02～A13=SKIPとして結果を生成する。入力不正時は有効な要求IDを保証できないため、結果ファイルの生成を保証しない。WorkflowのArtifact欠落はエラーとする。
+終了コードは0=成功、1=検証FAIL/SKIP、2=入力・設定不正、3=内部・出力失敗。認証失敗時でも入力が正常ならA01=FAIL、A02～A13=SKIPとして結果を生成する。入力不正時は有効な要求IDを保証できないため、結果ファイルの生成を保証しない。WorkflowのArtifact欠落はエラーとする。runの開始時は既存のresult.jsonを削除し、古い成功結果を再利用しない。Summaryの出力先がない場合は入力不正（2）としてAzure読み取りを行わない。
 
 ## Workflowの固定契約
 
 - パス: .github/workflows/azure-oidc-verification.yml。ワークフロー自体の追加では起動せず、developの要求ファイルpushのみで起動する。
 - 単一job verify、ubuntu-latest、5分。権限 contents: read / id-token: write。固定concurrency group「sansacortexlab-azure-oidc-verification」、cancel-in-progress: false。同時実行を防止するがFIFOを保証せず、初期検証は1要求ずつ実施する。
 - ステップID順: checkout、python、preflight、login、verify、artifact。
-- checkoutはpersist-credentials=false、setup-pythonは3.12。checkout、setup-python、azure/login、upload-artifactは検証済みの完全SHAで固定（具体値は実装時に選定）。
+- checkoutはpersist-credentials=false、setup-pythonは3.12。checkout、setup-python、azure/login、upload-artifactは検証済みの完全SHAで固定（本書の「依存関係・実装時の固定値」参照）。
 - preflightとverifyのrunはそれぞれ「python verification/azure/oidc/verify.py preflight」「python verification/azure/oidc/verify.py run」。両ステップに5設定を固定バインドし、verifyにOIDC_OUTCOMEを追加する。
 - azure/loginはpreflight成功時のみOIDCログイン、client-id、tenant-id、subscription-idをSecretsから渡す。AZURE_CORE_OUTPUT=none、AZURE_LOGIN_PRE_CLEANUP=true、AZURE_LOGIN_POST_CLEANUP=trueをjob環境に設定。verifyとartifactはalways()で認証失敗時も実行を試みる。
 - artifactはazure-oidc-verificationという名前でresult.jsonのみをアップロードし、欠落時はerror。ジョブの強制中断等による結果欠落は成功扱いにしない。
@@ -115,7 +115,7 @@ JSONはschema_version、request_id、status、summary（total、passed、failed�
 
 ## テスト実行と合格条件
 
-実装と依存関係（requirements.txt、actionlint）を整備後、リポジトリルートで実行する予定。
+Python 3.12の環境にrequirements.txtの依存関係を導入し、actionlintをPATHに配置した状態で、リポジトリルートから実行する。
 
 ```bash
 python -m pytest verification/azure/oidc/tests \
@@ -123,9 +123,37 @@ python -m pytest verification/azure/oidc/tests \
   --cov-report=term-missing --cov-fail-under=100
 ```
 
-coverageの対象はverifyモジュールとし、実装後に対象が正しく認識されることを確認する。単体のステートメントと分岐100%、全45基本項目、実環境の認証・読み取り、Artifact取得、VM状態変更なし、機密情報漏洩なしを合格条件とする。カバレッジ不足が判明した場合には、実装の期待動作を確認して追加テストを先行作成する。
+coverageの対象はverifyモジュール。AZ-04-H5-05では対象が正しく認識されたことを確認済み。単体のステートメントと分岐100%、全45基本項目、実環境の認証・読み取り、Artifact取得、VM状態変更なし、機密情報漏洩なしを合格条件とする。カバレッジ不足が判明した場合には、実装の期待動作を確認して追加テストを先行作成する。
 
-AZ-04-H5-04時点では4テストファイルのPython構文のみ確認済み。pytest・actionlint未導入、検証プログラム・Workflow未実装につき、テスト実行・カバレッジ測定・Azure実接続は未実施。
+## 依存関係・実装時の固定値
+
+検証プログラム本体はPython標準ライブラリのみを利用する。テスト依存関係は requirements.txt に固定する。
+
+- Python: 3.12（実測3.12.16）
+- pytest 8.4.2 / pytest-cov 7.0.0 / coverage 7.10.6 / PyYAML 6.0.3
+- actionlint 1.7.7（公式Linux amd64リリースのSHA-256を配布元チェックサムと照合済み）
+- actions/checkout v4: `11d5960a326750d5838078e36cf38b85af677262`
+- actions/setup-python v5: `a26af69be951a213d495a4c3e4e4022e16d87065`
+- Azure/login v2（v2.3.2）: `514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2`
+- actions/upload-artifact v4: `ea165f8d65b6e75b540449e92b4886f43607fa02`
+
+ActionのSHAは2026-12-21時点の公式リポジトリのタグ参照を取得し、注釈付きタグはコミットに解決した。これはバージョン固定の確認であり、第三者Actionの全ソース監査または脆弱性不在の保証ではない。
+
+## AZ-04-H5-05 ローカル実装検証結果
+
+| 項目 | 結果 |
+| --- | --- |
+| pytest（パラメータ化・追加異常系を含む） | 124 passed |
+| ステートメント | 156 / 156（100%） |
+| 分岐 | 56 / 56（100%） |
+| actionlint 1.7.7 | PASS |
+| pip check | PASS |
+| Azure実接続 | 未実施 |
+| request.json / result.json のリポジトリへの追加 | なし |
+
+H5-04の45基本項目を変更せず、エスケープされた改行、欠損・重複電源状態、account取得失敗、不正CLIモード、Summary出力先欠落、不正結果行、古い結果の残存、デフォルト引数・CLIエントリポイントなどの異常系テストを実装前に追加した。
+
+次工程では予約した要求ファイルのpushで初回のGitHub Actions実行を行い、13件の実際の結果、ジョブ終了状態、Artifact、認証後処理を確認する。ローカルテストPASSは、実OIDC認証の成功やAzureの応答一致を意味しない。
 
 ## 参照
 

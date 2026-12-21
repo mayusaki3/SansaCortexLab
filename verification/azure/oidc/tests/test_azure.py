@@ -251,3 +251,23 @@ def test_A12_A13_power_cli_failure(verify, index, number):
     assert status(rows, number) == "FAIL"
     assert len(calls) == 4
     assert REDACT not in json.dumps(rows)
+
+
+@pytest.mark.parametrize("bad", [
+    {"instanceView": {"statuses": ["PowerState/deallocated"]}},
+    {"instanceView": {"statuses": [{"code": None}, {"code": "PowerState/deallocated"}]}},
+    {"instanceView": {"statuses": [{"code": "PowerState/deallocated"}, {"code": "PowerState/deallocated"}]}},
+])
+def test_A12_A13_malformed_status_entries(verify, bad):
+    """A12/A13: reject malformed entries and duplicate power codes."""
+    rows, _ = run(verify, [ACCOUNT, bad, VM, bad])
+    assert status(rows, 12) == status(rows, 13) == "FAIL"
+
+
+def test_A01_failed_account_read(verify):
+    """A01: account query error after OIDC login fails, blocks VM queries."""
+    rows, calls = run(verify, [RuntimeError(REDACT)])
+    assert status(rows, 1) == "FAIL"
+    assert all(row["status"] == "SKIP" for row in rows[1:])
+    assert len(calls) == 1
+    assert REDACT not in json.dumps(rows)

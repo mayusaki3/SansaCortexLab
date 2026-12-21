@@ -66,3 +66,11 @@ def test_R11_long_id(verify, tmp_path):
     data = dict(VALID, request_id="AZ-04-H-1234")
     path.write_text(json.dumps(data), encoding="utf-8")
     assert verify.load_request(path) == data
+
+
+def test_R11_escaped_newline(verify, tmp_path):
+    """R11: reject a newline in an otherwise well-formed JSON string."""
+    path = tmp_path / "request.json"
+    path.write_text(json.dumps(dict(VALID, request_id="AZ-04-H-001\n")), encoding="utf-8")
+    with pytest.raises(ValueError):
+        verify.load_request(path)

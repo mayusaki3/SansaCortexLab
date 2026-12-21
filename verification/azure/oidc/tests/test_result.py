@@ -191,3 +191,59 @@ def test_O09_auth_failure_result(verify, paths):
     cli.assert_not_called()
     result = json.loads(paths[1].read_text())
     assert result["summary"] == {"total": 13, "passed": 0, "failed": 1, "skipped": 12}
+
+
+@pytest.mark.parametrize("args", [[], ["unknown"], ["run", "extra"]])
+def test_O08_invalid_mode(verify, args):
+    """O08: unknown or extra CLI arguments fail before input or Azure access."""
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main(args, ENV) == 2
+    cli.assert_not_called()
+
+
+def test_O08_missing_summary(verify, paths):
+    """O08: a missing summary destination must not yield success."""
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main(["run"], ENV) == 2
+    cli.assert_not_called()
+
+
+@pytest.mark.parametrize("bad_rows", [
+    [],
+    rows()[:-1],
+    [dict(rows()[0], status="UNKNOWN")] + rows()[1:],
+    [dict(rows()[0], actual=SECRET)] + rows()[1:],
+    [dict(rows()[0], test_id=IDS[1])] + rows()[1:],
+])
+def test_O01_O11_reject_invalid_rows(verify, bad_rows):
+    """O01/O11: malformed internal result rows cannot become a passing report."""
+    with pytest.raises(ValueError):
+        verify.build_result(REQUEST["request_id"], bad_rows)
+
+
+def test_O08_stale_result_removed(verify, paths):
+    """O08: invalid input cannot leave a stale passing artifact in place."""
+    paths[1].write_text('{"status":"PASS"}', encoding="utf-8")
+    paths[0].write_text("{", encoding="utf-8")
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main(["run"], env_for(paths)) == 2
+    cli.assert_not_called()
+    assert not paths[1].exists()
+
+
+def test_O07_default_entry_arguments(verify, paths, monkeypatch):
+    """O07: no-argument API uses process arguments and environment."""
+    monkeypatch.setattr(verify.sys, "argv", ["verify.py", "preflight"])
+    monkeypatch.setattr(verify.os, "environ", env_for(paths))
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main() == 0
+    cli.assert_not_called()
+
+
+def test_O08_script_entrypoint(verify, monkeypatch):
+    """O08: direct execution returns the documented exit code."""
+    import runpy
+    monkeypatch.setattr(verify.sys, "argv", [str(ROOT / "verify.py")])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_path(str(ROOT / "verify.py"), run_name="__main__")
+    assert exc.value.code == 2
