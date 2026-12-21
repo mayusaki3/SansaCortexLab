@@ -200,6 +200,14 @@ A案を採用。下記6基本診断項目（9テストインスタンス）を�
 - AZURE_CLIENT_IDの登録値についてUUID形式不正を確認。実値・不正の詳細は取得しない。原因は未修正。
 - AZ-04-H6-03: 利用者がAzureマネージドIDのclientIdを取得し、GitHubのRepository Secret AZURE_CLIENT_IDのみを再登録。完了報告後に新要求IDで再検証する。認証識別子の実値はチャット・公開リポジトリに記載しない。
 
+### AZ-04-H6-03 実認証結果（run #3）
+
+- 利用者が AZURE_CLIENT_ID の再登録完了を報告。要求 AZ-04-H-003、登録コミット [c62b0fc](https://github.com/mayusaki3/SansaCortexLab/commit/c62b0fc2ef07a5461f7d75d273e7a859d791ea5b)。
+- 2026-12-22 JST、[Actions run #3](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50830515583)（job ID 156876225157）。preflight PASS、OIDC login FAIL（AADSTS700213）、verify FAIL（終了コード1）、Artifact登録 PASS、login post cleanup PASS。VM読み取りはなし。
+- Artifact（ID 17449772501）をダウンロードしてZIP内のresult.jsonを解析した。schema_version=1、request_id=AZ-04-H-003、status=FAIL、total=13、passed=0、failed=1、skipped=12。A01 FAIL、A02～A13 SKIP、実値なし。Summary生成はverify.pyの実行結果から確認できるがSummary表示内容の直接取得は未実施。
+- ログ上のissuerは https://token.actions.githubusercontent.com、audienceは api://AzureADTokenExchange。実subjectは `repo:mayusaki3@11896526/SansaCortexLab@1481496640:ref:refs/heads/develop`。AZ-04-Dの登録報告にあった旧形式 `repo:mayusaki3/SansaCortexLab:ref:refs/heads/develop` と不一致。GitHubリポジトリメタデータの所有者ID、リポジトリID、2026-12-03作成日時と一致。GitHub公式OIDC [immutable subject claims](https://docs.github.com/en/actions/reference/security/oidc) は2026-07-15後作成リポジトリの新形式を説明。旧形式を指定した設計時の見落とし。
+- 次工程 AZ-04-H6-04: 利用者が既存のfic-sansacortexlab-developの現設定を確認し、subjectのみを実測の完全一致値へ変更する。issuer/audience・develop限定・マネージドID・RBAC範囲を維持。Azure CLIの[更新コマンド](https://learn.microsoft.com/ja-jp/cli/azure/identity/federated-credential)に従う。修正完了報告後に新要求IDで再試験。設定変更は未実施。
+
 ## 参照
 
 - [作業記録](../../../LLM_Workspace/Worklog/research.md)
