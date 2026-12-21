@@ -162,7 +162,7 @@
 - AZ-04-H6-02実診断: 要求AZ-04-H-002（a953a588dc4b17d4a5b50d028fcaf3d9bb4add94）、[Actions run #2](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50828373204)。preflight/verifyで固定診断 `AZURE_CLIENT_ID: FAIL (invalid UUID format)` のみを取得。残り4設定は形式不正なし（実値妥当性は未確認）。OIDC SKIP、VM読取なし、Artifactなし。診断追加の実動作確認成功、実認証は保留。
 - AZ-04-H6-03: 利用者報告によりSecretを修正。要求AZ-04-H-003（c62b0fc2ef07a5461f7d75d273e7a859d791ea5b）、[Actions run #3](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50830515583)。preflight PASS、OIDC FAIL（AADSTS700213）、verify終了コード1、Artifact登録・認証post cleanup PASS。Artifactのresult.json取得・解析成功（A01 FAIL、A02～A13 SKIP、13/0/1/12）。実際のsubjectは所有者・リポジトリID付きのimmutable形式で、AZ-04-Dの旧形式と不一致。公式仕様とGitHubメタデータで確認。詳細は[仕様書](../../verification/azure/oidc/README.md)参照。VM読取・変更なし。
 - AZ-04-H6-04: 利用者がsubject更新完了を報告。要求AZ-04-H-004（621a3ceb6208e5ae01cda976990ccf2ea49883b3）、[Actions run #4](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50834257948) completed/success。preflight・OIDC login・verify・Artifact登録・login後処理全PASS。Artifact 17452132020のresult.jsonを取得・解析、要求ID一致、A01～A13全PASS（13/13/0/0）。電源状態前後deallocated、VM変更操作なし。Azure読み取り検証合格。公開実行ページでSuccessを確認。Custom Summary書込みは正常終了から確認、画面本文の直接取得は保留。Node.js 20移行およびAzure CLI version解析の警告あり。詳細は[仕様書](../../verification/azure/oidc/README.md)参照。
-- 次工程: AZ-05（案）。VM起動・Run Commandによる最小環境観測・必ず割り当て解除する実行検証の設計。利用者承認前にVMを起動しない。
+- AZ-05-01: 利用者の進行承認により [VM実行検証・要件案](../../verification/azure/vm-execution/README.md) を作成。EX-01～EX-14の14要件案。初期deallocated・排他利用、固定の読み取り専用環境確認、有限待機、起動試行後の割り当て解除の試行・確認を規定。強制終了やAPI障害で後処理不能となる可能性を明記。A案（1要求内自動起動・検証・割り当て解除＋手動復旧）推奨、B（手動）、C（独立監視追加）比較。利用者の方式・要件承認待ち。VM起動・Azure変更・Workflow追加は未実施。
 
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
@@ -179,8 +179,8 @@
 モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
-AZ-04-Hの読み取り検証合格。AZ-05の最小VM実行検証を設計する（利用者承認待ち）。
+AZ-05-01の要件・ライフサイクル方式確認待ち。承認後AZ-05-02の状態遷移・時間制限・復旧設計へ進む。
 専門家AI内部の生成系・評価系の機能分担を検討する。記憶の保持期間、共有範囲、更新権限の検討は保留中。その後、初期実装範囲と開発優先順位を検討する。日英READMEおよび必要な文書を整備する。
 
 ## 次成果物
-AZ-05のVM実行検証設計・テスト定義。その後、生成系・評価系の構成の合意記録。
+AZ-05-02の実行制御設計、続いてテスト定義。その後、生成系・評価系の構成の合意記録。
