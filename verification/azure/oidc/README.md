@@ -13,7 +13,7 @@ AZ-04-H5-03の承認内容を具体化し、AZ-04-H5-04で実装に先行して�
 | 関数 | 入出力・責任 |
 | --- | --- |
 | load_request(path) | JSONを読み、正規化不要の検証済みの辞書を返す。欠落・不正形式はValueError。 |
-| load_config(environ) | 指定5項目を検証し、設定辞書を返す。不足・不正はValueError。 |
+| load_config(environ) | 指定5項目を検証し、設定辞書を返す。不足・不正はInputValidationError（ValueError派生）として固定診断を返す。 |
 | run_azure_cli(operation, config) | 固定操作account / vm / powerのみ。JSONオブジェクトを返す。不許可操作はValueError、処理失敗は生の診断情報を含まないRuntimeError。 |
 | verify_account(account, config) | テナント・サブスクリプション・主体（A02～A04）を照合。 |
 | verify_vm(vm, config) | VM属性（A06～A11）を照合。 |
@@ -31,6 +31,18 @@ AZ-04-H5-03の承認内容を具体化し、AZ-04-H5-04で実装に先行して�
 要求は `{"schema_version":1,"request_id":"AZ-04-H-001"}` の2項目のみ。schema_versionは真偽値や浮動小数点を含まない整数1、request_idはASCII正規表現 `AZ-04-H-[0-9]{3,}` の完全一致。重複キー、未知フィールド、不正JSON、不正エンコーディングは拒否する。
 
 環境変数は AZURE_CLIENT_ID、AZURE_TENANT_ID、AZURE_SUBSCRIPTION_ID、AZURE_RESOURCE_GROUP、AZURE_CPU_VM_NAME。前三者はUUID形式、後二者は空・オプションに見える値・不正文字を拒否する。GITHUB_STEP_SUMMARYはSummary出力先、OIDC_OUTCOMEは認証ステップの実際のoutcome。preflightは認証前に要求・設定を確認して終了し、認証やVM読み取りは行わない。
+
+### AZ-04-H6-02 入力診断（A案）
+
+利用者承認により、入力・設定不正時は標準エラーに固定項目名と固定理由のみを出力する。設定5項目の不正を一括列挙し、有効な設定の値、長さ、部分文字列は出力しない。UUIDの形式確認のみで、認証の成立やUUIDの実在は保証しない。
+
+- 要求不正: request.json: FAIL (invalid or missing request)
+- 未設定・空: 所定の項目名 + : FAIL (missing or empty)
+- UUID形式不正: 所定のSecrets名 + : FAIL (invalid UUID format)
+- リソース名形式不正: 所定のVariables名 + : FAIL (invalid resource name format)
+- runのSummary未設定: GITHUB_STEP_SUMMARY: FAIL (missing or empty)
+
+要求不正時は設定検証に進まない。設定検証は固定5項目のみ。専用InputValidationError（ValueError派生）以外のValueErrorは従来の固定メッセージにする。正常preflightは無出力。終了コード2、後続Azure認証・読み取りの禁止、JSON Artifactの扱いに変更なし。
 
 ### Azure照合
 
@@ -164,6 +176,21 @@ H5-04の45基本項目を変更せず、エスケープされた改行、欠損�
 - 現実装は要求不正と設定不正のログを同一固定メッセージにしており、失敗項目を特定できない。Secretsのいずれかの形式不正等が候補だが原因確定ではない。機密実値を取得・記録しない。
 - H6総合判定は未合格。チャットからGitHub Actionsを起動し、ジョブ結果とログを取得する経路は確認済み。Azure認証、13件の読み取り照合、結果JSON、認証後処理の実行確認は保留。今回のWorkflowによるVM変更はない（外部のVM状態は未確認）。
 - 次対応候補：要求・設定項目のうち不正な項目名と固定理由のみを出力する診断の追加、または利用者による3 Secretsの再登録。診断追加の場合はテスト先行、値・長さ・部分文字列を出力せず、修正後の再検証は新要求IDで行う。利用者判断待ち。
+
+## AZ-04-H6-02 診断追加・ローカル検証
+
+A案を採用。下記6基本診断項目（9テストインスタンス）を実装前に追加し、旧実装で7件FAIL・2件PASSを確認後、verify.pyを修正した。
+
+| ID | 確認内容 |
+| --- | --- |
+| H6-D01 | 同時不正5設定・preflight/runの固定診断、値・注入文字列の非出力 |
+| H6-D02 | 3 SecretsそれぞれのUUID形式不正識別 |
+| H6-D03 | 要求不正の固定診断、要求本文非出力 |
+| H6-D04 | Summary出力先未設定の固定診断 |
+| H6-D05 | 想定外のValueErrorの機密情報非出力 |
+| H6-D06 | 正常preflightで無出力、Azure操作・結果書込なし |
+
+全133件PASS、ステートメント166/166、分岐60/60（100%）、actionlint PASS。ワークフローの権限・起動条件・Azureコマンドは変更なし。新要求AZ-04-H-002で実診断を予定。
 
 ## 参照
 

@@ -31,6 +31,10 @@ OPERATIONS = {
 TEST_IDS = tuple(f"AZ-04-H-A{i:02d}" for i in range(1, 14))
 
 
+class InputValidationError(ValueError):
+    """Input error whose message contains only fixed, non-sensitive diagnostics."""
+
+
 def _unique_object(pairs):
     """Return a JSON object, rejecting duplicate keys instead of overwriting."""
     result = {}
@@ -66,20 +70,29 @@ def load_request(path):
         return request
     except (OSError, ValueError):
         # Do not expose the path, payload or the parser's diagnostic text.
-        raise ValueError("Invalid verification request") from None
+        raise InputValidationError("request.json: FAIL (invalid or missing request)") from None
 
 
 def load_config(environ):
     """Extract and validate the five trusted environment settings.
 
-    Return only the permitted keys; raise ValueError for missing or unsafe data.
+    Return only the permitted keys; report all invalid settings using fixed
+    field names and reasons, never values, lengths or fragments.
     """
     config = {}
+    diagnostics = []
     for key, pattern in CONFIG_PATTERNS.items():
         value = environ.get(key, "")
-        if not isinstance(value, str) or not pattern.fullmatch(value):
-            raise ValueError("Invalid verification configuration")
-        config[key] = value
+        if value == "":
+            diagnostics.append(f"{key}: FAIL (missing or empty)")
+        elif not isinstance(value, str) or not pattern.fullmatch(value):
+            # Only the static key and fixed format category may enter the log.
+            reason = "invalid UUID format" if pattern is UUID_PATTERN else "invalid resource name format"
+            diagnostics.append(f"{key}: FAIL ({reason})")
+        else:
+            config[key] = value
+    if diagnostics:
+        raise InputValidationError("\n".join(diagnostics))
     return config
 
 
@@ -284,8 +297,13 @@ def main(argv=None, environ=None):
             request = load_request(REQUEST_PATH)
             config = load_config(env)
             if args == ["run"] and not env.get("GITHUB_STEP_SUMMARY"):
-                raise ValueError("Missing summary destination")
+                raise InputValidationError("GITHUB_STEP_SUMMARY: FAIL (missing or empty)")
+        except InputValidationError as error:
+            # Trusted validation errors contain only fixed field names/reasons.
+            print(error, file=sys.stderr)
+            return 2
         except ValueError:
+            # Do not print unexpected exception messages.
             print("Invalid verification input or configuration", file=sys.stderr)
             return 2
         if args == ["preflight"]:

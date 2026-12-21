@@ -247,3 +247,84 @@ def test_O08_script_entrypoint(verify, monkeypatch):
     with pytest.raises(SystemExit) as exc:
         runpy.run_path(str(ROOT / "verify.py"), run_name="__main__")
     assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("mode", ["preflight", "run"])
+def test_H6_D01_all_bad_setting_names_without_values(verify, paths, capsys, mode):
+    """H6-D01: report every invalid setting, only using allowlisted diagnostics."""
+    env = env_for(paths)
+    env["AZURE_CLIENT_ID"] = SECRET + "\n::error::untrusted"
+    env["AZURE_TENANT_ID"] = ""
+    del env["AZURE_SUBSCRIPTION_ID"]
+    env["AZURE_RESOURCE_GROUP"] = "--" + SECRET
+    env["AZURE_CPU_VM_NAME"] = 123
+    env["UNRELATED_SECRET"] = SECRET
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main([mode], env) == 2
+    cli.assert_not_called()
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.splitlines() == [
+        "AZURE_CLIENT_ID: FAIL (invalid UUID format)",
+        "AZURE_TENANT_ID: FAIL (missing or empty)",
+        "AZURE_SUBSCRIPTION_ID: FAIL (missing or empty)",
+        "AZURE_RESOURCE_GROUP: FAIL (invalid resource name format)",
+        "AZURE_CPU_VM_NAME: FAIL (invalid resource name format)",
+    ]
+    assert not paths[1].exists()
+
+
+@pytest.mark.parametrize("key", [
+    "AZURE_CLIENT_ID", "AZURE_TENANT_ID", "AZURE_SUBSCRIPTION_ID",
+])
+def test_H6_D02_each_invalid_uuid(verify, paths, capsys, key):
+    """H6-D02: identify each invalid UUID independently without revealing it."""
+    env = dict(env_for(paths), **{key: SECRET})
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main(["preflight"], env) == 2
+    cli.assert_not_called()
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == f"{key}: FAIL (invalid UUID format)\n"
+
+
+def test_H6_D03_invalid_request_diagnostic(verify, paths, capsys):
+    """H6-D03: malformed request diagnostic does not include raw payload or path."""
+    paths[0].write_text(SECRET, encoding="utf-8")
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main(["preflight"], env_for(paths)) == 2
+    cli.assert_not_called()
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "request.json: FAIL (invalid or missing request)\n"
+
+
+def test_H6_D04_missing_summary_diagnostic(verify, paths, capsys):
+    """H6-D04: missing summary path emits only the fixed field and reason."""
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main(["run"], ENV) == 2
+    cli.assert_not_called()
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "GITHUB_STEP_SUMMARY: FAIL (missing or empty)\n"
+
+
+def test_H6_D05_unknown_validation_error_redacted(verify, paths, capsys):
+    """H6-D05: unexpected validation exceptions never reach diagnostic output."""
+    with patch.object(verify, "load_config", side_effect=ValueError(SECRET)):
+        with patch.object(verify, "run_azure_cli") as cli:
+            assert verify.main(["preflight"], env_for(paths)) == 2
+    cli.assert_not_called()
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "Invalid verification input or configuration\n"
+
+
+def test_H6_D06_successful_preflight_no_values(verify, paths, capsys):
+    """H6-D06: passing validation is silent and neither reads Azure nor writes output."""
+    with patch.object(verify, "run_azure_cli") as cli:
+        assert verify.main(["preflight"], env_for(paths)) == 0
+    cli.assert_not_called()
+    captured = capsys.readouterr()
+    assert captured.out == captured.err == ""
+    assert not paths[1].exists()
