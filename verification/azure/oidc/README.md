@@ -1,0 +1,141 @@
+[SansaCortexLab](../../../README.md) > Azure OIDC検証・内部設計／テスト仕様
+
+# Azure OIDC検証・内部設計／テスト仕様
+
+## 目的と範囲
+
+AZ-04-H5-03の承認内容を具体化し、AZ-04-H5-04で実装に先行してテストを作成する。対象はSansaCortexLabのdevelopのみ。CPU検証VMを起動せずに、GitHub ActionsのOIDC認証とAzureの読み取り権限を確認する。SansaVRM Studio AI、main、Azureリソースは変更しない。
+
+## 内部インターフェース
+
+実装先: `verification/azure/oidc/verify.py`（本工程では作成しない）。
+
+| 関数 | 入出力・責任 |
+| --- | --- |
+| load_request(path) | JSONを読み、正規化不要の検証済みの辞書を返す。欠落・不正形式はValueError。 |
+| load_config(environ) | 指定5項目を検証し、設定辞書を返す。不足・不正はValueError。 |
+| run_azure_cli(operation, config) | 固定操作account / vm / powerのみ。JSONオブジェクトを返す。不許可操作はValueError、処理失敗は生の診断情報を含まないRuntimeError。 |
+| verify_account(account, config) | テナント・サブスクリプション・主体（A02～A04）を照合。 |
+| verify_vm(vm, config) | VM属性（A06～A11）を照合。 |
+| verify_power_state(payload, test_id) | 状態コードのPowerState/deallocatedを照合。複数・欠落・型不正はFAIL。 |
+| execute_verification(request, config, oidc_outcome) | A01～A13の実行結果行を番号順に返す。 |
+| build_result(request_id, rows) | 結果JSON用辞書を構成する。 |
+| write_result(path, result) | JSONを保存する。 |
+| write_summary(path, result) | Markdown形式のSummaryを追記する。 |
+| main(argv=None, environ=None) | preflight / runを処理し終了コードを返す。引数なしではプロセスのargv、環境変数を利用する。 |
+
+モジュール定数 REQUEST_PATH、RESULT_PATH はスクリプトのディレクトリにある request.json、result.json を指す。テストでは一時ディレクトリ（pytestのtmp_path）を利用し、本番ファイルや利用者のAzure環境を使用しない。
+
+### 入力
+
+要求は `{"schema_version":1,"request_id":"AZ-04-H-001"}` の2項目のみ。schema_versionは真偽値や浮動小数点を含まない整数1、request_idはASCII正規表現 `AZ-04-H-[0-9]{3,}` の完全一致。重複キー、未知フィールド、不正JSON、不正エンコーディングは拒否する。
+
+環境変数は AZURE_CLIENT_ID、AZURE_TENANT_ID、AZURE_SUBSCRIPTION_ID、AZURE_RESOURCE_GROUP、AZURE_CPU_VM_NAME。前三者はUUID形式、後二者は空・オプションに見える値・不正文字を拒否する。GITHUB_STEP_SUMMARYはSummary出力先、OIDC_OUTCOMEは認証ステップの実際のoutcome。preflightは認証前に要求・設定を確認して終了し、認証やVM読み取りは行わない。
+
+### Azure照合
+
+操作は次の固定argvのみ。subprocess.runをshell=False、capture_output=True、text=True、タイムアウト30秒以内で実行する。JSON出力がオブジェクト以外、CLI異常、タイムアウトなら失敗。入力の自由なコマンド指定は受け付けない。
+
+- account: az account show --output json --only-show-errors
+- vm: az vm show --resource-group RG --name VM --subscription SUB --output json --only-show-errors
+- power: az vm get-instance-view --resource-group RG --name VM --subscription SUB --output json --only-show-errors
+
+認証成功の場合、account → power（開始時）→ vm → power（終了時）と読み取る。accountのtenantId、id、user.name、user.typeを照合し、主体はクライアントID及びservicePrincipalと一致させる。サービスプリンシパル認証時にAzure CLIがusernameからuser.nameを構成することを公式ソースで確認したが、実環境での値はAZ-04-H本検証で確認する。認証・account照合失敗時は後続VM読み取りをSKIP。VMの属性不一致または読み取りエラーはFAILとし、後続の電源状態確認は認証が有効であれば行う。いかなる結果でもVM操作・復旧は行わない。
+
+照合対象は検証済み構成（Standard_B2ms、Linux、Canonical:ubuntu-24_04-lts:server:24.04.202612110、Succeeded、PowerState/deallocated）。電源状態の前後比較は観測時点の確認であり、間の全状態を監視するものではない。
+
+### 出力
+
+JSONはschema_version、request_id、status、summary（total、passed、failed、skipped）、testsの各項目で構成する。testsの各行はtest_id、status、expected、actual。実行時IDはAZ-04-H-A01～A13。全13件PASSのみ全体PASS、1件でもFAIL/SKIPなら全体FAIL。ID照合等は真偽値または固定された安全な説明のみを記録し、認証識別子実値、トークン、CLI stdout/stderr原文、例外原文は出力しない。
+
+終了コードは0=成功、1=検証FAIL/SKIP、2=入力・設定不正、3=内部・出力失敗。認証失敗時でも入力が正常ならA01=FAIL、A02～A13=SKIPとして結果を生成する。入力不正時は有効な要求IDを保証できないため、結果ファイルの生成を保証しない。WorkflowのArtifact欠落はエラーとする。
+
+## Workflowの固定契約
+
+- パス: .github/workflows/azure-oidc-verification.yml。ワークフロー自体の追加では起動せず、developの要求ファイルpushのみで起動する。
+- 単一job verify、ubuntu-latest、5分。権限 contents: read / id-token: write。固定concurrency group「sansacortexlab-azure-oidc-verification」、cancel-in-progress: false。同時実行を防止するがFIFOを保証せず、初期検証は1要求ずつ実施する。
+- ステップID順: checkout、python、preflight、login、verify、artifact。
+- checkoutはpersist-credentials=false、setup-pythonは3.12。checkout、setup-python、azure/login、upload-artifactは検証済みの完全SHAで固定（具体値は実装時に選定）。
+- preflightとverifyのrunはそれぞれ「python verification/azure/oidc/verify.py preflight」「python verification/azure/oidc/verify.py run」。両ステップに5設定を固定バインドし、verifyにOIDC_OUTCOMEを追加する。
+- azure/loginはpreflight成功時のみOIDCログイン、client-id、tenant-id、subscription-idをSecretsから渡す。AZURE_CORE_OUTPUT=none、AZURE_LOGIN_PRE_CLEANUP=true、AZURE_LOGIN_POST_CLEANUP=trueをjob環境に設定。verifyとartifactはalways()で認証失敗時も実行を試みる。
+- artifactはazure-oidc-verificationという名前でresult.jsonのみをアップロードし、欠落時はerror。ジョブの強制中断等による結果欠落は成功扱いにしない。
+- Azure CLIの操作権限はRBACで読み取りのみに限定されていないので、上記のソフトウェア上の制限は必須。外部変更のないことやpost cleanupの実行結果は実際のActionsで別途確認する。
+
+## テスト仕様（45の基本項目）
+
+| ID | 確認内容 | テストファイル |
+| --- | --- | --- |
+| S01 | YAML構文・actionlint | test_workflow.py |
+| S02 | develop pushのみ | test_workflow.py |
+| S03 | 要求ファイルパスのみ | test_workflow.py |
+| S04 | 最小GitHub権限 | test_workflow.py |
+| S05 | OIDC認証設定 | test_workflow.py |
+| S06 | runner・5分制限 | test_workflow.py |
+| S07 | 同時実行排除 | test_workflow.py |
+| S08 | Azure変更処理なし | test_workflow.py、test_azure.py |
+| S09 | 任意コマンド・任意ステップなし | test_workflow.py |
+| S10 | 認証情報直接出力なし | test_workflow.py |
+| R01 | 正常要求 | test_request.py |
+| R02 | 不正JSON・重複キー・不正構造 | test_request.py |
+| R03 | ファイル欠落 | test_request.py |
+| R04 | バージョン欠落 | test_request.py |
+| R05 | 未対応バージョン | test_request.py |
+| R06 | バージョン型不正 | test_request.py |
+| R07 | ID欠落 | test_request.py |
+| R08 | ID空 | test_request.py |
+| R09 | ID型不正 | test_request.py |
+| R10 | 未知フィールド | test_request.py |
+| R11 | ID書式不正 | test_request.py |
+| A01 | OIDC成功・設定・読取順 | test_azure.py |
+| A02 | tenant照合 | test_azure.py |
+| A03 | subscription照合 | test_azure.py |
+| A04 | 主体照合 | test_azure.py |
+| A05 | VM取得・CLI異常・操作制限 | test_azure.py |
+| A06 | VM名 | test_azure.py |
+| A07 | RG名 | test_azure.py |
+| A08 | サイズ | test_azure.py |
+| A09 | OS | test_azure.py |
+| A10 | イメージ | test_azure.py |
+| A11 | provisioning状態 | test_azure.py |
+| A12 | 開始時の電源状態 | test_azure.py |
+| A13 | 終了時の電源状態 | test_azure.py |
+| O01 | 結果番号 | test_result.py |
+| O02 | 集計 | test_result.py |
+| O03 | JSONスキーマ | test_result.py |
+| O04 | 要求ID | test_result.py |
+| O05 | Summary生成 | test_result.py |
+| O06 | Artifact設定 | test_workflow.py |
+| O07 | 成功終了 | test_result.py |
+| O08 | 失敗終了・例外 | test_result.py |
+| O09 | 認証失敗時SKIP | test_result.py |
+| O10 | 後処理設定 | test_workflow.py |
+| O11 | トークン・認証識別子非出力 | test_result.py |
+
+基本45項目のうち、異常系は複数のパラメータを持つ。pytestの実行件数や実行時JSONの13件とは区別する。Workflow静的検証と模擬Azure検証は実環境検証を代替しない。
+
+## テスト実行と合格条件
+
+実装と依存関係（requirements.txt、actionlint）を整備後、リポジトリルートで実行する予定。
+
+```bash
+python -m pytest verification/azure/oidc/tests \
+  --cov=verify --cov-branch \
+  --cov-report=term-missing --cov-fail-under=100
+```
+
+coverageの対象はverifyモジュールとし、実装後に対象が正しく認識されることを確認する。単体のステートメントと分岐100%、全45基本項目、実環境の認証・読み取り、Artifact取得、VM状態変更なし、機密情報漏洩なしを合格条件とする。カバレッジ不足が判明した場合には、実装の期待動作を確認して追加テストを先行作成する。
+
+AZ-04-H5-04時点では4テストファイルのPython構文のみ確認済み。pytest・actionlint未導入、検証プログラム・Workflow未実装につき、テスト実行・カバレッジ測定・Azure実接続は未実施。
+
+## 参照
+
+- [作業記録](../../../LLM_Workspace/Worklog/research.md)
+- [Azure CLI VMコマンド](https://learn.microsoft.com/ja-jp/cli/azure/vm)
+- [Azure CLIの認証プロファイル実装](https://github.com/Azure/azure-cli/blob/dev/src/azure-cli-core/azure/cli/core/_profile.py)
+- [Azure Login Action](https://github.com/Azure/login)
+- [GitHub Actions workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)
+- [GitHub Actions concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)
+
+---
+
+[SansaCortexLab](../../../README.md) > Azure OIDC検証・内部設計／テスト仕様
