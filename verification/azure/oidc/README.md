@@ -192,6 +192,14 @@ A案を採用。下記6基本診断項目（9テストインスタンス）を�
 
 全133件PASS、ステートメント166/166、分岐60/60（100%）、actionlint PASS。ワークフローの権限・起動条件・Azureコマンドは変更なし。新要求AZ-04-H-002で実診断を予定。
 
+### AZ-04-H6-02 実診断結果（run #2）
+
+- 要求 AZ-04-H-002、登録コミット [a953a58](https://github.com/mayusaki3/SansaCortexLab/commit/a953a588dc4b17d4a5b50d028fcaf3d9bb4add94)。[Actions run #2](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50828373204)（job ID 156868904792）。
+- checkout・Python準備PASS、preflight/verify終了コード2、Azure OIDC認証SKIP、JSON Artifactは0件。
+- 固定診断（preflight・runの両方）: `AZURE_CLIENT_ID: FAIL (invalid UUID format)` のみ。他4項目の形式不正は検出されず、実値の正当性は未確認。入力診断の実環境動作を確認。
+- AZURE_CLIENT_IDの登録値についてUUID形式不正を確認。実値・不正の詳細は取得しない。原因は未修正。
+- AZ-04-H6-03: 利用者がAzureマネージドIDのclientIdを取得し、GitHubのRepository Secret AZURE_CLIENT_IDのみを再登録。完了報告後に新要求IDで再検証する。認証識別子の実値はチャット・公開リポジトリに記載しない。
+
 ## 参照
 
 - [作業記録](../../../LLM_Workspace/Worklog/research.md)

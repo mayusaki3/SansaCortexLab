@@ -159,7 +159,8 @@
 - AZ-04-H5-05: 利用者承認により実装。verify.py（標準ライブラリのみ）、requirements.txt、.github/workflows/azure-oidc-verification.ymlを作成。公式タグの完全コミットSHAで4 Actionsを固定。先行テストに異常系を追加し、Python 3.12.16、pytest 8.4.2、pytest-cov 7.0.0、coverage 7.10.6、PyYAML 6.0.3、公式actionlint 1.7.7で124件PASS、ステートメント156/156・分岐56/56（100%）、actionlint/Python依存関係確認PASS。実装・固定値・検証結果は [仕様書](../../verification/azure/oidc/README.md) を参照。request.json/result.json未作成、Azure実接続・状態変更なし。
 - AZ-04-H6-01: 利用者承認により要求AZ-04-H-001をdevelopへ登録（d6189b44b35dcd3e5cf45b053f3d5b5a0716d167）。[Actions run #1](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50827419287) 起動、対象commit checkout・Python準備PASS、preflight終了コード2でFAIL、OIDC SKIP、verify終了コード2、Artifact欠落でFAIL。要求JSON・RG/VM名は正しいことを確認、Secrets 3項目はマスク表示につき形式不明。実認証・VM読取なし。初回検証未合格。詳細は [仕様書](../../verification/azure/oidc/README.md) 参照。
 - AZ-04-H6-02: 利用者承認によりA案採用。固定項目名・固定理由のみを出力する診断（専用InputValidationError、設定不正一覧）を追加。H6-D01～D06の9テストインスタンスを先行作成（旧実装で7FAIL/2PASS）、修正後133件全PASS、ステートメント166/166・分岐60/60（100%）、actionlint PASS。Secret実値・長さ・部分文字列出力なし。認証・Azure操作・Workflow権限に変更なし。詳細は[仕様書](../../verification/azure/oidc/README.md)参照。
-- 次工程: 新要求AZ-04-H-002を登録し、事前検証診断と実環境の結果を確認する。
+- AZ-04-H6-02実診断: 要求AZ-04-H-002（a953a588dc4b17d4a5b50d028fcaf3d9bb4add94）、[Actions run #2](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50828373204)。preflight/verifyで固定診断 `AZURE_CLIENT_ID: FAIL (invalid UUID format)` のみを取得。残り4設定は形式不正なし（実値妥当性は未確認）。OIDC SKIP、VM読取なし、Artifactなし。診断追加の実動作確認成功、実認証は保留。
+- 次工程: AZ-04-H6-03。利用者がAzureマネージドIDのclientIdを取得し、GitHub Repository Secret AZURE_CLIENT_IDのみ再登録。完了報告後に新要求IDで再検証する。
 
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
@@ -176,7 +177,7 @@
 モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
-AZ-04-H6-02の原因切り分け・再検証を先行する。
+AZ-04-H6-03のSecret修正・再検証を先行する。
 専門家AI内部の生成系・評価系の機能分担を検討する。記憶の保持期間、共有範囲、更新権限の検討は保留中。その後、初期実装範囲と開発優先順位を検討する。日英READMEおよび必要な文書を整備する。
 
 ## 次成果物
