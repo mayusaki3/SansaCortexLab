@@ -147,6 +147,9 @@
 
 - AZ-04-H2: 利用者承認によりC案採用。初期はdevelopへの特定パスのpushで検証を起動し、将来workflow_dispatchに対応する。mainは変更しない。具体的なワークフロー設計・テストケースは検討中。
 
+- AZ-04-H3: 利用者承認済み。ワークフロー .github/workflows/azure-oidc-verification.yml、要求 verification/azure/oidc/request.json（schema_version、request_id）。developの要求ファイル変更で起動、GitHub-hosted Ubuntu、contents: read、id-token: write、5分タイムアウト、同一検証の並列実行禁止、VM状態変更・任意コマンド入力・PR起動なし。ログ、Job Summary、JSON Artifact、Job終了状態で結果を取得する。読み取り専用はワークフロー上の制限でありRBACによる強制ではない。
+- 次工程: AZ-04-H4テストケース定義の確認。Actionsのバージョン・SHAは未選定。
+
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
 - 初期実装範囲、モデル選定、外部知識方式、専門家構成、評価指標、ライセンス。
