@@ -145,6 +145,8 @@
 - AZ-04-G: 利用者報告によりSecrets 3項目（AZURE_CLIENT_ID、AZURE_TENANT_ID、AZURE_SUBSCRIPTION_ID）、Variables 2項目（AZURE_RESOURCE_GROUP、AZURE_CPU_VM_NAME）の登録完了。値の有効性は未検証。
 - AZ-04-H: OIDC認証と読み取り専用VM情報取得の検証を次に行う。mainは変更しない。GPU VM未作成。認証識別子の実値は公開作業記録に記載しない。
 
+- AZ-04-H2: 利用者承認によりC案採用。初期はdevelopへの特定パスのpushで検証を起動し、将来workflow_dispatchに対応する。mainは変更しない。具体的なワークフロー設計・テストケースは検討中。
+
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
 - 初期実装範囲、モデル選定、外部知識方式、専門家構成、評価指標、ライセンス。
