@@ -155,6 +155,16 @@ H5-04の45基本項目を変更せず、エスケープされた改行、欠損�
 
 次工程では予約した要求ファイルのpushで初回のGitHub Actions実行を行い、13件の実際の結果、ジョブ終了状態、Artifact、認証後処理を確認する。ローカルテストPASSは、実OIDC認証の成功やAzureの応答一致を意味しない。
 
+## AZ-04-H6 初回実接続検証結果
+
+- 要求ID AZ-04-H-001、developの要求ファイル登録コミット [d6189b4](https://github.com/mayusaki3/SansaCortexLab/commit/d6189b44b35dcd3e5cf45b053f3d5b5a0716d167)。
+- [GitHub Actions run #1](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50827419287)（run ID 50827419287、job ID 156865565604）：2026-12-21、completed/failure。要求ファイル変更のpushから実際に起動でき、対象コミットをcheckoutしたことを確認。
+- checkout、Python準備は成功。preflightは入力・設定不正（終了コード2）で失敗。認証ステップはSKIP、verifyも終了コード2、Artifact登録は対象JSON欠落で失敗。Artifact一覧は0件。Azure認証及びVM読み取りは実施されていない。
+- 対象コミットの要求JSONは仕様に一致。ジョブログ上のRG・VM名は登録予定値と一致し形式も正常。Secrets 3項目は空表示ではなくマスク表示。マスクはUUID形式・値の正しさを保証しない。
+- 現実装は要求不正と設定不正のログを同一固定メッセージにしており、失敗項目を特定できない。Secretsのいずれかの形式不正等が候補だが原因確定ではない。機密実値を取得・記録しない。
+- H6総合判定は未合格。チャットからGitHub Actionsを起動し、ジョブ結果とログを取得する経路は確認済み。Azure認証、13件の読み取り照合、結果JSON、認証後処理の実行確認は保留。今回のWorkflowによるVM変更はない（外部のVM状態は未確認）。
+- 次対応候補：要求・設定項目のうち不正な項目名と固定理由のみを出力する診断の追加、または利用者による3 Secretsの再登録。診断追加の場合はテスト先行、値・長さ・部分文字列を出力せず、修正後の再検証は新要求IDで行う。利用者判断待ち。
+
 ## 参照
 
 - [作業記録](../../../LLM_Workspace/Worklog/research.md)
