@@ -208,6 +208,16 @@ A案を採用。下記6基本診断項目（9テストインスタンス）を�
 - ログ上のissuerは https://token.actions.githubusercontent.com、audienceは api://AzureADTokenExchange。実subjectは `repo:mayusaki3@11896526/SansaCortexLab@1481496640:ref:refs/heads/develop`。AZ-04-Dの登録報告にあった旧形式 `repo:mayusaki3/SansaCortexLab:ref:refs/heads/develop` と不一致。GitHubリポジトリメタデータの所有者ID、リポジトリID、2026-12-03作成日時と一致。GitHub公式OIDC [immutable subject claims](https://docs.github.com/en/actions/reference/security/oidc) は2026-07-15後作成リポジトリの新形式を説明。旧形式を指定した設計時の見落とし。
 - 次工程 AZ-04-H6-04: 利用者が既存のfic-sansacortexlab-developの現設定を確認し、subjectのみを実測の完全一致値へ変更する。issuer/audience・develop限定・マネージドID・RBAC範囲を維持。Azure CLIの[更新コマンド](https://learn.microsoft.com/ja-jp/cli/azure/identity/federated-credential)に従う。修正完了報告後に新要求IDで再試験。設定変更は未実施。
 
+### AZ-04-H6-04 実認証・読み取り成功（run #4）
+
+- 2026-12-22 JST、利用者が既存フェデレーション資格情報のsubject更新完了を報告。要求 AZ-04-H-004、登録コミット [621a3ce](https://github.com/mayusaki3/SansaCortexLab/commit/621a3ceb6208e5ae01cda976990ccf2ea49883b3)。
+- [Actions run #4](https://github.com/mayusaki3/SansaCortexLab/actions/runs/50834257948)（job ID 156889258579）: completed/success。checkout、Python準備、preflight、OIDC login、verify、Artifact登録、login post cleanup全PASS。ログでAzure CLIアカウントキャッシュ消去処理を確認した。
+- Artifact（ID 17452132020）をダウンロードし、ZIP内容がresult.jsonのみであること、schema_version=1、request_id=AZ-04-H-004、status=PASS、summary total=13/passed=13/failed=0/skipped=0、各test_idの順序とstatus/expected/actualの値が全13件正常であることを照合した。
+- A01認証・account取得、A02 tenant、A03 subscription、A04実行主体、A05 VM取得、A06 VM名、A07 RG、A08 Standard_B2ms、A09 Linux、A10指定Ubuntuイメージ、A11 Succeeded、A12/A13 前後PowerState/deallocated、全PASS。実行したWorkflowにはVM状態変更操作なし。電源状態の前後観測であり連続監視ではない。
+- GitHub公開実行ページのStatus Success、所要27秒、Artifact 1件を直接確認。verify.pyの正常終了によりJob Summaryへの書込み成功と判定したが、公開画面（未ログイン）でカスタムSummary本文の直接表示は確認できなかった。結果JSONは完全照合済み。
+- 注意: ActionsのNode.js 20廃止により対象4 ActionsはNode.js 24で実行された旨、およびazure/loginのAzure CLIバージョン解析警告が表示された。今回の検証は成功したが、今後のAction更新時には公式リリース・SHA確認と回帰検証が必要。機密実値は作業記録に掲載しない。
+- AZ-04-H：主要目的であるチャットからGitHub Actions・OIDC・Azure読み取り・JSON結果取得・認証後処理の実経路を確認し、読み取り検証合格。全体の合格条件に含めたカスタムSummary本文の直接取得は保留。開発環境のインストール、VM start/deallocate、Run CommandをGitHub Actionsから実施する検証は未実施。次は利用者承認の上、VMを必要時だけ起動してRun Commandで最小の環境観測を行い、終了時に割り当て解除する工程を設計する（本工程では起動しない）。
+
 ## 参照
 
 - [作業記録](../../../LLM_Workspace/Worklog/research.md)
