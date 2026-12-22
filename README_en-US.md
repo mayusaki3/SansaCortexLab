@@ -59,7 +59,7 @@ The project aims to avoid dependence on a particular LLM or inference environmen
 | AI foundation architecture and principles | Direction established; detailed design in progress |
 | Azure CPU verification VM | Provisioned; basic connectivity verified |
 | GitHub Actions OIDC authentication to Azure and VM reads | Verified (13 live checks passed; JSON result retrieval confirmed) |
-| Automated VM startup, fixed verification, and deallocation | Requirements, design and test specification approved; tests prepared before implementation |
+| Automated VM startup, fixed verification, and deallocation | Implemented; 371 local tests passed, 100% statement and branch coverage of controller and guest Python; live verification pending |
 | AI runtime and specialist collaboration | Not implemented |
 | LLM selection, inference, and direct editing | Not yet performed |
 

@@ -3,7 +3,7 @@
 更新日: 2026-12-23
 
 ## 現在工程
-AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ-05-05先行テスト作成済み。次はAZ-05-06実装・ローカル検証。公開用スナップショットはmainにマージ済み。HLDocS共通仕様14要素をGitHub mainから取得済み（取得時の公開目次上の最新版はv0.6.1-preview）。
+AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ-05-06実装・ローカル検証済み。次は別途承認後AZ-05-07初回実機検証。公開用スナップショットはmainにマージ済み。HLDocS共通仕様14要素をGitHub mainから取得済み（取得時の公開目次上の最新版はv0.6.1-preview）。
 
 ## 決定事項・利用者要求
 - 記録先は独立リポジトリ SansaCortexLab とする。
@@ -181,6 +181,19 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - AZ-05-03/04承認: 利用者の「承認 OK」により内部契約・テスト仕様を確定（2026-12-23 JST）。
 - AZ-05-05: [テスト仕様・先行作成結果](../../verification/azure/vm-execution/test-spec.md) に基づきconftest.py、7テストファイル、発行側手順検証表、requirements.txt、.gitignoreを作成。102基本項目のうち84コード対象IDを352 pytestインスタンスに展開、10手順項目（S18/O10/F01～08）と8実機項目は未実施。Python構文検査・収集PASS、実装前実行は1 passed/2 failed/349 errors（本体未作成、W12のみPASS）。新規カバレッジは未測定。既存AZ-04を最新developと内容照合し回帰133件PASS、ステートメント166/166、分岐60/60（100%）。初回回帰はactionlint PATH不足で1件FAIL、PATH設定後再実行全PASS。pip check、既存actionlint PASS。新規実装・VM起動・要求登録・解放記録・main変更なし。
 
+- AZ-05-06: 利用者の進行承認によりverify.py、固定probe.sh、専用Workflowを実装。先行352件全PASS、追加C01～C16の19インスタンスを含め371件全PASS。verify.py 446/446ステートメント・178/178分岐、実probe Python本文28/28・12/12（両方100%）。追加C13～C16は修正前6FAIL→修正後PASS。actionlint 1.7.7、bash -n、pip check、AZ-04回帰133件（166/166、60/60）全PASS。既存実装・Workflowは変更なし。4 Actionの公式固定commitのaction.ymlでnode20指定を再確認、移行警告は未解消。Azure実応答・時間・runner互換性は未検証。request/release/result未登録、VM操作・認証・課金リソース追加なし。main・Studio AI変更なし。[ローカル試験結果](../../verification/azure/vm-execution/test-spec.md#8-az-05-06-実装ローカル検証結果2026-12-23)。
+- AZ-05-06手順試験: 2026-12-23 JST、実施者ChatGPT、[発行側手順検証表](../../verification/azure/vm-execution/tests/operator-checklist.md)、契約・復旧設計、模擬result fixtureとテスト結果を照合。以下は架空の条件に対する机上判定であり、実run/利用者復旧確認ではない。
+  - S18: 中断、cancelled、通信遮断、結果欠落、run未終了の各例は相関・終結証拠不足→次要求禁止、復旧待ち。PASS。
+  - O10: 結果なし、異なるID/SHA/run/attempt、32KiB超過、不正型、PASS＋UNKNOWN矛盾、未知キーの各例は契約不一致→拒否。PASS。
+  - F01: queued/running、他者操作、同一要求リランの各例→発行しない。PASS。
+  - F02: 終了済み初回run・正しい相関・全PASS/CLEAR・Artifact/post cleanup成功→RESULT候補、次回承認待ち。PASS。
+  - F03: 環境値不一致FAILだが既知終結・CONFIRMED/CLEAR・登録/後処理成功→原因照合後RESULT候補。PASS。
+  - F04: 強制終了、cancelled、結果欠落・期限切れ・矛盾、post cleanup未確認→RESULT禁止。PASS。
+  - F05: 操作終結不明かつ一度だけdeallocated、Activity Logなし→復旧保留。PASS。
+  - F06: 初期runningまたは他者利用→自動解除しない。PASS。
+  - F07: 全関連操作終結、別承認の手動解除（必要時）、最終deallocated、利用者確認が揃う場合のみWorklog＋RECOVERY候補。不足時禁止。PASS。
+  - F08: release別commit、現HEAD照合、正しい連番、要求のみ変更、別途承認が揃う場合のみ発行可能。模擬判定のみ、発行なし。PASS。
+
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
 - 初期実装範囲、モデル選定、外部知識方式、専門家構成、評価指標、ライセンス。
@@ -196,8 +209,8 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
-AZ-05-05のテストコード先行作成済み。次は利用者の進行承認後AZ-05-06で本体・固定probe・Workflowを実装し、全件PASSとカバレッジ100%を確認する。
+AZ-05-06の本体実装・ローカル検証済み。次は利用者の別途明示承認後AZ-05-07で初回実機検証を行う。承認前に要求ファイルを作成しない。
 専門家AI内部の生成系・評価系の機能分担を検討する。記憶の保持期間、共有範囲、更新権限の検討は保留中。その後、初期実装範囲と開発優先順位を検討する。必要な設計文書を整備する。
 
 ## 次成果物
-AZ-05-06の本体・固定probe・Workflowの実装とローカル検証結果。その後、生成系・評価系の構成の合意記録。
+AZ-05-07の初回実機検証・回収結果・復旧または解放確認。その後、生成系・評価系の構成の合意記録。

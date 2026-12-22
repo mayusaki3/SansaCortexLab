@@ -327,9 +327,55 @@ Azure VMのディスク・IPなどの継続費用はVMがdeallocatedでも発生
 
 テスト依存（requirements.txt）とPATH上のactionlintを用意し、リポジトリルートから新規テストを個別実行する。AZ-04と新規テストには同名テストファイルがあるため、別pytestプロセスで実行する。verify.pyと正確に抽出されたprobe本文のステートメント・分岐を別対象として測定し、両方の100%を確認する。実測コマンド・対象・件数はAZ-05-06の結果に記録する。
 
-## 8. 次工程
+## 8. AZ-05-06 実装・ローカル検証結果（2026-12-23）
 
-AZ-05-06でverify.py、probe.sh、Workflowを先行テストに従って実装し、全コード対象テストのPASS、ステートメント・分岐100%、静的検証、既存AZ-04回帰、手順試験を確認する。実機起動はAZ-05-07の別途承認を要する。
+利用者の進行承認に基づき、AZ-05-05の先行テストを変更せず、verify.py、probe.sh、新規Workflowを実装した。先行352件が全PASSした後、未網羅の境界／異常系およびレビューで確認した厳密なフレーミング・OS releaseの引用符・機密を含まない固定診断を補うC01～C16（19インスタンス）を追加した。C13～C16の6件は修正前FAILを確認した後に本体を修正した。既存の期待値は緩和していない。
+
+| 追加ID | 内容 |
+| --- | --- |
+| AZ-05-06-C01/C02 | Git非通常ファイル、コミット上の要求欠落・不一致拒否 |
+| AZ-05-06-C03/C04/C05 | 起動・probe前の時計進行、probe応答の期限超過 |
+| AZ-05-06-C06 | 最終状態読取の内部例外時の復旧保留 |
+| AZ-05-06-C07/C08 | 出力サイズ上限・一時ファイル作成失敗 |
+| AZ-05-06-C09/C10/C11/C12 | preflight期限切れ、出力後の消去失敗、内部障害の終了コード、実入口の拒否 |
+| AZ-05-06-C13/C14/C15/C16 | os-releaseの不正引用符、非改行区切り、固定分類の非機密ログ、CRLFを含む実バイト数上限 |
+
+| 確認項目 | 結果 |
+| --- | --- |
+| AZ-05 pytest | 371 passed（先行352 + 追加19、84既定コード対象ID + 16追加ID） |
+| verify.py ステートメント | 446/446 (100%) |
+| verify.py 分岐 | 178/178 (100%) |
+| probe.sh内の実Python本文 ステートメント | 28/28 (100%) |
+| probe.sh内の実Python本文 分岐 | 12/12 (100%) |
+| ローカルprobe実体結合試験（P12）、bash -n、actionlint 1.7.7、pip check | PASS |
+| AZ-04同一実装・Workflowの照合と回帰 | 133 passed、ステートメント166/166、分岐60/60（100%） |
+| 発行側手順試験 | S18/O10/F01～F08の10項目、模擬机上照合PASS（Worklog参照） |
+| 初回実機試験 | I01～I08未実施。Azureへの接続・状態変更なし |
+
+測定環境: Python 3.12.16およびAZ-05-05と同一の固定テスト依存。リポジトリルートで新旧テストを別々に実行する。下記は依存・actionlintを準備済みの環境における再現コマンド。coverageは実際のheredocを抽出したprobe_exact.pyを含める。GitHub Actionsのrunner動作やAzureの実応答をこのカバレッジは保証しない。
+
+~~~bash
+python -m coverage run --branch --include='*/vm-execution/verify.py,*/probe_exact.py' -m pytest -q verification/azure/vm-execution/tests
+python -m coverage report -m
+python -m coverage run --branch --include='*/oidc/verify.py' -m pytest -q verification/azure/oidc/tests
+python -m coverage report -m
+actionlint .github/workflows/azure-oidc-verification.yml .github/workflows/azure-vm-execution.yml
+bash -n verification/azure/vm-execution/probe.sh
+python -m pip check
+~~~
+
+新規WorkflowはAZ-04で動作確認した4 Actionの同一SHAを使用した。各公式リポジトリの固定commitでaction.ymlを取得し、4件とも node20 指定を確認した。既存のNode20移行警告は解消済みとはしない。初回実機でrunner互換性・実際の警告、Run Commandのラッパー形式、時間値、使用メモリ判定範囲、Summary本文取得可否を確認する。runner喪失や強制終了時の自動解除保証はない。古いresultの消去不能時は操作せず終了コード3とし、発行側は仮にArtifactが存在しても成功記録・解放確定に使用しない。
+
+| Action | 固定commit（公式action.yml） |
+| --- | --- |
+| checkout | [11d5960](https://github.com/actions/checkout/blob/11d5960a326750d5838078e36cf38b85af677262/action.yml) |
+| setup-python | [a26af69](https://github.com/actions/setup-python/blob/a26af69be951a213d495a4c3e4e4022e16d87065/action.yml) |
+| azure/login | [514eba5](https://github.com/Azure/login/blob/514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2/action.yml) |
+| upload-artifact | [ea165f8](https://github.com/actions/upload-artifact/blob/ea165f8d65b6e75b540449e92b4886f43607fa02/action.yml) |
+
+## 9. 次工程
+
+AZ-05-07の初回実機検証は別途利用者承認を得てから行う。承認前にrequest.jsonやrelease.jsonを作成せず、VMを起動しない。
 
 ## 参照
 

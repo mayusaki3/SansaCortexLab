@@ -59,7 +59,7 @@ SansaCortexLabは、[Project Sansa](https://github.com/mayusaki3/ProjectSansa)�
 | AI基盤の基本構成・設計原則 | 方針決定・詳細設計中 |
 | Azure CPU検証VM | 構築済み・基本疎通確認済み |
 | GitHub ActionsからAzureへのOIDC認証・VM読取 | 検証済み（実機13項目PASS、JSON結果回収確認） |
-| VM自動起動・固定検証・割り当て解除 | 要件・設計・テスト仕様確定、先行テスト作成済み、本体未実装 |
+| VM自動起動・固定検証・割り当て解除 | 本体実装済み・ローカル371件PASS（本体／ゲストPythonのステートメント・分岐100%）、実機未検証 |
 | AI実行基盤・専門家AI連携 | 未実装 |
 | LLMの選定・推論・直接編集 | 未実施 |
 

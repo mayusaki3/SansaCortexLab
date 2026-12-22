@@ -227,3 +227,42 @@ def test_P12_actual_wrapper():
     assert len(contents) == 3 and len(out.stdout.encode()) <= 1024
     value = json.loads(contents[1])
     assert value["schema_version"] == 1 and value["status"] in ("OK","ERROR")
+
+
+@pytest.mark.parametrize("release_text", ['ID="ubuntu\nVERSION_ID=24.04\n',
+                                          'ID=ubuntu"\nVERSION_ID=24.04\n',
+                                          "ID='ubuntu\"\nVERSION_ID=24.04\n"])
+def test_C13_guest_quotes(guest, release_text):
+    """AZ-05-06-C13: malformed OS release quoting is not valid data."""
+    assert guest(release_text=release_text) == ERROR
+
+
+def test_C14_frame_separators(verify):
+    """AZ-05-06-C14: line boundaries must be real newline delimiters."""
+    raw = frame(frame_payload()).replace("\n", "\v")
+    with pytest.raises(verify.CliError):
+        verify.parse_probe(wrapped(stdout=raw))
+
+
+def test_C15_sanitized_probe_diagnostics(verify, capsys):
+    """AZ-05-06-C15: log fixed envelope categories only, not raw Azure data."""
+    for payload in ({}, wrapped(stdout="bad"+SECRET_SENTINEL),
+                    wrapped(stdout=frame(frame_payload())+"x"*1024),
+                    wrapped(frame_payload(machine="bad "+SECRET_SENTINEL))):
+        with pytest.raises(verify.CliError):
+            verify.parse_probe(payload)
+    output = capsys.readouterr().err
+    assert "PROBE_UNKNOWN:" in output
+    assert SECRET_SENTINEL not in output
+
+
+def test_C16_crlf_frame_size(verify):
+    """AZ-05-06-C16: count actual CRLF bytes at the inclusive frame limit."""
+    data = frame_payload()
+    base = frame(data).replace("\n", "\r\n")
+    lines = base.split("\r\n")
+    exact = "\r\n".join([lines[0], lines[1]+" "*(1024-len(base.encode())), lines[2], ""])
+    assert len(exact.encode()) == 1024
+    assert verify.parse_probe(wrapped(stdout=exact)) == data
+    with pytest.raises(verify.CliError):
+        verify.parse_probe(wrapped(stdout=exact.replace(lines[1], lines[1]+" ")))

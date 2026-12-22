@@ -1,0 +1,78 @@
+# Fixed CPU VM lifecycle verification; only an approved request push triggers it.
+name: Azure VM execution verification
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - verification/azure/vm-execution/request.json
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: sansacortexlab-azure-oidc-verification
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AZURE_CORE_OUTPUT: none
+      AZURE_LOGIN_PRE_CLEANUP: 'true'
+      AZURE_LOGIN_POST_CLEANUP: 'true'
+    steps:
+      - name: Capture job monotonic clock
+        id: clock
+        run: python3 -c 'import time; print("SCL_JOB_START=" + str(time.monotonic()))' >> "$GITHUB_ENV"
+      - name: Check out trusted revision
+        id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Prepare Python
+        id: python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Validate request and configuration
+        id: preflight
+        run: python verification/azure/vm-execution/verify.py preflight
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          AZURE_CPU_VM_NAME: ${{ vars.AZURE_CPU_VM_NAME }}
+      - name: Authenticate using OIDC
+        id: login
+        if: steps.preflight.outcome == 'success'
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Execute fixed VM lifecycle
+        id: run
+        if: always()
+        run: python verification/azure/vm-execution/verify.py run
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          AZURE_CPU_VM_NAME: ${{ vars.AZURE_CPU_VM_NAME }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          OIDC_OUTCOME: ${{ steps.login.outcome }}
+      - name: Upload verification result
+        id: artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: azure-vm-execution
+          path: verification/azure/vm-execution/result.json
+          if-no-files-found: error
