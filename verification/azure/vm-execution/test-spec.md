@@ -373,9 +373,55 @@ python -m pip check
 | azure/login | [514eba5](https://github.com/Azure/login/blob/514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2/action.yml) |
 | upload-artifact | [ea165f8](https://github.com/actions/upload-artifact/blob/ea165f8d65b6e75b540449e92b4886f43607fa02/action.yml) |
 
-## 9. 次工程
+## 9. AZ-05-07 初回実機検証結果（2026-12-23）
 
-AZ-05-07の初回実機検証は別途利用者承認を得てから行う。承認前にrequest.jsonやrelease.jsonを作成せず、VMを起動しない。
+利用者の実機起動承認により初回要求AZ-05-001のみを発行した。developの実装コミット直後の1コミットでrequest.jsonのみ追加。既知のAZ-04 runは終了済み、先行request/release不在を確認。実行結果、Artifact、認証後処理が一致し、実機ライフサイクルはPASS、解除はCONFIRMED。データ契約に基づく解放記録をRESULTとして別コミットで保存する。独立したAzureポータルからの再観測は行っていない。
+
+| 項目 | 実測・確認結果 |
+| --- | --- |
+| 要求 | AZ-05-001、schema_version=1 |
+| 要求コミット | [d562b69](https://github.com/mayusaki3/SansaCortexLab/commit/d562b697dfaf3173ba0ecf4a682f5d705c7d23b3) |
+| Workflow run | [51097230807 (#1)](https://github.com/mayusaki3/SansaCortexLab/actions/runs/51097230807)、完了/success、結果run_attempt=1 |
+| job | [157782518214](https://github.com/mayusaki3/SansaCortexLab/actions/runs/51097230807/job/157782518214)、完了/success、全step success |
+| Artifact | [17561359982](https://github.com/mayusaki3/SansaCortexLab/actions/runs/51097230807/artifacts/17561359982)、azure-vm-execution、ZIP 613 bytes、SHA-256照合PASS、result.json単一エントリ |
+| SHA-256 | sha256:d575f7717fb4d5f0104541728aea38ddb00ac93adac0b68ac5ec97dde14a706a |
+| 検証コントローラ開始／終了（UTC） | 2026-12-22T15:33:54Z / 2026-12-22T15:36:19Z、145秒（2分25秒） |
+| Workflow全体 | 2分42秒（公開run画面）、job 2分35秒 |
+| 起動前／終了時power | deallocated / deallocated |
+| start / probe / deallocate | COMPLETED / COMPLETED / COMPLETED |
+| PRECHECK / STARTING / VERIFYING / CLEANUP | 全PASS、理由NONE、diagnostics空 |
+| verification / release / next_request / execution_status | PASS / CONFIRMED / CLEAR / PASS |
+| OIDC認証後処理 | Post Authenticate using OIDC success、az account clear実行ログあり |
+| Job Summary | 出力処理成功（実装はSummary成功後にJSON置換）。公開runページのSuccess・Artifact・警告を直接確認。未ログイン表示ではカスタムSummary本文未直接確認 |
+| 警告 | Node20指定4 ActionがNode24で実行された旨、Azure CLI version解析警告。いずれもrun成功。依存の更新は未実施 |
+
+| 環境値 | 実測 |
+| --- | --- |
+| OS | ubuntu 24.04 |
+| machine | x86_64 |
+| logical_cpus | 2 |
+| memory_bytes | 8317911040（約7.75 GiB） |
+| root_free_bytes | 63461560320（約59.10 GiB） |
+| effective_uid | 0 |
+
+相関情報、全固定キー、厳密JSON（重複キーなし・UTF-8・上限内）、7環境値、全phase、全操作終結、Artifact digest、workflow/job/post cleanupを照合した。Run Commandの想定ラッパーと期待メモリ範囲は初回現環境で成立。個別phaseの実測時間は成果物にないため、合計時間と期限内成功のみ確認。取得ログ内で既知の3つのAzure設定識別子の生値が出現しないことを確認。秘密値や生ログを文書に転載しない。
+
+| 実機テストID | 判定・証拠 |
+| --- | --- |
+| I01 | PASS：承認済み一要求、コミット・run・attempt相関、既知先行run終了 |
+| I02 | PASS：preflight/OIDC成功、対象照合・初期deallocated |
+| I03 | PASS：STARTINGとstart完了、running/Agent Readyをコードの成功条件として確認 |
+| I04 | PASS：固定probe完了・期待7値・期限内判定 |
+| I05 | PASS：deallocate完了、最終deallocated、CONFIRMED/CLEAR |
+| I06 | 処理PASS、カスタムSummary本文のみ未直接確認：JSON・全step・認証後処理成功、ログの既知設定識別子非出力。公開runページはSuccess |
+| I07 | PASS：チャットからArtifact回収・照合、検証と解放を独立判定、RESULT記録作成 |
+| I08 | PASS（操作経路・変更差分の確認範囲）：固定対象VMのみを扱うコード実行。追加Azureリソース/設定変更、main/Studio AIへの操作なし、次要求は未発行 |
+
+総合：実機ライフサイクル・解除・結果回収はPASS。I06のカスタムSummary本文の目視確認だけは未実施であり、その直接確認まで完了したとは扱わない。初回正常経路以外のAzure実機異常・runner強制終了に対する解除保証は未実証。VM停止時もディスク/IP等の継続費用があり得る。
+
+## 10. 次工程
+
+初回実機検証経路は確立した。今後の具体的LLM検証・任意処理・追加導入は別工程の要件とテストを先に確定する。新規要求は都度利用者承認を要する。
 
 ## 参照
 

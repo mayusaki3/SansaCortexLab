@@ -59,11 +59,11 @@ The project aims to avoid dependence on a particular LLM or inference environmen
 | AI foundation architecture and principles | Direction established; detailed design in progress |
 | Azure CPU verification VM | Provisioned; basic connectivity verified |
 | GitHub Actions OIDC authentication to Azure and VM reads | Verified (13 live checks passed; JSON result retrieval confirmed) |
-| Automated VM startup, fixed verification, and deallocation | Implemented; 371 local tests passed, 100% statement and branch coverage of controller and guest Python; live verification pending |
+| Automated VM startup, fixed verification, and deallocation | 371 local tests passed, 100% statement and branch coverage of controller and guest Python; initial live run passed, final deallocated state and JSON result retrieval confirmed |
 | AI runtime and specialist collaboration | Not implemented |
 | LLM selection, inference, and direct editing | Not yet performed |
 
-A CPU VM in Azure is being used to establish a verification path from chat through GitHub Actions. No GPU VM has been provisioned and no LLM has yet been run. The current verification results concern Azure connectivity and read access, not a working AI foundation.
+A CPU VM in Azure is being used to establish a verification path from chat through GitHub Actions. No GPU VM has been provisioned and no LLM has yet been run. Initial live request AZ-05-001 demonstrated startup, the fixed environment probe, deallocation and result retrieval in one workflow. These results demonstrate the Azure verification path, not a working AI foundation.
 
 ## 4. Documentation and Development
 

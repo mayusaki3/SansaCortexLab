@@ -3,7 +3,7 @@
 更新日: 2026-12-23
 
 ## 現在工程
-AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ-05-06実装・ローカル検証済み。次は別途承認後AZ-05-07初回実機検証。公開用スナップショットはmainにマージ済み。HLDocS共通仕様14要素をGitHub mainから取得済み（取得時の公開目次上の最新版はv0.6.1-preview）。
+AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ-05-06実装・ローカル検証済み。AZ-05-07初回実機ライフサイクル・結果回収PASS、解放確認済み。カスタムSummary本文は未直接確認。公開用スナップショットはmainにマージ済み。HLDocS共通仕様14要素をGitHub mainから取得済み（取得時の公開目次上の最新版はv0.6.1-preview）。
 
 ## 決定事項・利用者要求
 - 記録先は独立リポジトリ SansaCortexLab とする。
@@ -194,6 +194,8 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
   - F07: 全関連操作終結、別承認の手動解除（必要時）、最終deallocated、利用者確認が揃う場合のみWorklog＋RECOVERY候補。不足時禁止。PASS。
   - F08: release別commit、現HEAD照合、正しい連番、要求のみ変更、別途承認が揃う場合のみ発行可能。模擬判定のみ、発行なし。PASS。
 
+- AZ-05-07: 利用者のOKによりAZ-05-001を単独要求コミット(d562b697dfaf3173ba0ecf4a682f5d705c7d23b3)で発行。[実run](https://github.com/mayusaki3/SansaCortexLab/actions/runs/51097230807) completed/success、全step成功、Artifact 17561359982 ZIP 613バイト、SHA-256照合・厳密JSON解析・相関照合PASS。開始/終了 2026-12-22T15:33:54Z/2026-12-22T15:36:19Z、145秒。初期/最終deallocated、start/probe/deallocate全COMPLETED、全phase PASS、verification/execution_status PASS、release CONFIRMED、next_request CLEAR。ubuntu24.04/x86_64/2 CPU、memory_bytes=8317911040、root_free_bytes=63461560320、euid=0。OIDC post cleanup成功、既知3設定識別子の生値はログに出現せず。公開runページSuccess・Artifact・警告を確認、カスタムSummary本文は未直接確認（ログインなし）、個別phase実測時間なし。Node20指定ActionのNode24強制実行・Azure CLI version解析警告あり。I01～I08の判定は[実機結果](../../verification/azure/vm-execution/test-spec.md#9-az-05-07-初回実機検証結果2026-12-23)。RESULT/CLEARの解放記録を要求とは別commitで保存（確認時刻UTC 2026-12-22T15:39:19Z）。新規要求、追加Azure資源・権限・構成変更、main/Studio AI変更なし。正常経路の実証のみ、強制終了時の解除保証なし。
+
 ## 未確定事項
 - 利用者追加検討事項：各専門家AIにおける生成系と評価系の機能分離。具体的構成は未確定。
 - 初期実装範囲、モデル選定、外部知識方式、専門家構成、評価指標、ライセンス。
@@ -209,8 +211,8 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
-AZ-05-06の本体実装・ローカル検証済み。次は利用者の別途明示承認後AZ-05-07で初回実機検証を行う。承認前に要求ファイルを作成しない。
+AZ-05-07実機ライフサイクルと結果回収PASS、RESULTで解放確認済み。カスタムSummary本文の直接確認は未実施。今後の実機要求は別途承認を得る。
 専門家AI内部の生成系・評価系の機能分担を検討する。記憶の保持期間、共有範囲、更新権限の検討は保留中。その後、初期実装範囲と開発優先順位を検討する。必要な設計文書を整備する。
 
 ## 次成果物
-AZ-05-07の初回実機検証・回収結果・復旧または解放確認。その後、生成系・評価系の構成の合意記録。
+専門家AIの生成系・評価系の構成および最小AI実行環境の合意記録。
