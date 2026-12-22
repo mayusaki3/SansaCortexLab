@@ -1,0 +1,8 @@
+# Generated verification output and local Python test artifacts.
+result.json
+result.json.tmp
+.result.json*
+__pycache__/
+.pytest_cache/
+.coverage
+.coverage.*

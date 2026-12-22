@@ -52,14 +52,14 @@ Model size reduction, the separation of reasoning capability from detailed knowl
 
 The project aims to avoid dependence on a particular LLM or inference environment. Specific models, inference libraries, and collaboration protocols have not yet been selected.
 
-## 3. Current Status (checked on 2026-12-22)
+## 3. Current Status (checked on 2026-12-23)
 
 | Area | Status |
 | --- | --- |
 | AI foundation architecture and principles | Direction established; detailed design in progress |
 | Azure CPU verification VM | Provisioned; basic connectivity verified |
 | GitHub Actions OIDC authentication to Azure and VM reads | Verified (13 live checks passed; JSON result retrieval confirmed) |
-| Automated VM startup, fixed verification, and deallocation | Requirements and state transition design approved; internal contract draft under review |
+| Automated VM startup, fixed verification, and deallocation | Requirements, design and test specification approved; tests prepared before implementation |
 | AI runtime and specialist collaboration | Not implemented |
 | LLM selection, inference, and direct editing | Not yet performed |
 
@@ -72,7 +72,8 @@ The following development documents are currently in Japanese.
 - [Azure OIDC verification specification and results](./verification/azure/oidc/README.md)
 - [Azure VM execution verification requirements](./verification/azure/vm-execution/README.md)
 - [State transition and recovery design](./verification/azure/vm-execution/design.md)
-- [Internal interface and data contract draft](./verification/azure/vm-execution/contract.md)
+- [Internal interface and data contract](./verification/azure/vm-execution/contract.md)
+- [Test specification and test preparation results](./verification/azure/vm-execution/test-spec.md)
 - [Design decisions and worklog](./LLM_Workspace/Worklog/research.md)
 
 Development proceeds in stages: requirements, design, test specifications and test code, implementation, and verification. Documentation practices draw on [HLDocS](https://github.com/mayusaki3/HLDocS).

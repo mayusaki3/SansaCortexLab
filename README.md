@@ -52,14 +52,14 @@ SansaCortexLabは、[Project Sansa](https://github.com/mayusaki3/ProjectSansa)�
 
 特定のLLMや推論環境に依存しない構成を目指します。具体的なモデル、推論ライブラリ、連携プロトコルは未選定です。
 
-## 3. 現在の状況（2026-12-22確認）
+## 3. 現在の状況（2026-12-23確認）
 
 | 項目 | 状況 |
 | --- | --- |
 | AI基盤の基本構成・設計原則 | 方針決定・詳細設計中 |
 | Azure CPU検証VM | 構築済み・基本疎通確認済み |
 | GitHub ActionsからAzureへのOIDC認証・VM読取 | 検証済み（実機13項目PASS、JSON結果回収確認） |
-| VM自動起動・固定検証・割り当て解除 | 要件・状態遷移設計確定、内部契約案の確認待ち |
+| VM自動起動・固定検証・割り当て解除 | 要件・設計・テスト仕様確定、先行テスト作成済み、本体未実装 |
 | AI実行基盤・専門家AI連携 | 未実装 |
 | LLMの選定・推論・直接編集 | 未実施 |
 
@@ -70,7 +70,8 @@ Azure上のCPU VMを用いて、チャットからGitHub Actionsを経由する�
 - [Azure OIDC検証の仕様・結果](./verification/azure/oidc/README.md)
 - [Azure VM実行検証の要件](./verification/azure/vm-execution/README.md)
 - [状態遷移・復旧設計](./verification/azure/vm-execution/design.md)
-- [内部インターフェース・データ契約案](./verification/azure/vm-execution/contract.md)
+- [内部インターフェース・データ契約](./verification/azure/vm-execution/contract.md)
+- [テスト仕様・先行テスト作成結果](./verification/azure/vm-execution/test-spec.md)
 - [設計判断・作業記録](./LLM_Workspace/Worklog/research.md)
 
 要件定義、設計、テスト仕様・テストコードの作成、実装、検証の順で段階的に進めます。文書管理には[HLDocS](https://github.com/mayusaki3/HLDocS)の考え方を取り入れています。

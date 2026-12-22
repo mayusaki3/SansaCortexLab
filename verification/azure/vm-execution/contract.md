@@ -2,11 +2,11 @@
 
 # Azure VM実行検証・内部インターフェース・データ契約
 
-状態: AZ-05-03 設計案・利用者確認待ち（2026-12-22 JST）
+状態: AZ-05-03 利用者承認済み（2026-12-23 JST）
 
 ## 1. 対象と配置
 
-[EX-01～EX-14](README.md)および[AZ-05-02承認済み設計](design.md)を実装可能な契約に具体化する。既存AZ-04の検証済み設計に倣い、Python標準ライブラリ、Azure CLI、GitHub Actionsを使用する。実行環境やLLM本体の言語選定とは独立した検証用コードであり、C++方針を変更しない。専用検証であって共通実行フレームワークは作成しない。
+[EX-01～EX-14](README.md)および[AZ-05-02承認済み設計](design.md)を実装可能な契約に具体化する。既存AZ-04の検証済み設計に倣い、Python標準ライブラリ、Azure CLI、GitHub Actionsを使用する。実行環境やLLM本体の言語選定とは独立した検証用コードであり、既存のRust/Pythonを標準とし必要に応じてC++を利用する開発方針を変更しない。専用検証であって共通実行フレームワークは作成しない。
 
 | パス（リポジトリルートから） | 用途 |
 | --- | --- |
@@ -168,6 +168,18 @@ phases.statusはPASS / FAIL / SKIP。PASSとSKIPはreason=NONE、FAILは下記�
 
 終了コードは0=runner内PASSかつJSON/Summary書込成功、1=検証・認証・起動・解放等のFAIL、2=入力・実行文脈・ゲート・構成不正、3=内部・出力障害。1～3のどの場合も新要求の許可は終了コード単独で判定しない。出力失敗時は既存resultを成功記録として回収させない。runの開始時（Azure操作前）から古いresultを消し、消去不能なら操作禁止とする。CLEANUP後にSummaryを書き、成功した場合のみresultを一時ファイルから原子的に置換する。出力失敗時は公開用resultと一時ファイルを除去試行する。
 
+### AZ-05-05 テスト側で固定した内部接続点
+
+下記は承認済みの責務・制約を具体化するテスト用接続点であり、外部公開APIや新規Azure機能ではない。実装で相違が必要になった場合は仕様・テストを先に確認する。
+
+- パス定数: REPO_ROOT、REQUEST_PATH、RELEASE_PATH、RESULT_PATH、PROBE_PATH。テスト時のみ一時ディレクトリへ置換。Git読取はREPO_ROOTの固定パスで実行する。
+- load_context(environ, event)のeventは検証前のJSON object。mainがGITHUB_EVENT_PATHの読取りを担当。GITHUB_RUN_ATTEMPT等の形式を厳密に検査する。時刻の鮮度と期限判定はpreflight/runで実施する。
+- 実行時環境変数 SCL_JOB_START（runner単調時計の秒数）、PREFLIGHT_OUTCOME、OIDC_OUTCOME。Pythonのtime.monotonic/time.sleepとsubprocess.runをテストで置換可能にする。
+- InputError/CliErrorは固定理由を伝える例外。verify_account/verify_vm/check_gateの成功はNone、agent_readyはbool、read_power/wait_state成功は観測されたpower文字列。parse_probeは厳密検証済みのprobe JSON object（schema_version/statusを含む）を返し、形式不明はCliError。evaluate_probeは(status, reason)の2項目（正常はPASS/NONE、失敗は固定理由）。
+- Workflowの固定step IDはclock、checkout、python、preflight、login、run、artifact。preflight/runは既存方式と同様固定パスのPython入口を使用。checkoutのrefはgithub.shaを指定する。
+- probe.shは単一のリテラルheredoc（python3 - <<'PY'）を使用する薄いラッパー。単体テストはそのPython本文を一回だけ完全同一の一時ファイルに抽出、compileして実行し、カバレッジ測定時に同一ファイルへ集約する。ラッパー自体の構文・連携は静的検証と実際のローカル実行で別途検証する。
+- 要求発行側は別のプログラムを追加しない。S18/O10/F01～F08は手順検証表で扱い、実機I01～I08とは区別する。
+
 ## 9. Workflow契約
 
 - develop/request.jsonのpushのみ、単一job、ubuntu-latest、timeout-minutes=30、contents: read / id-token: write、既存AZ-04と同じconcurrency groupおよびcancel-in-progress=false。
@@ -180,7 +192,7 @@ phases.statusはPASS / FAIL / SKIP。PASSとSKIPはreason=NONE、FAILは下記�
 
 ## 10. 後続工程
 
-開発再開指示により、[AZ-05-04番号付きテスト仕様・合格条件・復旧手順案](test-spec.md)を先行整理した。AZ-05-03契約とAZ-05-04テスト仕様の利用者確認後に次へ進む。テストコード作成を先行し、その後にverify.py、probe.sh、Workflow等を実装する。単体のステートメント・分岐カバレッジ100%・静的検証・模擬異常系を必須とする。シェルは固定probe起動の薄いラッパーとし、VM側のPython処理も単体テスト・カバレッジ対象に含める。初回実機起動は別途承認を要する。本工程では要求ファイル・解放記録・プログラム・Workflowを作成しない。
+AZ-05-03契約および[AZ-05-04番号付きテスト仕様・合格条件・復旧手順](test-spec.md)は利用者承認済み。AZ-05-05にて先行テストを作成した。AZ-05-06の実装へは利用者の進行承認後に進む。テストコード作成を先行し、その後にverify.py、probe.sh、Workflow等を実装する。単体のステートメント・分岐カバレッジ100%・静的検証・模擬異常系を必須とする。シェルは固定probe起動の薄いラッパーとし、VM側のPython処理も単体テスト・カバレッジ対象に含める。初回実機起動は別途承認を要する。AZ-05-05ではテストコードとテスト依存設定のみを作成し、要求ファイル・解放記録・実装本体・Workflowを作成しない。
 
 ## 参照
 
