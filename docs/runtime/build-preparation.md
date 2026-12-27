@@ -74,6 +74,10 @@ Rustのsource-based coverageは行・領域（region）・関数・分岐を区�
 
 依存確認用[Cargo.toml](../../verification/runtime/build-preparation/dependency-probe/Cargo.toml)、[Cargo.lock](../../verification/runtime/build-preparation/dependency-probe/Cargo.lock)（SHA-256 ec9c8baa8073f70343dbe1c16e97293f71a595c656cfbcab4b5d7f4fa18e556c）を次のP03で変更せず使用する。P03では実ビルド・必要API・locked/frozen確認を行う。Linux有効依存の宣言MSRV最高1.88、未宣言9件はコンパイルで確認。P04/P05、Azure実機適合・モデル導入・製品実装は未実施。
 
+## 8. RT-P03 実施結果（2026-12-27 JST）
+
+[RT-P03結果](../../verification/runtime/build-preparation/p03-result.md) PASS。P01環境の9hash、固定Rust 1.101.0、P02のCargo.toml／Cargo.lockおよびLinux feature treeを照合し、確認用crateを別々の空targetで --locked／--frozen 実コンパイルした。各84 package（P02 Linux metadataの全83依存＋確認用crateと名前・版の集合が完全一致）。各17番号付きAPIケース（計34実行）PASS、コンパイラ警告なし、入力hash不変。固定reqwest blockingで実UNIX socket、HTTP/1.1、redirect/retry禁止設定と代表的異常、期限、本文上限、途中切断を確認し、厳格JSON・SHA-256の必要APIが動作した。MSRV未宣言の9件も固定stableで実コンパイルできた（最低対応版の確認ではない）。準備フィクスチャであり、製品テスト、全異常・実機契約、カバレッジ、P04/P05は未実施。Azure操作・モデル取得なし。
+
 ---
 
 [Project Sansa](https://github.com/mayusaki3/ProjectSansa) > [SansaCortexLab](../../README.md) > [最小AI実行環境・要件定義](requirements.md) > [最小AI実行環境・基本設計](basic-design.md) > [バックエンド詳細設計](backend-design.md) > ビルド・依存関係準備
