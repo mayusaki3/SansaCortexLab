@@ -21,7 +21,7 @@
 | RT-P03-04 | PASS | 別の空target、cargo test --frozen --lib -- --test-threads=1、17 passed/0 failed/0 ignored、2.33s（テスト時間） |
 | RT-P03-05 | PASS | 全17番号の両ログでの完全一致、各実コンパイル、artifact/各ファイルhash/実行ID一致 |
 
-両ビルドのログで84 distinct compile package（83 Linux依存crate＋確認用crate）を確認。P02でMSRV未宣言だった9 active crateを含め、固定stableで対応する実際のfeature構成がビルド可能と確認。最低版そのものを実測したわけではない。Cargo.toml、Cargo.lock、probe.rsのハッシュは取得後・locked後・frozen後すべて一致。
+両ビルドのログで84 distinct compile package（83 Linux依存crate＋確認用crate）を確認し、P02 Linux metadataの全84 packageと名前・版の集合が完全一致（欠落・余分0）。P02でMSRV未宣言だった9 active crateを含め、固定stableで対応する実際のfeature構成がビルド可能と確認。最低版そのものを実測したわけではない。Cargo.toml、Cargo.lock、probe.rsのハッシュは取得後・locked後・frozen後すべて一致。
 
 ## 3. APIケース
 
