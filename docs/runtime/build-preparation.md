@@ -6,7 +6,7 @@
 
 ## 1. 目的と境界
 
-RT-03～RT-07承認済み文書に従い、テストコード作成前にビルドと依存の再現性、OS適合、カバレッジ計測方法を確認する。準備計画と候補版の選定を承認済み。実行結果は§6を参照。crate依存実物の取得・導入・Cargo.lock生成・製品／llama.cppビルドはまだ未実施。
+RT-03～RT-07承認済み文書に従い、テストコード作成前にビルドと依存の再現性、OS適合、カバレッジ計測方法を確認する。準備計画と候補版の選定を承認済み。実行結果は§6・§7を参照。独立runnerでcrate取得・Cargo.lock候補生成・依存照合済み。製品／llama.cppビルドはまだ未実施。
 
 開発環境の役割を分ける。
 
@@ -67,6 +67,12 @@ Rustのsource-based coverageは行・領域（region）・関数・分岐を区�
 公開リポジトリの標準GitHub-hosted runner（ubuntu-24.04/x64）を利用し、[RT-P01結果](../../verification/runtime/build-preparation/p01-result.md)を記録した。初回はCMake/Ninjaのdpkg未登録を理由とする検査不備でFAIL、実ファイルの版・パス・SHA-256を記録するよう修正し再検証で全5ステップPASS。
 
 再検証の実環境: Ubuntu 24.04.5 LTS、image 20261129.29.1、gcc/g++ 13.3.0、CMake 3.31.6、Ninja 1.13.2、glibc 2.39。Rust 1.101.0 stable、nightly-2026-12-07（1.102.0-nightly）とLLVM 23.1.7の取得・実行を確認。crates.io indexへの疎通・llama.cpp v1.2.0の固定commitを照合した。これは一時runnerでの実証であり、後続runnerでは識別・版を再照合する。P02～P05は未実施。依存graph、lock、実ビルド、計測較正、Azure VM適合は引き続き未確認。
+
+## 7. RT-P02 実施結果（2026-12-27 JST）
+
+[RT-P02結果](../../verification/runtime/build-preparation/p02-result.md) PASS（初回のG++ハッシュ書式不備を検出、厳格再検証で合格）。P01と同じrunner image・9実行物SHA-256・Rust stableを照合。直接4 crateの版は候補から変更せず、crate実物96、Linux対象83、全96の公式index・lock・配布archive checksum一致、yank 0、OSV非withdrawn該当0（陽性control確認）。配布manifestと同梱ライセンス文書候補を記録し、正式配布の条件は後続で確認する。
+
+依存確認用[Cargo.toml](../../verification/runtime/build-preparation/dependency-probe/Cargo.toml)、[Cargo.lock](../../verification/runtime/build-preparation/dependency-probe/Cargo.lock)（SHA-256 ec9c8baa8073f70343dbe1c16e97293f71a595c656cfbcab4b5d7f4fa18e556c）を次のP03で変更せず使用する。P03では実ビルド・必要API・locked/frozen確認を行う。Linux有効依存の宣言MSRV最高1.88、未宣言9件はコンパイルで確認。P04/P05、Azure実機適合・モデル導入・製品実装は未実施。
 
 ---
 
