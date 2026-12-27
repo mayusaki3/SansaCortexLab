@@ -1,0 +1,8 @@
+{
+  "request_id": "RT-P01-001",
+  "purpose": "Verify isolated Ubuntu 24.04 build environment",
+  "approved_scope": "RT-P01",
+  "azure_operation": false,
+  "model_download": false,
+  "workflow_commit": "7854b3d6a40558f1515db25c67a762e43c67188c"
+}
