@@ -278,6 +278,11 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - RT-P01-002: [run 52056937720](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52056937720)、job 160960845781、attempt=1、request commit aa4f57454801de33ddafb06c774461323070f9b0、completed/success、全5ステップPASS、commit/run/attemptとログ判定照合PASS。[実測manifest・結果](../../verification/runtime/build-preparation/p01-result.md)。Ubuntu 24.04.5/image 20261129.29.1、x86_64/AMD EPYC vCPU4、gcc/g++13.3.0、CMake3.31.6、Ninja1.13.2、glibc2.39、stable Rust1.101.0／nightly-2026-12-07（1.102.0-nightly）/LLVM23.1.7、crates.io疎通・llama.cpp v1.2.0固定commit一致を確認。
 - RT-P01 PASS。GitHub-hosted runnerは一時環境なので後続ジョブでimage・ツール等再照合必須、VMのCPU命令互換は未確認。crate依存解決・Cargo.lock・依存ライセンス/監査・独立crateビルド・cargo-llvm-cov較正・llama.cppビルドは未実施（P02～P05）。製品コード・Runtimeテストコード・モデル取得・Azure VM操作なし。既存AZ-04/05、main、Studio AI変更なし。
 
+- RT-P02実施: 利用者OKで[番号付き実施手順](../../verification/runtime/build-preparation/p02-procedure.md)と独立runner専用workflow、確認用空crate、取得・index/lock/OSV証跡確認コードを登録。初回[run 52075096006](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52075096006)、commit 67fdd1216cead64533ba1026f07895c4544768c7、run successだがG++ checksumを62桁に転記したため検査行が警告で除外されたことをログレビューで検出。RT-P02-01・全体FAILと判定し、初回の候補lockと証跡を保持。
+- RT-P02-002: 公式P01実測hashを正確に転記してsha256sum --strict -c、初回と同じlockを再解決せず再取得する修正（fcdf7eff26ede04a44f63f90a273c454c7c51da0）。[run 52075436347](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52075436347)、request commit 05c9dd87a1f457b21919e2bc654a7922bf841cc7、job 161019631056、attempt=1 completed/success、9実行ファイルhashすべてOK、stable1.101.0 commit一致。Artifact 17961763941、117244 byte、ZIP SHA-256 6faf150c859d6ce14e8ba2897088a3c98cdcf7a6af1c71290337c711da15ecf2、内側10hash・ID/lock/manifest/OSV相関PASS。初回・再検証のlock、manifest、summary、graph treeがバイト一致。[詳細結果と証跡](../../verification/runtime/build-preparation/p02-result.md)。
+- RT-P02 PASS: 直接4版候補通り、全96 registry package、Linux83、全96 index/lock/archive SHA-256一致、yank 0、OSV非withdrawn該当0（陽性control RUSTSEC-2022-0051確認）、全96ライセンス宣言・同梱文書候補とSHA-256記録。実際の配布条件・通知集約は後続、ライセンス決定なし。固定Cargo.lock SHA-256 ec9c8baa8073f70343dbe1c16e97293f71a595c656cfbcab4b5d7f4fa18e556c。reqwest blockingのみ。Linux宣言MSRV最高1.88、未宣言9件はP03で確認。既知脆弱性なしは調査時点。固定checkout/upload-artifactのNode20指定→Node24強制警告・非推奨警告あり。
+- P03 locked/frozen・API実ビルド、P04計測、P05 llama.cpp実ビルド、モデル取得・製品コード・Runtimeテストコード、Azure操作なし。既存AZ-04/05、main、Studio AI変更なし。
+
 ## 未確定事項
 - 生成系・評価系の構成はRT-02 C案確定。初期の割当・権限制御はRT-05承認済み。知的評価方法等は未確定。
 - 初期実装範囲はRT-03、基本設計はRT-04、内部契約はRT-05、モデル／推論エンジンはRT-06 B案承認済み。RT-07詳細設計は承認済み。RT-08準備計画・テスト仕様は承認済み。依存実物・実機用の固定ビルド、実測設定、実機権限、外部知識方式、専門家構成、評価指標、SansaCortexLabのライセンスは未確定。
@@ -290,11 +295,11 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - HLDocS: https://github.com/mayusaki3/HLDocS/tree/main/docs/ja-JP/仕様
 
 ## 最新検証結果
-RT-P01独立ビルド前提環境の検証PASS（再検証）。P02～P05・モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
+RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）。P03～P05・モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
 AZ-05-07実機ライフサイクルと結果回収PASS、RESULTで解放確認済み。カスタムSummary本文の直接確認は未実施。今後の実機要求は別途承認を得る。
-RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01 PASS。次はRT-P02依存解決・照合（P03～P05は順次）。固定依存・計測条件を確認した後、テストコード作成に進む。記憶の保持期間、共有範囲、更新権限は保留中。
+RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01・P02 PASS。次はRT-P03依存確認用crateのAPIとlocked/frozen実ビルド（P04～P05は順次）。固定依存・計測条件を確認した後、テストコード作成に進む。記憶の保持期間、共有範囲、更新権限は保留中。
 
 ## 次成果物
-RT-P02依存関係の検証結果（lock、feature、checksum、ライセンス、既知脆弱性）。続いてP03～P05準備試験結果と固定依存・計測条件。
+RT-P03依存確認用crateの実ビルド・API検証結果。続いてP04～P05準備試験結果と固定依存・計測条件。
