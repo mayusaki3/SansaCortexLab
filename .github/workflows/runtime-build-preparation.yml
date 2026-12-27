@@ -1,0 +1,103 @@
+# RT-P01: fixed build-environment verification only; no Azure login or model access.
+name: Runtime RT-P01 build environment
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - verification/runtime/build-preparation/p01-request.json
+
+permissions: {}
+
+concurrency:
+  group: sansacortexlab-runtime-p01
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: RT-P01-01 Identify and validate host
+        run: |
+          set -euo pipefail
+          printf 'commit=%s\nrun_id=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          printf 'image_os=%s\nimage_version=%s\nrunner_os=%s\nrunner_arch=%s\n' "${ImageOS:-}" "${ImageVersion:-}" "$RUNNER_OS" "$RUNNER_ARCH"
+          test -n "${ImageOS:-}"
+          test -n "${ImageVersion:-}"
+          . /etc/os-release
+          printf 'os=%s\nversion=%s\n' "$ID" "$VERSION_ID"
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 24.04
+          test "$(uname -m)" = x86_64
+          test "$RUNNER_ARCH" = X64
+          uname -sr
+          lscpu
+          flags="$(awk -F: '/^flags[[:space:]]*:/{print $2; exit}' /proc/cpuinfo)"
+          for feature in sse4_2 avx avx2 fma f16c bmi2; do
+            grep -qw -- "$feature" <<< "$flags"
+          done
+          free -b
+          df -B1 "$GITHUB_WORKSPACE"
+          echo 'RT-P01-01 PASS'
+      - name: RT-P01-02 Verify prerequisite build tools
+        run: |
+          set -euo pipefail
+          gcc --version | sed -n '1p'
+          g++ --version | sed -n '1p'
+          cmake --version | sed -n '1p'
+          make --version | sed -n '1p'
+          ninja --version
+          ld --version | sed -n '1p'
+          getconf GNU_LIBC_VERSION
+          dpkg-query -W gcc g++ cmake make ninja-build binutils libc6 libc6-dev linux-libc-dev
+          git --version
+          curl --version | sed -n '1p'
+          rustup --version
+          echo 'RT-P01-02 PASS'
+      - name: RT-P01-03 Install and verify fixed stable toolchain
+        run: |
+          set -euo pipefail
+          # Rustup resolves the exact official archive and verifies component checksums.
+          toolchain=1.101.0-x86_64-unknown-linux-gnu
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup run "$toolchain" rustc -vV
+          rustup run "$toolchain" cargo -V
+          rustup run "$toolchain" rustc -vV | grep -Fx 'release: 1.101.0'
+          rustup run "$toolchain" rustc -vV | grep -Fx 'host: x86_64-unknown-linux-gnu'
+          rustup component list --toolchain "$toolchain" --installed
+          echo 'RT-P01-03 PASS'
+      - name: RT-P01-04 Install and verify fixed coverage toolchain
+        run: |
+          set -euo pipefail
+          toolchain=nightly-2026-12-07-x86_64-unknown-linux-gnu
+          rustup toolchain install "$toolchain" --profile minimal --component llvm-tools-preview
+          rustup run "$toolchain" rustc -vV
+          rustup run "$toolchain" cargo -V
+          rustup run "$toolchain" rustc -vV | grep -Fx 'host: x86_64-unknown-linux-gnu'
+          rustup run "$toolchain" rustc -vV | grep -E '^release: [0-9]+\.[0-9]+\.[0-9]+-nightly$'
+          rustup component list --toolchain "$toolchain" --installed
+          sysroot="$(rustup run "$toolchain" rustc --print sysroot)"
+          "$sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-cov" --version
+          "$sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-profdata" --version
+          echo 'RT-P01-04 PASS'
+      - name: RT-P01-05 Check official source access
+        run: |
+          set -euo pipefail
+          # Only reachability and fixed tag identity; no crate/model downloads.
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
+            https://index.crates.io/config.json -o /dev/null
+          refs="$(timeout 45 git ls-remote https://github.com/ggml-org/llama.cpp.git \
+            refs/tags/v1.2.0 'refs/tags/v1.2.0^{}')"
+          printf '%s\n' "$refs"
+          expected=7b923e60af99239b876f33c192b736623ab573cf
+          actual="$(awk '$2=="refs/tags/v1.2.0^{}"{print $1}' <<< "$refs")"
+          if [[ -z "$actual" ]]; then
+            actual="$(awk '$2=="refs/tags/v1.2.0"{print $1}' <<< "$refs")"
+          fi
+          test "$actual" = "$expected"
+          echo 'RT-P01-05 PASS'
+          echo 'RT-P01 PASS'
