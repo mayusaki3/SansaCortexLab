@@ -1,0 +1,5 @@
+{
+  "request_id": "RT-P03-001",
+  "purpose": "Fixed dependency API verification, no Azure operation or model",
+  "approved": "2026-12-27 JST"
+}
