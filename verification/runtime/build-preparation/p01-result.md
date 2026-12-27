@@ -10,7 +10,7 @@
 
 - [専用Workflow](../../../.github/workflows/runtime-build-preparation.yml) はdevelopの [P01要求](p01-request.json) 変更pushだけで起動する。要求値をコマンドや設定として解釈しない。最大12分、固定5ステップ、permissions: {}（実ログでGitHub metadata readのみ）、checkout不要、Azure OIDC/認証情報/権限なし。既存AZ-04/05のトリガーには該当しない。
 - 初回: RT-P01-001、commit `9a5e4dee275658dfd3338c945bc5ca189da94a92`、[run 52056869865](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52056869865)、job 160960622284、attempt=1、終了FAIL。P01-01 PASS、P01-02 FAIL、P01-03～05 SKIPPED。原因は実行可能なCMake/Ninjaがdpkg登録外であり、全ツールをdpkgパッケージとして要求した検査コードの不備。実環境上のツール欠落ではなかった。
-- 検査修正: commit `492e90dd51e9719bd0fe42af922dae77e45f8086`。必要なaptパッケージ照合を維持し、CMake/Ninjaのdpkg未登録を記録、全実行ツールの解決済みパスとSHA-256を追加。候補版・CPU・OS要件・Azure境界は変更しない。actionlint 1.7.6/1.7.7等の版は今回の確認では出力していないため版の断定はしない。actionlintおよび5ステップのbash -n PASS。
+- 検査修正: commit `492e90dd51e9719bd0fe42af922dae77e45f8086`。必要なaptパッケージ照合を維持し、CMake/Ninjaのdpkg未登録を記録、全実行ツールの解決済みパスとSHA-256を追加。候補版・CPU・OS要件・Azure境界は変更しない。ローカルのactionlint 1.7.7および5ステップのbash -n PASS。
 - 再検証: RT-P01-002、commit `aa4f57454801de33ddafb06c774461323070f9b0`、[run 52056937720](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52056937720)、[job 160960845781](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52056937720/job/160960845781)、attempt=1。ログ開始 2026-12-27T04:29:36Z、P01 PASS 04:29:53Z。run/job completed/success、全5ステップsuccess、commit/run/attempt相関・実行結果マーカー・固定tagの照合PASS。
 
 ## 2. 取得した環境情報（再検証時）
