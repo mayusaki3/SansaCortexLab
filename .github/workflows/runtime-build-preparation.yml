@@ -53,7 +53,18 @@ jobs:
           ninja --version
           ld --version | sed -n '1p'
           getconf GNU_LIBC_VERSION
-          dpkg-query -W gcc g++ cmake make ninja-build binutils libc6 libc6-dev linux-libc-dev
+          # Hosted images also install tools outside dpkg; record actual binaries.
+          dpkg-query -W gcc g++ make binutils libc6 libc6-dev linux-libc-dev
+          for package in cmake ninja-build; do
+            if ! dpkg-query -W "$package"; then
+              printf 'dpkg_package_unregistered=%s\n' "$package"
+            fi
+          done
+          for program in gcc g++ cmake make ninja ld git curl rustup; do
+            executable="$(readlink -f "$(command -v "$program")")"
+            test -f "$executable" && test -x "$executable"
+            sha256sum -- "$executable"
+          done
           git --version
           curl --version | sed -n '1p'
           rustup --version
