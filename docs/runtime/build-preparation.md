@@ -6,7 +6,7 @@
 
 ## 1. 目的と境界
 
-RT-03～RT-07承認済み文書に従い、テストコード作成前にビルドと依存の再現性、OS適合、カバレッジ計測方法を確認する。今回は準備計画と候補版の選定まで。依存実物の取得・導入・Cargo.lock生成・ビルドは未実施。以降の準備作業は本案承認後に行う。
+RT-03～RT-07承認済み文書に従い、テストコード作成前にビルドと依存の再現性、OS適合、カバレッジ計測方法を確認する。準備計画と候補版の選定を承認済み。実行結果は§6を参照。crate依存実物の取得・導入・Cargo.lock生成・製品／llama.cppビルドはまだ未実施。
 
 開発環境の役割を分ける。
 
@@ -61,6 +61,12 @@ Rustのsource-based coverageは行・領域（region）・関数・分岐を区�
 - [Cargo fetch](https://doc.rust-lang.org/cargo/commands/cargo-fetch.html)、[Cargo vendor](https://doc.rust-lang.org/cargo/commands/cargo-vendor.html)、[Cargo tree](https://doc.rust-lang.org/cargo/commands/cargo-tree.html)
 - [Rust source-based coverage](https://doc.rust-lang.org/rustc/instrument-coverage.html)、[Unstable Book coverage-options](https://doc.rust-lang.org/nightly/unstable-book/compiler-flags/coverage-options.html)、[cargo-llvm-cov公式](https://github.com/taiki-e/cargo-llvm-cov)、[0.9.1リリース](https://github.com/taiki-e/cargo-llvm-cov/releases/tag/v0.9.1)、[serde docs.rsのビルド履歴](https://docs.rs/crate/serde/1.0.230/builds)
 - [RT-06 選定](backend-selection.md)、[RT-07 詳細設計](backend-design.md)の固定llama.cpp・systemd資料。
+
+## 6. RT-P01 実施結果（2026-12-27 JST）
+
+公開リポジトリの標準GitHub-hosted runner（ubuntu-24.04/x64）を利用し、[RT-P01結果](../../verification/runtime/build-preparation/p01-result.md)を記録した。初回はCMake/Ninjaのdpkg未登録を理由とする検査不備でFAIL、実ファイルの版・パス・SHA-256を記録するよう修正し再検証で全5ステップPASS。
+
+再検証の実環境: Ubuntu 24.04.5 LTS、image 20261129.29.1、gcc/g++ 13.3.0、CMake 3.31.6、Ninja 1.13.2、glibc 2.39。Rust 1.101.0 stable、nightly-2026-12-07（1.102.0-nightly）とLLVM 23.1.7の取得・実行を確認。crates.io indexへの疎通・llama.cpp v1.2.0の固定commitを照合した。これは一時runnerでの実証であり、後続runnerでは識別・版を再照合する。P02～P05は未実施。依存graph、lock、実ビルド、計測較正、Azure VM適合は引き続き未確認。
 
 ---
 
