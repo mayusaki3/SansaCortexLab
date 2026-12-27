@@ -1,0 +1,9 @@
+{
+  "request_id": "RT-P02-001",
+  "purpose": "Verify exact dependency candidate and source evidence",
+  "approved_scope": "RT-P02",
+  "product_build": false,
+  "azure_operation": false,
+  "model_download": false,
+  "workflow_commit": "091e80ba7bffe729dd047cadd2e021b12af03fdf"
+}
