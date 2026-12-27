@@ -1,0 +1,32 @@
+{
+  "active_linux_packages": 83,
+  "archive_index_lock_checksums_matched": 96,
+  "blockers": [],
+  "direct": {
+    "reqwest": "0.13.5",
+    "serde": "1.0.230",
+    "serde_json": "1.0.157",
+    "sha2": "0.11.3"
+  },
+  "inactive_or_other_target": 13,
+  "license_counts": {
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
+    "Apache-2.0": 1,
+    "Apache-2.0 OR MIT": 6,
+    "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 1,
+    "MIT": 18,
+    "MIT OR Apache-2.0": 50,
+    "Unicode-3.0": 18,
+    "Unlicense OR MIT": 1
+  },
+  "lock_sha256": "ec9c8baa8073f70343dbe1c16e97293f71a595c656cfbcab4b5d7f4fa18e556c",
+  "missing_notice_count": 0,
+  "nonwithdrawn_findings": 0,
+  "osv_queries_excluding_control": 96,
+  "registry_packages": 96,
+  "reqwest_features_linux": [
+    "blocking"
+  ],
+  "result": "EVIDENCE_COLLECTED",
+  "yanked": 0
+}
