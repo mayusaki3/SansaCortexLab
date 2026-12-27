@@ -1,9 +1,12 @@
 {
-  "request_id": "RT-P02-001",
+  "request_id": "RT-P02-002",
   "purpose": "Verify exact dependency candidate and source evidence",
   "approved_scope": "RT-P02",
   "product_build": false,
   "azure_operation": false,
   "model_download": false,
-  "workflow_commit": "091e80ba7bffe729dd047cadd2e021b12af03fdf"
+  "workflow_commit": "fcdf7eff26ede04a44f63f90a273c454c7c51da0",
+  "previous_run": 52075096006,
+  "reason": "Correct malformed G++ checksum entry; use strict checksum verification and original fixed Cargo.lock",
+  "lock_sha256": "ec9c8baa8073f70343dbe1c16e97293f71a595c656cfbcab4b5d7f4fa18e556c"
 }
