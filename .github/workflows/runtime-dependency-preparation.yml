@@ -1,0 +1,116 @@
+# RT-P02: fixed dependency verification; no product build, Azure access or models.
+name: Runtime RT-P02 dependencies
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - verification/runtime/build-preparation/p02-request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sansacortexlab-runtime-p02
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
+    steps:
+      - name: RT-P02-01 Verify fixed P01 environment
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          printf 'commit=%s\nrun_id=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          printf 'os=%s\nversion=%s\nimage_os=%s\nimage_version=%s\n' "$ID" "$VERSION_ID" "${ImageOS:-}" "${ImageVersion:-}"
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 24.04
+          test "${ImageVersion:-}" = 20261129.29.1
+          test "$(uname -m)" = x86_64
+          test "$RUNNER_ARCH" = X64
+          flags="$(awk -F: '/^flags[[:space:]]*:/{print $2; exit}' /proc/cpuinfo)"
+          for feature in sse4_2 avx avx2 fma f16c bmi2; do
+            grep -qw "$feature" <<< "$flags"
+          done
+          sha256sum -c - <<'HASHES'
+          1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26  /usr/bin/x86_64-linux-gnu-gcc-13
+          1353e9bdd29a7295c7226bf6c63abce056d8cac31f112e5cdbecc3f28c2769  /usr/bin/x86_64-linux-gnu-g++-13
+          c4b3b237dc7a013590db9e90f70fca2dfdedde09521e920d3339569ea364230a  /usr/local/bin/cmake
+          d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965  /usr/bin/make
+          607e668f90dd6cd82e1a42ae572647ad1b1fd43063964295b9547836d8c15d99  /usr/local/bin/ninja
+          53573e462af34c7f18048f8f497cc1c8ce586ce398148f40e222d33b58459abb  /usr/bin/x86_64-linux-gnu-ld.bfd
+          08ca4d2ee4d8915e86f1faaa52603752507c57af1d16d451dec9992bc9b6d801  /usr/bin/git
+          1ccbd3dae948374ba8eef1ebda26c64b783ede50b463196e53666e0880bdac60  /usr/bin/curl
+          b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55  /home/runner/.cargo/bin/rustup
+          HASHES
+          gcc --version | sed -n '1p'
+          g++ --version | sed -n '1p'
+          cmake --version | sed -n '1p'
+          ninja --version
+          getconf GNU_LIBC_VERSION
+          test "$(getconf GNU_LIBC_VERSION)" = 'glibc 2.39'
+          rustup toolchain install 1.101.0-x86_64-unknown-linux-gnu --profile minimal
+          rustc +1.101.0 -vV
+          cargo +1.101.0 -V
+          rustc +1.101.0 -vV | grep -Fx 'commit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25'
+          rustc +1.101.0 -vV | grep -Fx 'host: x86_64-unknown-linux-gnu'
+          echo 'RT-P02-01 PASS'
+      - name: Checkout exact approved test revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: RT-P02-02 Resolve and fetch fixed dependency candidate
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$RUNNER_TEMP/scl-p02-cargo"
+          work="$RUNNER_TEMP/scl-p02-probe"
+          evidence="$RUNNER_TEMP/scl-p02-evidence"
+          mkdir -p "$work" "$evidence" "$CARGO_HOME"
+          source_dir="verification/runtime/build-preparation/dependency-probe"
+          cp "$source_dir/Cargo.toml" "$source_dir/probe.rs" "$work/"
+          cp "$work/Cargo.toml" "$evidence/"
+          printf 'commit=%s\nrun_id=%s\nattempt=%s\nimage_version=%s\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageVersion" > "$evidence/run-identity.txt"
+          cd "$work"
+          cargo +1.101.0 generate-lockfile --manifest-path Cargo.toml
+          cp Cargo.lock "$evidence/Cargo.lock"
+          cargo +1.101.0 fetch --locked
+          cargo +1.101.0 metadata --locked --offline --format-version 1 > "$evidence/metadata-all.json"
+          cargo +1.101.0 metadata --locked --offline --format-version 1 \
+            --filter-platform x86_64-unknown-linux-gnu > "$evidence/metadata-linux.json"
+          cargo +1.101.0 tree --locked --offline --target all -e features > "$evidence/tree-all.txt"
+          cargo +1.101.0 tree --locked --offline --target x86_64-unknown-linux-gnu -e features > "$evidence/tree-linux.txt"
+          cmp Cargo.lock "$evidence/Cargo.lock"
+          sha256sum "$evidence/Cargo.lock"
+      - name: RT-P02-03 through 05 Verify checksums, licenses and OSV
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$RUNNER_TEMP/scl-p02-cargo"
+          evidence="$RUNNER_TEMP/scl-p02-evidence"
+          python3 verification/runtime/build-preparation/verify-p02.py "$evidence" "$CARGO_HOME"
+      - name: Preserve evidence with hashes
+        if: always()
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/scl-p02-evidence"
+          if [[ -d "$evidence" ]]; then
+            cd "$evidence"
+            find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+            cat SHA256SUMS
+          fi
+      - name: Upload dependency evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runtime-p02-evidence
+          path: ${{ runner.temp }}/scl-p02-evidence/
+          if-no-files-found: warn
+          retention-days: 30
