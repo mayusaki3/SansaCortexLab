@@ -1,0 +1,10 @@
+   Compiling scl-runtime-coverage-probe v0.0.0 (/home/runner/work/_temp/scl-p04-work/stable-full)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/scl-runtime-coverage-probe/49073afc8e15e77c/out/scl_runtime_coverage_probe-49073afc8e15e77c)
+
+running 2 tests
+test calibration_tests::rt_p04_case_01_true ... ok
+test calibration_tests::rt_p04_case_02_false ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

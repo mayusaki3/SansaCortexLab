@@ -6,7 +6,7 @@
 
 ## 1. 目的と境界
 
-RT-03～RT-07承認済み文書に従い、テストコード作成前にビルドと依存の再現性、OS適合、カバレッジ計測方法を確認する。準備計画と候補版の選定を承認済み。実行結果は§6・§7を参照。独立runnerでcrate取得・Cargo.lock候補生成・依存照合済み。製品／llama.cppビルドはまだ未実施。
+RT-03～RT-07承認済み文書に従い、テストコード作成前にビルドと依存の再現性、OS適合、カバレッジ計測方法を確認する。準備計画と候補版の選定を承認済み。実行結果は§6～§9を参照。独立runnerでcrate取得・Cargo.lock候補生成・依存照合済み。製品／llama.cppビルドはまだ未実施。
 
 開発環境の役割を分ける。
 
@@ -77,6 +77,10 @@ Rustのsource-based coverageは行・領域（region）・関数・分岐を区�
 ## 8. RT-P03 実施結果（2026-12-27 JST）
 
 [RT-P03結果](../../verification/runtime/build-preparation/p03-result.md) PASS。P01環境の9hash、固定Rust 1.101.0、P02のCargo.toml／Cargo.lockおよびLinux feature treeを照合し、確認用crateを別々の空targetで --locked／--frozen 実コンパイルした。各84 package（P02 Linux metadataの全83依存＋確認用crateと名前・版の集合が完全一致）。各17番号付きAPIケース（計34実行）PASS、コンパイラ警告なし、入力hash不変。固定reqwest blockingで実UNIX socket、HTTP/1.1、redirect/retry禁止設定と代表的異常、期限、本文上限、途中切断を確認し、厳格JSON・SHA-256の必要APIが動作した。MSRV未宣言の9件も固定stableで実コンパイルできた（最低対応版の確認ではない）。準備フィクスチャであり、製品テスト、全異常・実機契約、カバレッジ、P04/P05は未実施。Azure操作・モデル取得なし。
+
+## 9. RT-P04 実施結果（2026-12-28 JST）
+
+[RT-P04結果](../../verification/runtime/build-preparation/p04-result.md) PASS（初回は実HTMLの出力階層と検査期待不一致で証跡検査FAIL、修正後再検証PASS）。P01固定環境・stable 1.101.0・nightly-2026-12-07／LLVM 23.1.7を再照合、上流immutable releaseのcargo-llvm-cov 0.9.1公式archive SHA-256・実binary hashを照合して固定。独立crateの同一ソース／lock／featureを用いstableとnightly各2条件で同じテスト名・成功数。片側は行4/5、region 4/5、関数1/1、分岐1/2、合否gate exit 1。両側は行5/5、region 5/5、関数1/1、分岐2/2、exit 0。計測JSON schema 3.1.0、分岐位置7:8～7:17・方向計数[1,0]／[1,1]。母数0、計測情報・対象欠落、total矛盾は各exit 2。JSON/HTML/テキスト、各指標の母数と実行数、ツール/実行ID/ハッシュを保存。計測較正の合格であって製品コードの100%実証ではない。--branchはunstable警告あり、固定版やツール変更時は再較正。P05、製品コード・Runtime本テスト、Azure操作・モデル取得は未実施。
 
 ---
 

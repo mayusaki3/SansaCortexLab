@@ -1,0 +1,12 @@
+warning: --branch option is unstable
+   Compiling scl-runtime-coverage-probe v0.0.0 (/home/runner/work/_temp/scl-p04-work/partial)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/llvm-cov-target/debug/build/scl-runtime-coverage-probe/7540af79f78bbc3c/out/scl_runtime_coverage_probe-7540af79f78bbc3c)
+
+running 1 test
+test calibration_tests::rt_p04_case_01_true ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+    Finished report saved to /home/runner/work/_temp/scl-p04-evidence/partial.json

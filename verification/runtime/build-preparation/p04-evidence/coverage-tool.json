@@ -1,0 +1,11 @@
+{
+  "tag": "v0.9.1",
+  "release_id": 383645519,
+  "immutable": true,
+  "asset_id": 547403171,
+  "asset": "cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz",
+  "size": 1719073,
+  "official_digest": "sha256:b3f68e625481fed9b16444174f3fa5ebcdbde4a1878803a35eabe2dcefcdc41a",
+  "archive_sha256": "b3f68e625481fed9b16444174f3fa5ebcdbde4a1878803a35eabe2dcefcdc41a",
+  "binary_sha256": "d8334c0e109a983ea8ecc25b6146cfebbd295a9a71b4f8027e20a68fa2f1dcd4"
+}

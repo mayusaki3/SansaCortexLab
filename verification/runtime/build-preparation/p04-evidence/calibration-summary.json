@@ -1,0 +1,104 @@
+{
+  "partial": {
+    "schema": "3.1.0",
+    "tool": "0.9.1",
+    "source": "src/lib.rs",
+    "metrics": {
+      "lines": {
+        "count": 5,
+        "covered": 4,
+        "uncovered": 1,
+        "percent": 80.0
+      },
+      "regions": {
+        "count": 5,
+        "covered": 4,
+        "uncovered": 1,
+        "percent": 80.0
+      },
+      "functions": {
+        "count": 1,
+        "covered": 1,
+        "uncovered": 0,
+        "percent": 100.0
+      },
+      "branches": {
+        "count": 2,
+        "covered": 1,
+        "uncovered": 1,
+        "percent": 50.0
+      }
+    },
+    "branch_location": [
+      7,
+      8,
+      7,
+      17
+    ],
+    "branch_direction_counts": [
+      1,
+      0
+    ],
+    "gate": "FAIL"
+  },
+  "full": {
+    "schema": "3.1.0",
+    "tool": "0.9.1",
+    "source": "src/lib.rs",
+    "metrics": {
+      "lines": {
+        "count": 5,
+        "covered": 5,
+        "uncovered": 0,
+        "percent": 100.0
+      },
+      "regions": {
+        "count": 5,
+        "covered": 5,
+        "uncovered": 0,
+        "percent": 100.0
+      },
+      "functions": {
+        "count": 1,
+        "covered": 1,
+        "uncovered": 0,
+        "percent": 100.0
+      },
+      "branches": {
+        "count": 2,
+        "covered": 2,
+        "uncovered": 0,
+        "percent": 100.0
+      }
+    },
+    "branch_location": [
+      7,
+      8,
+      7,
+      17
+    ],
+    "branch_direction_counts": [
+      1,
+      1
+    ],
+    "gate": "PASS"
+  },
+  "invalid_controls": {
+    "zero-denominator": {
+      "exit": 2,
+      "stderr": "INVALID MEASUREMENT: invalid branches denominator/count"
+    },
+    "missing-branches": {
+      "exit": 2,
+      "stderr": "INVALID MEASUREMENT: 'branches'"
+    },
+    "missing-file": {
+      "exit": 2,
+      "stderr": "INVALID MEASUREMENT: measured source set mismatch"
+    },
+    "total-mismatch": {
+      "exit": 2,
+      "stderr": "INVALID MEASUREMENT: inconsistent lines percentage"
+    }
+  }
+}

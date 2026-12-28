@@ -1,0 +1,24 @@
+rustc 1.101.0 (4fe83d837 2026-12-22)
+binary: rustc
+commit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25
+commit-date: 2026-12-22
+host: x86_64-unknown-linux-gnu
+release: 1.101.0
+LLVM version: 23.1.8
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+rustc 1.102.0-nightly (d25cb0721 2026-12-06)
+binary: rustc
+commit-hash: d25cb07212941b71917f49611ea55e2472ac2f40
+commit-date: 2026-12-06
+host: x86_64-unknown-linux-gnu
+release: 1.102.0-nightly
+LLVM version: 23.1.7
+cargo 1.102.0-nightly (17f7fa48a 2026-12-05)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.7-rust-1.102.0-nightly
+  Optimized build.
+LLVM (http://llvm.org/):
+  LLVM version 23.1.7-rust-1.102.0-nightly
+  Optimized build.
+5be351d8724959031bd6c42804d6b0046517051b84dd9f7c8bdc2e95ee0a1e7e  /home/runner/.rustup/toolchains/nightly-2026-12-07-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-cov
+2b431f3be023dbeb29ddd855c5b6fc981bd962f668389bf2f2dd15851c4f4dfe  /home/runner/.rustup/toolchains/nightly-2026-12-07-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-profdata

@@ -287,6 +287,11 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - RT-P03-001 [run 52079857524](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52079857524)、request commit dc7fde8bb75ab04eab5845c269ac56ce54bca404、job 161033788546、attempt 1 completed/success。P01の9実行物hash・image・Rust一致、P02 manifest/lock/feature tree一致。別空targetでlocked/frozen各17 PASS（0失敗・0ignored、各2.33sテスト）、各84 packageの名称・版集合がP02 Linux metadataに一致。MSRV未宣言9件も固定stableで実コンパイル。入力hash不変。
 - RT-P03 PASS: JSON厳格解析、SHA-256、reqwest blocking実UNIX socket・HTTP1.1・代表異常/期限/上限読取りを確認。[結果・証拠](../../verification/runtime/build-preparation/p03-result.md)。Artifact 17964530056、8244 byte、ZIP SHA-256 230315efba4d21ad93649eaf6cf78300bd40b63d56f5b5119e9fba277e5507f4、内側7 hash・ID一致、全8テキストGit登録。固定actions Node20→24と非推奨警告あり、Rust compiler warningなし。製品試験・カバレッジ・P04/P05・実機適合・モデル取得・Azure操作なし、既存AZ-04/05、main、Studio AI変更なし。
 
+- RT-P04実施承認（利用者OK、2026-12-28 JST）。[番号付き手順](../../verification/runtime/build-preparation/p04-procedure.md)先行登録、独立依存なしfixture・2番号付きテスト・測定gate・専用workflow。actionlint 1.7.7、bash -n全6、Python構文PASS。Azure認証なし。
+- RT-P04-001 [run 52216548558](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52216548558)、request commit 966cc5ab35929c9354298e4754d20d466a1e5212、job 161472382629、attempt 1。P04-01～05 PASS、片側gate exit 1・両側exit 0。実HTML生成先が partial-html/html/index.html であるのに検査期待が1階層浅く、P04-07 FAIL、P04-06未実行、全体FAIL。Artifact 18019051052、20653 byte、ZIP SHA-256 6ebfb008161b8c88bc120bea2188ba0a55102bbbfa945be6f859bb5baf5027d9、内部27hash照合PASS。
+- RT-P04-002 [run 52216740138](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52216740138)、request commit c9a6f66465054196bc1245e7f81746f8a396bfb5、job 161472994200、attempt 1、completed/success。HTML確認位置修正、取得済み上流asset/hash固定、同じfixture・版・基準で再検証。P01環境9hash、stable1.101.0、nightly-2026-12-07/LLVM23.1.7一致。cargo-llvm-cov 0.9.1 archive SHA-256 b3f68e625481fed9b16444174f3fa5ebcdbde4a1878803a35eabe2dcefcdc41a、binary SHA-256 d8334c0e109a983ea8ecc25b6146cfebbd295a9a71b4f8027e20a68fa2f1dcd4、公式immutable release digest一致。
+- RT-P04 PASS: 片側・両側のstable/nightly各同一テスト名（1/2件成功）、片側行4/5・region4/5・関数1/1・分岐1/2（exit 1）、両側5/5・5/5・1/1・2/2（exit 0）。JSON schema3.1.0、方向[1,0]/[1,1]、欠落等4 controlのexit 2。Artifact 18018556564、24516 byte、ZIP SHA-256 2ca799d7d287308fd312a40d88ca12e605a742277c201d3702c2622b7ea8e704、内部32hash/P04-001とのtool/fixture/JSON/テキスト同一性確認。全33報告・証跡と初回hash/ID保存。[結果](../../verification/runtime/build-preparation/p04-result.md)。--branch unstable・固定actions Node20→24警告あり。製品カバレッジ・P05・製品コード・Runtime本テスト・モデル取得・Azure操作なし、既存AZ-04/05、main、Studio AI変更なし。
+
 ## 未確定事項
 - 生成系・評価系の構成はRT-02 C案確定。初期の割当・権限制御はRT-05承認済み。知的評価方法等は未確定。
 - 初期実装範囲はRT-03、基本設計はRT-04、内部契約はRT-05、モデル／推論エンジンはRT-06 B案承認済み。RT-07詳細設計は承認済み。RT-08準備計画・テスト仕様は承認済み。実機用の固定ビルド、実測設定、実機権限、外部知識方式、専門家構成、評価指標、SansaCortexLabのライセンスは未確定。
@@ -299,11 +304,11 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - HLDocS: https://github.com/mayusaki3/HLDocS/tree/main/docs/ja-JP/仕様
 
 ## 最新検証結果
-RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）、RT-P03固定依存API実ビルドPASS（初回）。P04～P05・モデルの技術検証は未実施。Azure検証環境の進捗は上記参照。
+RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）、RT-P03固定依存API実ビルドPASS（初回）。RT-P04カバレッジ較正PASS（再検証）。P05・モデルの技術検証、製品coverageは未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
 AZ-05-07実機ライフサイクルと結果回収PASS、RESULTで解放確認済み。カスタムSummary本文の直接確認は未実施。今後の実機要求は別途承認を得る。
-RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P03 PASS。次はRT-P04カバレッジ較正（片側／両側分岐、計測母数確認）、移行承認待ち。P05は順次。固定依存・計測条件を確認した後、テストコード作成に進む。記憶の保持期間、共有範囲、更新権限は保留中。
+RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P04 PASS。次はRT-P05 固定llama.cppビルド検証、移行承認待ち。固定依存・計測条件を確認した後、テストコード作成に進む。記憶の保持期間、共有範囲、更新権限は保留中。
 
 ## 次成果物
-RT-P04カバレッジ計測較正結果、続いてP05固定llama.cppビルド結果。
+RT-P05固定llama.cppビルド結果と依存・計測条件の最終確認。

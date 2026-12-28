@@ -1,0 +1,42 @@
+{
+  "schema": "3.1.0",
+  "tool": "0.9.1",
+  "source": "src/lib.rs",
+  "metrics": {
+    "lines": {
+      "count": 5,
+      "covered": 5,
+      "uncovered": 0,
+      "percent": 100.0
+    },
+    "regions": {
+      "count": 5,
+      "covered": 5,
+      "uncovered": 0,
+      "percent": 100.0
+    },
+    "functions": {
+      "count": 1,
+      "covered": 1,
+      "uncovered": 0,
+      "percent": 100.0
+    },
+    "branches": {
+      "count": 2,
+      "covered": 2,
+      "uncovered": 0,
+      "percent": 100.0
+    }
+  },
+  "branch_location": [
+    7,
+    8,
+    7,
+    17
+  ],
+  "branch_direction_counts": [
+    1,
+    1
+  ],
+  "gate": "PASS"
+}
