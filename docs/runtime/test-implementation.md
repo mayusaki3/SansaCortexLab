@@ -49,6 +49,10 @@
 
 [検証Workflow](../../.github/workflows/runtime-test-first.yml)はdevelopの固定要求ファイル変更pushのみで起動。contents read、Azure OIDCなし、依存なしcrateの--frozen実行、モデルや外部サービス不要。テストの赤結果を製品FAILやPASSとせずBLOCKEDとして保存する。固定テストの収集/コンパイル/fixture/証跡gateの準備試験のみPASS可能。製品実装後は実テストを通常の成功基準で実行し、RT-08に従い単体の行・region・関数・分岐100%と測定漏れを確認する。
 
+## 5. 実装前確認結果
+
+[RT-T01-001結果](../../verification/runtime/test-first-evidence/t01-result.md) PASS（準備試験のみ）。142件の全番号・名称が収集結果と一致、fixture 5件、gate control 7件PASS。142件は接続点の未実装markerで個別に停止、BLOCKED（製品合格0・coverage未測定）。固定P01環境・Rust 1.101.0、--frozen・依存0・入力hash不変、証跡ZIPと内部13ファイルを照合。警告6件は未接続のため使用されない観測型・操作フィールド等および正常フィクスチャの未使用引数。実結線時に警告を再評価する。次はU09～U27、製品実装はまだ開始しない。
+
 ---
 
 [Project Sansa](https://github.com/mayusaki3/ProjectSansa) > [SansaCortexLab](../../README.md) > [最小AI実行環境・テスト仕様](test-spec.md) > Runtimeテストコード先行作成

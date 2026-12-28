@@ -1,0 +1,209 @@
+warning: unused variable: `raw`
+   --> tests/runtime_u01_u08.rs:473:17
+    |
+473 |     model_case(|raw| {}, &[]);
+    |                 ^^^ help: if this is intentional, prefix it with an underscore: `_raw`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `InvalidInput`, `Busy`, and `TerminationUnknown` are never constructed
+   --> tests/support/mod.rs:125:5
+    |
+124 | pub enum Fault {
+    |          ----- variants in this enum
+125 |     InvalidInput, InvalidConfig, NotFound, ModelUnavailable, CapabilityUnsupported,
+    |     ^^^^^^^^^^^^
+126 |     LimitExceeded, InvalidOutput, Busy, TerminationUnknown,
+    |                                   ^^^^  ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `Fault` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Unknown` is never constructed
+   --> tests/support/mod.rs:130:47
+    |
+130 | pub enum Outcome { Success, Failed, Rejected, Unknown }
+    |          ------- variant in this enum         ^^^^^^^
+    |
+    = note: `Outcome` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variant `Unknown` is never constructed
+   --> tests/support/mod.rs:132:43
+    |
+132 | pub enum Release { Confirmed, NotStarted, Unknown }
+    |          ------- variant in this enum     ^^^^^^^
+    |
+    = note: `Release` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `scope`, `kind`, and `last` are never read
+   --> tests/support/mod.rs:177:12
+    |
+177 |     Seed { scope: Scope, kind: IdKind, last: u64 },
+    |     ----   ^^^^^         ^^^^          ^^^^
+    |     |
+    |     fields in this variant
+    |
+    = note: `Allocate` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `scope` and `kind` are never read
+   --> tests/support/mod.rs:178:12
+    |
+178 |     Next { scope: Scope, kind: IdKind },
+    |     ----   ^^^^^         ^^^^
+    |     |
+    |     fields in this variant
+    |
+    = note: `Allocate` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `scl-runtime-contract-tests` (test "runtime_u01_u08") generated 6 warnings (run `cargo fix --test "runtime_u01_u08" -p scl-runtime-contract-tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/runtime_u01_u08.rs (/home/runner/work/_temp/scl-t01-target/debug/build/scl-runtime-contract-tests/7d326f60736cebf5/out/runtime_u01_u08-7d326f60736cebf5)
+rt_t01_h01_exact_utf8_fixture_sizes: test
+rt_t01_h02_invalid_utf8_fixture_sizes: test
+rt_t01_h03_raw_identifier_fixture: test
+rt_t01_h04_scenario_fixture_consistency: test
+rt_t01_h05_composition_fixture: test
+rt_u01_001_expert_length_1: test
+rt_u01_002_expert_length_64: test
+rt_u01_003_expert_empty: test
+rt_u01_004_expert_length_65: test
+rt_u01_005_expert_space: test
+rt_u01_006_expert_tab: test
+rt_u01_007_expert_invalid_symbol: test
+rt_u01_008_expert_non_ascii: test
+rt_u01_009_expert_valid_punctuation: test
+rt_u01_010_expert_duplicates: test
+rt_u01_011_expert_case_sensitive: test
+rt_u01_012_model_length_1: test
+rt_u01_013_model_length_64: test
+rt_u01_014_model_empty: test
+rt_u01_015_model_length_65: test
+rt_u01_016_model_space: test
+rt_u01_017_model_tab: test
+rt_u01_018_model_invalid_symbol: test
+rt_u01_019_model_non_ascii: test
+rt_u01_020_model_valid_punctuation: test
+rt_u01_021_model_duplicates: test
+rt_u01_022_model_case_sensitive: test
+rt_u01_023_backend_length_1: test
+rt_u01_024_backend_length_64: test
+rt_u01_025_backend_empty: test
+rt_u01_026_backend_length_65: test
+rt_u01_027_backend_space: test
+rt_u01_028_backend_tab: test
+rt_u01_029_backend_invalid_symbol: test
+rt_u01_030_backend_non_ascii: test
+rt_u01_031_backend_valid_punctuation: test
+rt_u01_032_backend_duplicates: test
+rt_u01_033_backend_case_sensitive: test
+rt_u02_001_generate: test
+rt_u02_002_evaluate: test
+rt_u02_003_both: test
+rt_u02_004_empty: test
+rt_u02_005_unknown: test
+rt_u02_006_known_and_unknown: test
+rt_u02_007_unregistered_model: test
+rt_u03_001_valid: test
+rt_u03_002_missing_model: test
+rt_u03_003_invalid_model_id: test
+rt_u03_004_unavailable: test
+rt_u03_005_forbidden: test
+rt_u03_006_unknown_backend: test
+rt_u03_007_no_text_capability: test
+rt_u03_008_no_isolation_capability: test
+rt_u03_009_no_version: test
+rt_u04_001_s1_valid: test
+rt_u04_002_s2_valid: test
+rt_u04_003_s3_valid: test
+rt_u04_004_s2_different_id: test
+rt_u04_005_s3_same_model_id: test
+rt_u04_006_s3_same_physical_fingerprint: test
+rt_u04_007_same_expert_id: test
+rt_u04_008_missing_route: test
+rt_u04_009_reverse_route: test
+rt_u04_010_wrong_route_kind: test
+rt_u04_011_missing_reviewer: test
+rt_u05_001_activity_starts_at_one_and_increments: test
+rt_u05_002_activity_maximum_and_exhaustion: test
+rt_u05_003_activity_separate_execution: test
+rt_u05_004_request_starts_at_one_and_increments: test
+rt_u05_005_request_maximum_and_exhaustion: test
+rt_u05_006_request_separate_execution: test
+rt_u05_007_request_separate_activity: test
+rt_u05_008_artifact_starts_at_one_and_increments: test
+rt_u05_009_artifact_maximum_and_exhaustion: test
+rt_u05_010_artifact_separate_execution: test
+rt_u05_011_artifact_separate_activity: test
+rt_u05_012_operationid_starts_at_one_and_increments: test
+rt_u05_013_operationid_maximum_and_exhaustion: test
+rt_u05_014_operationid_separate_execution: test
+rt_u05_015_operationid_separate_activity: test
+rt_u05_016_child_namespaces_independent: test
+rt_u06_001_instruction_mutation: test
+rt_u06_002_model_mutation: test
+rt_u06_003_concurrent_activity: test
+rt_u06_004_busy_slot: test
+rt_u06_005_quarantined_slot: test
+rt_u07_001_shared_ascii_4095: test
+rt_u07_002_shared_ascii_4096: test
+rt_u07_003_shared_ascii_4097: test
+rt_u07_004_shared_utf8_4095: test
+rt_u07_005_shared_utf8_4096: test
+rt_u07_006_shared_utf8_4097: test
+rt_u07_007_shared_empty: test
+rt_u07_008_shared_ascii_whitespace: test
+rt_u07_009_shared_unicode_whitespace: test
+rt_u07_010_shared_invalid_utf8_4095: test
+rt_u07_011_shared_invalid_utf8_4096: test
+rt_u07_012_creatorinstruction_ascii_4095: test
+rt_u07_013_creatorinstruction_ascii_4096: test
+rt_u07_014_creatorinstruction_ascii_4097: test
+rt_u07_015_creatorinstruction_utf8_4095: test
+rt_u07_016_creatorinstruction_utf8_4096: test
+rt_u07_017_creatorinstruction_utf8_4097: test
+rt_u07_018_creatorinstruction_empty: test
+rt_u07_019_creatorinstruction_ascii_whitespace: test
+rt_u07_020_creatorinstruction_unicode_whitespace: test
+rt_u07_021_creatorinstruction_invalid_utf8_4095: test
+rt_u07_022_creatorinstruction_invalid_utf8_4096: test
+rt_u07_023_reviewerinstruction_ascii_4095: test
+rt_u07_024_reviewerinstruction_ascii_4096: test
+rt_u07_025_reviewerinstruction_ascii_4097: test
+rt_u07_026_reviewerinstruction_utf8_4095: test
+rt_u07_027_reviewerinstruction_utf8_4096: test
+rt_u07_028_reviewerinstruction_utf8_4097: test
+rt_u07_029_reviewerinstruction_empty: test
+rt_u07_030_reviewerinstruction_ascii_whitespace: test
+rt_u07_031_reviewerinstruction_unicode_whitespace: test
+rt_u07_032_reviewerinstruction_invalid_utf8_4095: test
+rt_u07_033_reviewerinstruction_invalid_utf8_4096: test
+rt_u08_001_generation_ascii_8191: test
+rt_u08_002_generation_ascii_8192: test
+rt_u08_003_generation_ascii_8193: test
+rt_u08_004_generation_utf8_8191: test
+rt_u08_005_generation_utf8_8192: test
+rt_u08_006_generation_utf8_8193: test
+rt_u08_007_generation_empty: test
+rt_u08_008_generation_ascii_whitespace: test
+rt_u08_009_generation_unicode_whitespace: test
+rt_u08_010_generation_invalid_utf8_8191: test
+rt_u08_011_generation_invalid_utf8_8192: test
+rt_u08_012_evaluation_ascii_8191: test
+rt_u08_013_evaluation_ascii_8192: test
+rt_u08_014_evaluation_ascii_8193: test
+rt_u08_015_evaluation_utf8_8191: test
+rt_u08_016_evaluation_utf8_8192: test
+rt_u08_017_evaluation_utf8_8193: test
+rt_u08_018_evaluation_empty: test
+rt_u08_019_evaluation_ascii_whitespace: test
+rt_u08_020_evaluation_unicode_whitespace: test
+rt_u08_021_evaluation_invalid_utf8_8191: test
+rt_u08_022_evaluation_invalid_utf8_8192: test
+rt_u08_023_composite_ascii_32767: test
+rt_u08_024_composite_ascii_32768: test
+rt_u08_025_composite_ascii_32769: test
+rt_u08_026_composite_utf8_32767: test
+rt_u08_027_composite_utf8_32768: test
+rt_u08_028_composite_utf8_32769: test
+
+147 tests, 0 benchmarks

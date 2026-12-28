@@ -1,0 +1,20 @@
+{
+  "test_code_collection": "PASS",
+  "fixture_controls": 5,
+  "gate_controls": 7,
+  "product_tests": 142,
+  "product_pass": 0,
+  "product_blocked": 142,
+  "product_assertions_run": 0,
+  "product_coverage": null,
+  "family_cases": {
+    "U01": 33,
+    "U02": 7,
+    "U03": 9,
+    "U04": 11,
+    "U05": 16,
+    "U06": 5,
+    "U07": 33,
+    "U08": 28
+  }
+}
