@@ -51,7 +51,7 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 
 ## 5. 実装前確認結果
 
-[RT-T01-001結果](../../verification/runtime/test-first-evidence/t01-result.md) PASS（準備試験のみ）。142件の全番号・名称が収集結果と一致、fixture 5件、gate control 7件PASS。142件は接続点の未実装markerで個別に停止、BLOCKED（製品合格0・coverage未測定）。固定P01環境・Rust 1.101.0、--frozen・依存0・入力hash不変、証跡ZIPと内部13ファイルを照合。警告6件は未接続のため使用されない観測型・操作フィールド等および正常フィクスチャの未使用引数。実結線時に警告を再評価する。次はU09～U27、製品実装はまだ開始しない。
+[RT-T01-001結果](../../verification/runtime/test-first-evidence/t01-result.md) PASS（準備試験のみ）。142件の全番号・名称が収集結果と一致、fixture 5件、gate control 7件PASS。142件は接続点の未実装markerで個別に停止、BLOCKED（製品合格0・coverage未測定）。固定P01環境・Rust 1.101.0、--frozen・依存0・入力hash不変、証跡ZIPと内部13ファイルを照合。警告6件は未接続のため使用されない観測型・操作フィールド等および正常フィクスチャの未使用引数。実結線時に警告を再評価する。この結果の次工程としてU09～U27を追加した。製品実装はまだ開始しない。
 
 ## 6. RT-T02: U09～U27の通信・状態・終了テスト
 
@@ -87,6 +87,10 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 - 期限検証は決定論的仮想時計で行い、期限前・等値・超過を区別する。停止受理と解放確認は別物であり、期限までに解放が確認できない場合は未確認として扱う。遅着は停止後の刺激とし、正常結果として採用しない。実時計での待機時間そのものを今回の準備確認で測定しない。
 - RT-T02-01～06はRT-T01と同一の固定環境・依存なし・入力hash・コンパイル・収集・明示BLOCKED・gateの手順を適用する。RT-T02-H01～06はRouter、循環、応答、シナリオ、時計、別Backend刺激の独立fixture control。製品assertionの実行とカバレッジは実結線後。
 - [専用Workflow](../../.github/workflows/runtime-test-control.yml)はdevelopの専用要求ファイルのみで起動し、RT-T01、Azure、モデル、Studio AIには触れない。
+
+## 7. RT-T02実装前確認結果
+
+[RT-T02-001結果](../../verification/runtime/test-first-evidence/t02-result.md) PASS（準備試験のみ）。固定環境、入力11hash、依存0、コンパイル、全218番号＋6 fixtureの収集、fixture 6/6、gate 7/7 PASS。218件は個別に明示未実装markerで停止してBLOCKED。ZIP・内部13hash一致。未接続観測型・刺激フィールド等の警告12件は実結線時に再評価。RT-T01との合計360件、U01～U27全番号の先行テストコード整備。製品合格0、coverage未測定。次工程は利用者承認後A01～A23、続いてI01～I06。製品コードの先行実装なし。
 
 ---
 

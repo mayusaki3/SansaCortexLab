@@ -1,0 +1,31 @@
+{
+  "test_code_collection": "PASS",
+  "fixture_controls": 6,
+  "gate_controls": 7,
+  "product_tests": 218,
+  "product_pass": 0,
+  "product_blocked": 218,
+  "product_assertions_run": 0,
+  "product_coverage": null,
+  "family_cases": {
+    "U09": 19,
+    "U10": 10,
+    "U11": 10,
+    "U12": 10,
+    "U13": 14,
+    "U14": 4,
+    "U15": 8,
+    "U16": 4,
+    "U17": 1,
+    "U18": 2,
+    "U19": 31,
+    "U20": 11,
+    "U21": 38,
+    "U22": 17,
+    "U23": 10,
+    "U24": 3,
+    "U25": 16,
+    "U26": 5,
+    "U27": 5
+  }
+}
