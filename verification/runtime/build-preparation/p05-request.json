@@ -1,6 +1,7 @@
 {
   "verification": "RT-P05",
-  "request_id": "RT-P05-001",
+  "request_id": "RT-P05-002",
   "approved_jst": "2026-12-28",
-  "scope": "Fixed upstream CPU-only build, no Azure or models"
+  "scope": "Fixed upstream CPU-only build, no Azure or models",
+  "retry_reason": "Inspect actual IPv4/IPv6 routes and build-stage UI evidence; criteria unchanged"
 }
