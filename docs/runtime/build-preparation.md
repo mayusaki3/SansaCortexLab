@@ -6,7 +6,7 @@
 
 ## 1. 目的と境界
 
-RT-03～RT-07承認済み文書に従い、テストコード作成前にビルドと依存の再現性、OS適合、カバレッジ計測方法を確認する。準備計画と候補版の選定を承認済み。実行結果は§6～§9を参照。独立runnerでcrate取得・Cargo.lock候補生成・依存照合済み。製品／llama.cppビルドはまだ未実施。
+RT-03～RT-07承認済み文書に従い、テストコード作成前にビルドと依存の再現性、OS適合、カバレッジ計測方法を確認する。準備計画と候補版の選定を承認済み。実行結果は§6～§10を参照。独立runnerでRT-P01～P05 PASS、固定依存・API実ビルド・カバレッジ較正・上流llama.cppビルド確認済み。製品コードの実装・ビルドとAzure実機確認は未実施。
 
 開発環境の役割を分ける。
 
@@ -81,6 +81,12 @@ Rustのsource-based coverageは行・領域（region）・関数・分岐を区�
 ## 9. RT-P04 実施結果（2026-12-28 JST）
 
 [RT-P04結果](../../verification/runtime/build-preparation/p04-result.md) PASS（初回は実HTMLの出力階層と検査期待不一致で証跡検査FAIL、修正後再検証PASS）。P01固定環境・stable 1.101.0・nightly-2026-12-07／LLVM 23.1.7を再照合、上流immutable releaseのcargo-llvm-cov 0.9.1公式archive SHA-256・実binary hashを照合して固定。独立crateの同一ソース／lock／featureを用いstableとnightly各2条件で同じテスト名・成功数。片側は行4/5、region 4/5、関数1/1、分岐1/2、合否gate exit 1。両側は行5/5、region 5/5、関数1/1、分岐2/2、exit 0。計測JSON schema 3.1.0、分岐位置7:8～7:17・方向計数[1,0]／[1,1]。母数0、計測情報・対象欠落、total矛盾は各exit 2。JSON/HTML/テキスト、各指標の母数と実行数、ツール/実行ID/ハッシュを保存。計測較正の合格であって製品コードの100%実証ではない。--branchはunstable警告あり、固定版やツール変更時は再較正。P05、製品コード・Runtime本テスト、Azure操作・モデル取得は未実施。
+
+## 10. RT-P05 実施結果（2026-12-28 JST）
+
+[RT-P05結果](../../verification/runtime/build-preparation/p05-result.md) PASS（初回は隔離経路検査FAIL、修正後全7番号PASS）。上流v1.2.0 commit 7b923e60af99239b876f33c192b736623ab573cf/tree固定、P01環境9hash、固定CMake cache/全204 compile unit（CPU16）/target command planを照合。非特権UID 1001、loのみ、IPv4/IPv6経路空の独立net namespaceにて、llama-serverをNinja 190/190でビルド。UI asset 0、上流追跡ソース不変。実体19,899,440 byte、SHA-256 3790a8bceaab70023fb5b8ba26cb2a8780135a176646d3d0825eba1992b63430、NEEDED 5、ldd未解決なし、明示上位ISA兆候0、version/CLI/offloadなしスモークPASS。ZIP及び内部40hash、実binary hash照合、主要証跡と固定設定はGit登録、実binaryはActions artifact保持30日。OpenMP/llamafile OFF、CPU_REPACKは既定ON。初期性能、実機互換・必要共有ライブラリの提供状況・モデル実行は保証せず、RT-V01以降で確認する。
+
+準備試験RT-P01～05完了。次は番号付きRuntimeテストコード作成・実装前確認（別工程承認）。製品コード・モデル取得/実行、Azure操作なし。
 
 ---
 

@@ -1,0 +1,4 @@
+6b376c7fbb1352ba1e0e432ab66069b335ea9405e45cb6c30b97ef0f3c9c3e0e  vendor/miniaudio/miniaudio.h
+08f19bbcc66ff3082f5caf58867b1232987dba98d82e2b29d870722fce42776b  vendor/nlohmann/json.hpp
+ddec448cb93c2a5096f914a5b796f707dcf0a9e91591ca13000d210200160cb1  vendor/sheredom/subprocess.h
+6de78afb7c2e54ccbd742c0307015db4dceaa64d85533709f99de05074d639e4  vendor/hash/sha1/sha1.c

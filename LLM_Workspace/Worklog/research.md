@@ -294,11 +294,13 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 
 - RT-P05実施承認（利用者OK、2026-12-28 JST）。[番号付き手順](../../verification/runtime/build-preparation/p05-procedure.md)・固定設定・専用workflowを登録。Python構文、actionlint、bash -n PASS。Azure認証・VM操作・モデル取得なし。
 - RT-P05-001 [run 52276014970](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52276014970)、request commit 7a72d6d6d875e274d45b3d435eb0b61286bcbcd2、job 161664370489、P05-01/02 PASS、P05-03前提のroute検査FAIL、P05-04～07未実施。証跡18041837383、182110 byte、ZIP SHA-256 b7d1174211ef40617927a32a1c3bb31a040ad3bfef2b5c63c8c32675e1afa9ab、内部11hash一致。固定commit/tree・5233追跡エントリを照合済み。binaryなし。
-- RT-P05-002 [run 52276181071](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52276181071)、request commit c1334b3c31c95e88847f63d92b77b6d675862a07、job 161664939957。IPv4/IPv6全経路の検査とUI生成時点を修正し、同じ合格条件・固定設定で再検証中。[P05結果](../../verification/runtime/build-preparation/p05-result.md)。
+- RT-P05-002 [run 52276181071](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52276181071)、request commit c1334b3c31c95e88847f63d92b77b6d675862a07、job 161664939957。IPv4/IPv6全経路の検査とUI生成時点を修正し、同じ合格条件・固定設定で再検証し、completed/success、全7番号PASS。[P05結果](../../verification/runtime/build-preparation/p05-result.md)。
+
+- RT-P05 PASS: fixed image・9hash、commit/tree・全204 compile unit（CPU16）／Ninja対象plan照合。UID1001、lo DOWNのみ、IPv4/IPv6全経路空、Ninja190/190、UI assets0、source不変。ELF64 x86-64、NEEDED5、上位ISA兆候0、version1.2.0 build1 7b923e6、必要CLI/offloadなし。binary 19899440 byte SHA-256 3790a8bceaab70023fb5b8ba26cb2a8780135a176646d3d0825eba1992b63430。証跡18043111041（228486 byte、ZIP 5b0861a91a4bc6b841d5f148b81356602def4560ec4741db2a904af27be991b6）・binary 18041539950（7854826 byte、ZIP 4a5da958455eec8d2c7615143df516d39c2ae6dc201b0d5170884cee4c536265）、両ZIP・内部40hash・binary実体一致。主要21証跡Git保全。実体artifact30日。UI assets無し・Node20→24警告。Azure実機適合・モデル取得/推論・製品コード・製品カバレッジ未実施、main、Studio AI、既存AZ-04/05変更なし。
 
 ## 未確定事項
 - 生成系・評価系の構成はRT-02 C案確定。初期の割当・権限制御はRT-05承認済み。知的評価方法等は未確定。
-- 初期実装範囲はRT-03、基本設計はRT-04、内部契約はRT-05、モデル／推論エンジンはRT-06 B案承認済み。RT-07詳細設計は承認済み。RT-08準備計画・テスト仕様は承認済み。実機用の固定ビルド、実測設定、実機権限、外部知識方式、専門家構成、評価指標、SansaCortexLabのライセンスは未確定。
+- 初期実装範囲はRT-03、基本設計はRT-04、内部契約はRT-05、モデル／推論エンジンはRT-06 B案承認済み。RT-07詳細設計は承認済み。RT-08準備計画・テスト仕様は承認済み。実機適合性と実測設定、実機権限、外部知識方式、専門家構成、評価指標、SansaCortexLabのライセンスは未確定。
 - 直接編集による思考能力と知識の分離の実現性は未検証。
 - 倫理判断の具体的な適用範囲と評価基準は未確定。
 
@@ -308,11 +310,11 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - HLDocS: https://github.com/mayusaki3/HLDocS/tree/main/docs/ja-JP/仕様
 
 ## 最新検証結果
-RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）、RT-P03固定依存API実ビルドPASS（初回）。RT-P04カバレッジ較正PASS（再検証）。P05再検証中（初回は隔離の経路検査FAIL、後続未実施）。モデルの技術検証、製品coverageは未実施。Azure検証環境の進捗は上記参照。
+RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）、RT-P03固定依存API実ビルドPASS（初回）。RT-P04カバレッジ較正PASS（再検証）。RT-P05上流CPU固定ビルドPASS（再検証）。モデルの技術検証、製品coverageは未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
 AZ-05-07実機ライフサイクルと結果回収PASS、RESULTで解放確認済み。カスタムSummary本文の直接確認は未実施。今後の実機要求は別途承認を得る。
-RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P04 PASS。RT-P05 固定llama.cppビルド検証承認済み、再検証中。固定依存・計測条件を確認した後、テストコード作成に進む。記憶の保持期間、共有範囲、更新権限は保留中。
+RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P05 PASS。次は承認後、RT-08番号付き製品Runtimeテストコード作成・収集・実装前確認を進める。記憶の保持期間、共有範囲、更新権限は保留中。
 
 ## 次成果物
-RT-P05固定llama.cppビルド結果と依存・計測条件の最終確認。
+Runtime番号付きテストコードと実装前確認結果（次工程承認待ち）。

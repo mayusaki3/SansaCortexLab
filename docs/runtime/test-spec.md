@@ -149,7 +149,7 @@
 
 テスト番号（パラメータ別接尾番号含む）、対象commit、ビルドmanifest、入力fixture、期待・実測結果、判定（PASS/FAIL/NOT_RUN/BLOCKED）、時刻、証跡への参照を保持する。適用外と未実施を混同しない。秘密・不必要な内部推論情報を保持しない。外部公開用結果は別途契約。
 
-RT-08承認済み。2026-12-27 JST、[RT-P01準備試験結果](../../verification/runtime/build-preparation/p01-result.md)は初回FAIL、検査修正後PASS。[RT-P02結果](../../verification/runtime/build-preparation/p02-result.md)は初回のpreflight検査不備でFAIL、厳格再検証でPASS。[RT-P03結果](../../verification/runtime/build-preparation/p03-result.md) は初回PASS（固定stable、locked/frozen別targetで各17ケース、依存83＋fixtureのコンパイル、入力hash不変）。2026-12-28 JST、[RT-P04結果](../../verification/runtime/build-preparation/p04-result.md) は初回のHTML証跡検査FAIL、修正後PASS（片側分岐1/2を不合格、両側2/2・全4指標100%を合格、4種の測定異常を区別）。P05、U/A/I/V/Sは未実施。準備試験用Workflow・確認fixtureのみ追加し、Runtimeテストコード・製品コード、製品コードのカバレッジ・モデル実行は未測定。残りの準備試験（P05）→テストコード作成と収集・実装前試験→製品実装→単体・結合検証→別承認の実機検証の順。ビルド準備の不足や実際のAPI/OS契約の差異が判明したときは該当する設計と試験をレビューし、勝手に仕様を変更しない。
+RT-08承認済み。2026-12-27 JST、[RT-P01準備試験結果](../../verification/runtime/build-preparation/p01-result.md)は初回FAIL、検査修正後PASS。[RT-P02結果](../../verification/runtime/build-preparation/p02-result.md)は初回のpreflight検査不備でFAIL、厳格再検証でPASS。[RT-P03結果](../../verification/runtime/build-preparation/p03-result.md) は初回PASS（固定stable、locked/frozen別targetで各17ケース、依存83＋fixtureのコンパイル、入力hash不変）。2026-12-28 JST、[RT-P04結果](../../verification/runtime/build-preparation/p04-result.md) は初回のHTML証跡検査FAIL、修正後PASS（片側分岐1/2を不合格、両側2/2・全4指標100%を合格、4種の測定異常を区別）。[RT-P05結果](../../verification/runtime/build-preparation/p05-result.md) は初回隔離経路検査FAIL、検査修正後全7番号PASS（固定CPUビルド、ELF/依存・CLI・証拠確認）。U/A/I/V/Sは未実施。準備試験用Workflow・確認fixtureのみ追加し、Runtimeテストコード・製品コード、製品コードのカバレッジ・モデル実行は未測定。準備試験P01～P05完了。次は承認を得てテストコード作成と収集・実装前試験→製品実装→単体・結合検証→別承認の実機検証の順。ビルド準備の不足や実際のAPI/OS契約の差異が判明したときは該当する設計と試験をレビューし、勝手に仕様を変更しない。
 
 ---
 

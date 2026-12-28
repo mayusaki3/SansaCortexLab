@@ -1,0 +1,46 @@
+{
+  "source": {
+    "remote": "https://github.com/ggml-org/llama.cpp.git",
+    "tag": "v1.2.0",
+    "commit": "7b923e60af99239b876f33c192b736623ab573cf",
+    "tree": "a9bae5759585c4ddb18a0978dbae7bb74018ecb4"
+  },
+  "config_sha256": "ef1c1155c148523f513cb985cf991caaa0412d6e7068053cf51162986f9870ad",
+  "binary": "llama-server",
+  "size": 19899440,
+  "sha256": "3790a8bceaab70023fb5b8ba26cb2a8780135a176646d3d0825eba1992b63430",
+  "needed": [
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-x86-64.so.2"
+  ],
+  "libraries": [
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+      "sha256": "1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "sha256": "5dcc4d25466e29ca390ed6fabb371c69b65dff6fa4e91c34561057a020d6994a"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "sha256": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f"
+    }
+  ],
+  "compile_units": 204,
+  "cpu_units": 16,
+  "upper_isa_indicators": 0,
+  "version": "version: 1.2.0 (build 1, commit 7b923e6)\nbuilt with GNU 13.3.0 for Linux x86_64",
+  "devices": "Available devices:\n  (none)"
+}
