@@ -144,7 +144,7 @@ def main():
     version = run("version.txt", [str(binary), "--version"])
     require(cfg["source"]["commit"][:7] in version, "version commit mismatch")
     help_text = run("help.txt", [str(binary), "--help"])
-    for flag in ("--model", "--threads", "--ctx-size", "--parallel", "--host", "--port", "--no-webui", "--n-gpu-layers", "--list-devices"):
+    for flag in ("--model", "--threads", "--ctx-size", "--parallel", "--host", "--port", "--no-webui", "--n-gpu-layers", "--list-devices", "--alias", "--threads-batch", "--device", "--no-context-shift"):
         require(flag in help_text, f"missing CLI option: {flag}")
     devices = run("devices.txt", [str(binary), "--list-devices"])
     require(re.search(r"Available devices:\s*\(none\)", devices), "unexpected offload devices")
