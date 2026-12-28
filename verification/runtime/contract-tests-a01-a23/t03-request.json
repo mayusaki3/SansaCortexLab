@@ -1,8 +1,9 @@
 {
-  "id": "RT-T03-001",
+  "id": "RT-T03-002",
   "date": "2026-12-29",
-  "scope": "RT-A01–A23 test preparation only",
+  "scope": "RT-A01–A23 refined test preparation only",
   "product": false,
   "azure": false,
-  "models": false
+  "models": false,
+  "previous": "RT-T03-001"
 }
