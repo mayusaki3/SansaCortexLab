@@ -99,7 +99,7 @@ def compare(evidence, work):
         verify_tests(evidence / f"stable-{label}.log", names)
         verify_tests(evidence / f"nightly-{label}.log", names)
         require((evidence / f"{label}-report.txt").stat().st_size > 0, "missing text report")
-        require((evidence / f"{label}-html/index.html").stat().st_size > 0, "missing HTML report")
+        require((evidence / f"{label}-html/html/index.html").stat().st_size > 0, "missing HTML report")
         results[label] = result
     a, b = results["partial"], results["full"]
     require(a["gate"] == "FAIL" and sorted(a["branch_direction_counts"]) == [0, 1],
