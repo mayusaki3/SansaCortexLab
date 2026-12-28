@@ -13,7 +13,7 @@ import sys
 
 MARKER = "RT_BINDING_UNAVAILABLE: product Runtime not implemented"
 HARNESS = ["rt_t03_h01_identity_fixture","rt_t03_h02_host_fixture","rt_t03_h03_wire_fixture","rt_t03_h04_recipe_fixture","rt_t03_h05_proof_fixture","rt_t03_h06_timing_measure_fixture"]
-COUNTS = {"A01":7,"A02":15,"A03":6,"A04":12,"A05":9,"A06":13,"A07":9,"A08":12,"A09":12,"A10":16,"A11":111,"A12":10,"A13":11,"A14":2,"A15":14,"A16":12,"A17":31,"A18":9,"A19":10,"A20":13,"A21":10,"A22":10,"A23":5}
+COUNTS = {"A01":7,"A02":15,"A03":6,"A04":12,"A05":9,"A06":13,"A07":9,"A08":12,"A09":12,"A10":17,"A11":111,"A12":10,"A13":11,"A14":2,"A15":14,"A16":12,"A17":31,"A18":9,"A19":10,"A20":13,"A21":10,"A22":10,"A23":5}
 
 
 def require(ok, reason):

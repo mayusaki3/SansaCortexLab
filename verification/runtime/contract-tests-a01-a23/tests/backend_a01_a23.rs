@@ -390,7 +390,7 @@ fn rt_a03_006_read_error() {
 /// RT-A04-001: ram equal.
 #[test]
 fn rt_a04_001_ram_equal() {
-    let mut v=resources();  decision(target::resources(v),true);
+    let v=resources(); decision(target::resources(v),true);
 }
 
 /// RT-A04-002: ram minus one.
@@ -462,7 +462,7 @@ fn rt_a04_012_ram_unknown() {
 /// RT-A05-001: host normal.
 #[test]
 fn rt_a05_001_host_normal() {
-    let mut v=start();  start_case(v,true);
+    let v=start(); start_case(v,true);
 }
 
 /// RT-A05-002: no user manager.
@@ -516,7 +516,7 @@ fn rt_a05_009_credentials_not_inherited() {
 /// RT-A06-001: fixed argv.
 #[test]
 fn rt_a06_001_fixed_argv() {
-    let mut v=start();  start_case(v,true);
+    let v=start(); start_case(v,true);
 }
 
 /// RT-A06-002: unit collision.
@@ -594,7 +594,7 @@ fn rt_a06_013_supervisor_bound_by_remaining() {
 /// RT-A07-001: ready.
 #[test]
 fn rt_a07_001_ready() {
-    let mut v=load();  load_case(v,true,Some(1));
+    let v=load(); load_case(v,true,Some(1));
 }
 
 /// RT-A07-002: loading then ready.
@@ -648,7 +648,7 @@ fn rt_a07_009_props_deadline_equal() {
 /// RT-A08-001: props and unit match.
 #[test]
 fn rt_a08_001_props_and_unit_match() {
-    let mut v=load();  load_case(v,true,None);
+    let v=load(); load_case(v,true,None);
 }
 
 /// RT-A08-002: wrong model path.
@@ -834,7 +834,7 @@ fn rt_a10_007_no_length() {
 /// RT-A10-008: length absent overflow.
 #[test]
 fn rt_a10_008_length_absent_overflow() {
-    let mut v=body(1000);v=body(BODY_LIMIT+1);v.content_length=None;body_case(v,false);
+    let mut v=body(BODY_LIMIT+1);v.content_length=None;body_case(v,false);
 }
 
 /// RT-A10-009: declared too small.
@@ -864,7 +864,7 @@ fn rt_a10_012_split_read() {
 /// RT-A10-013: split overflow.
 #[test]
 fn rt_a10_013_split_overflow() {
-    let mut v=body(1000);v=body(BODY_LIMIT+1);let b=v.chunks.pop().unwrap();v.chunks=b.chunks(4096).map(|x|x.to_vec()).collect();body_case(v,false);
+    let mut v=body(BODY_LIMIT+1);let b=v.chunks.pop().unwrap();v.chunks=b.chunks(4096).map(|x|x.to_vec()).collect();body_case(v,false);
 }
 
 /// RT-A10-014: stream error.
@@ -883,6 +883,18 @@ fn rt_a10_015_http_error() {
 #[test]
 fn rt_a10_016_http_redirect() {
     let mut v=body(1000);v.status=302;body_case(v,false);
+}
+
+/// RT-A10-017: oversized stream stops reading at first overflowing chunk.
+#[test]
+fn rt_a10_017_stop_reading_after_overflow() {
+    let b=body_bytes(4*BODY_LIMIT);
+    let chunks=b.chunks(65536).map(|x|x.to_vec()).collect::<Vec<_>>();
+    let obs=target::body(BodyInput{request:false,status:200,content_length:None,chunks,stream_error:false});
+    assert!(obs.result.is_err());
+    assert!(obs.peak_retained_body_bytes<=BODY_LIMIT);
+    assert!(obs.bytes_read<=BODY_LIMIT+65536);
+    assert!(!obs.sent);
 }
 
 /// RT-A11-001: health normal.
@@ -948,7 +960,7 @@ fn rt_a11_010_health_status_duplicate_same() {
 /// RT-A11-011: health status duplicate different.
 #[test]
 fn rt_a11_011_health_status_duplicate_different() {
-    json_case(Api::Health,r###"{"status":"ok","status":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Health,r###"{"status":"ok","status":"ok_other"}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-012: props normal.
@@ -1014,7 +1026,7 @@ fn rt_a11_021_props_model_path_duplicate_same() {
 /// RT-A11-022: props model path duplicate different.
 #[test]
 fn rt_a11_022_props_model_path_duplicate_different() {
-    json_case(Api::Props,r###"{"model_path":"/trusted/models/m1.gguf","build_info":"fixture-1.2.0","default_generation_settings":{"n_ctx":2048},"total_slots":1,"model_path":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Props,r###"{"model_path":"/trusted/models/m1.gguf","build_info":"fixture-1.2.0","default_generation_settings":{"n_ctx":2048},"total_slots":1,"model_path":"/trusted/models/m1.gguf_other"}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-023: props build info missing.
@@ -1044,7 +1056,7 @@ fn rt_a11_026_props_build_info_duplicate_same() {
 /// RT-A11-027: props build info duplicate different.
 #[test]
 fn rt_a11_027_props_build_info_duplicate_different() {
-    json_case(Api::Props,r###"{"model_path":"/trusted/models/m1.gguf","build_info":"fixture-1.2.0","default_generation_settings":{"n_ctx":2048},"total_slots":1,"build_info":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Props,r###"{"model_path":"/trusted/models/m1.gguf","build_info":"fixture-1.2.0","default_generation_settings":{"n_ctx":2048},"total_slots":1,"build_info":"fixture-1.2.0_other"}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-028: props default generation settings missing.
@@ -1074,7 +1086,7 @@ fn rt_a11_031_props_default_generation_settings_duplicate_same() {
 /// RT-A11-032: props default generation settings duplicate different.
 #[test]
 fn rt_a11_032_props_default_generation_settings_duplicate_different() {
-    json_case(Api::Props,r###"{"model_path":"/trusted/models/m1.gguf","build_info":"fixture-1.2.0","default_generation_settings":{"n_ctx":2048},"total_slots":1,"default_generation_settings":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Props,r###"{"model_path":"/trusted/models/m1.gguf","build_info":"fixture-1.2.0","default_generation_settings":{"n_ctx":2048},"total_slots":1,"default_generation_settings":{"n_ctx":2049}}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-033: props total slots missing.
@@ -1104,7 +1116,7 @@ fn rt_a11_036_props_total_slots_duplicate_same() {
 /// RT-A11-037: props total slots duplicate different.
 #[test]
 fn rt_a11_037_props_total_slots_duplicate_different() {
-    json_case(Api::Props,r###"{"model_path":"/trusted/models/m1.gguf","build_info":"fixture-1.2.0","default_generation_settings":{"n_ctx":2048},"total_slots":1,"total_slots":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Props,r###"{"model_path":"/trusted/models/m1.gguf","build_info":"fixture-1.2.0","default_generation_settings":{"n_ctx":2048},"total_slots":1,"total_slots":2}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-038: applytemplate normal.
@@ -1170,7 +1182,7 @@ fn rt_a11_047_applytemplate_prompt_duplicate_same() {
 /// RT-A11-048: applytemplate prompt duplicate different.
 #[test]
 fn rt_a11_048_applytemplate_prompt_duplicate_different() {
-    json_case(Api::ApplyTemplate,r###"{"prompt":"fixed prompt","prompt":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::ApplyTemplate,r###"{"prompt":"fixed prompt","prompt":"fixed prompt_other"}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-049: tokenize normal.
@@ -1236,7 +1248,7 @@ fn rt_a11_058_tokenize_tokens_duplicate_same() {
 /// RT-A11-059: tokenize tokens duplicate different.
 #[test]
 fn rt_a11_059_tokenize_tokens_duplicate_different() {
-    json_case(Api::Tokenize,r###"{"tokens":[1,10,11,2],"tokens":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Tokenize,r###"{"tokens":[1,10,11,2],"tokens":[99]}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-060: completion normal.
@@ -1302,7 +1314,7 @@ fn rt_a11_069_completion_model_duplicate_same() {
 /// RT-A11-070: completion model duplicate different.
 #[test]
 fn rt_a11_070_completion_model_duplicate_different() {
-    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"model":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"model":"fixture-m1_other"}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-071: completion generation settings missing.
@@ -1332,7 +1344,7 @@ fn rt_a11_074_completion_generation_settings_duplicate_same() {
 /// RT-A11-075: completion generation settings duplicate different.
 #[test]
 fn rt_a11_075_completion_generation_settings_duplicate_different() {
-    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"generation_settings":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"generation_settings":{"n_ctx":2049,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0}}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-076: completion stop type missing.
@@ -1362,7 +1374,7 @@ fn rt_a11_079_completion_stop_type_duplicate_same() {
 /// RT-A11-080: completion stop type duplicate different.
 #[test]
 fn rt_a11_080_completion_stop_type_duplicate_different() {
-    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"stop_type":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"stop_type":"eos_other"}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-081: completion truncated missing.
@@ -1392,7 +1404,7 @@ fn rt_a11_084_completion_truncated_duplicate_same() {
 /// RT-A11-085: completion truncated duplicate different.
 #[test]
 fn rt_a11_085_completion_truncated_duplicate_different() {
-    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"truncated":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"truncated":true}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-086: completion content missing.
@@ -1422,7 +1434,7 @@ fn rt_a11_089_completion_content_duplicate_same() {
 /// RT-A11-090: completion content duplicate different.
 #[test]
 fn rt_a11_090_completion_content_duplicate_different() {
-    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"content":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"content":"result_other"}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-091: completion tokens evaluated missing.
@@ -1452,7 +1464,7 @@ fn rt_a11_094_completion_tokens_evaluated_duplicate_same() {
 /// RT-A11-095: completion tokens evaluated duplicate different.
 #[test]
 fn rt_a11_095_completion_tokens_evaluated_duplicate_different() {
-    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"tokens_evaluated":null}"###.as_bytes().to_vec(),false);
+    json_case(Api::Completion,r###"{"model":"fixture-m1","generation_settings":{"n_ctx":2048,"n_predict":384,"stream":false,"cache_prompt":false,"ignore_eos":false,"stop":[],"temperature":0},"stop_type":"eos","truncated":false,"content":"result","tokens_evaluated":4,"tokens_evaluated":5}"###.as_bytes().to_vec(),false);
 }
 
 /// RT-A11-096: props default generation settings n ctx missing.
@@ -1848,7 +1860,7 @@ fn rt_a16_012_token_count_unknown() {
 /// RT-A17-001: health before deadline.
 #[test]
 fn rt_a17_001_health_before_deadline() {
-    let mut v=timing(Api::Health);timing_case(v,None,None);
+    let v=timing(Api::Health);timing_case(v,None,None);
 }
 
 /// RT-A17-002: health equal deadline.
@@ -1884,7 +1896,7 @@ fn rt_a17_006_health_disconnect_unknown() {
 /// RT-A17-007: props before deadline.
 #[test]
 fn rt_a17_007_props_before_deadline() {
-    let mut v=timing(Api::Props);timing_case(v,None,None);
+    let v=timing(Api::Props);timing_case(v,None,None);
 }
 
 /// RT-A17-008: props equal deadline.
@@ -1920,7 +1932,7 @@ fn rt_a17_012_props_disconnect_unknown() {
 /// RT-A17-013: applytemplate before deadline.
 #[test]
 fn rt_a17_013_applytemplate_before_deadline() {
-    let mut v=timing(Api::ApplyTemplate);timing_case(v,None,None);
+    let v=timing(Api::ApplyTemplate);timing_case(v,None,None);
 }
 
 /// RT-A17-014: applytemplate equal deadline.
@@ -1956,7 +1968,7 @@ fn rt_a17_018_applytemplate_disconnect_unknown() {
 /// RT-A17-019: tokenize before deadline.
 #[test]
 fn rt_a17_019_tokenize_before_deadline() {
-    let mut v=timing(Api::Tokenize);timing_case(v,None,None);
+    let v=timing(Api::Tokenize);timing_case(v,None,None);
 }
 
 /// RT-A17-020: tokenize equal deadline.
@@ -1992,7 +2004,7 @@ fn rt_a17_024_tokenize_disconnect_unknown() {
 /// RT-A17-025: completion before deadline.
 #[test]
 fn rt_a17_025_completion_before_deadline() {
-    let mut v=timing(Api::Completion);timing_case(v,None,None);
+    let v=timing(Api::Completion);timing_case(v,None,None);
 }
 
 /// RT-A17-026: completion equal deadline.
@@ -2034,7 +2046,7 @@ fn rt_a17_031_deadline_cancel_equal() {
 /// RT-A18-001: same model.
 #[test]
 fn rt_a18_001_same_model() {
-    let mut v=session();session_case(v,true);
+    let v=session(); session_case(v,true);
 }
 
 /// RT-A18-002: different model.
@@ -2286,7 +2298,7 @@ fn rt_a21_010_multiple_incomplete_no_extension() {
 /// RT-A22-001: normal.
 #[test]
 fn rt_a22_001_normal() {
-    let mut v=measure();measure_case(v,None,Some(false),false);
+    let v=measure(); measure_case(v,None,Some(false),false);
 }
 
 /// RT-A22-002: oom.
@@ -2346,7 +2358,7 @@ fn rt_a22_010_zero_is_zero() {
 /// RT-A23-001: owned cleanup.
 #[test]
 fn rt_a23_001_owned_cleanup() {
-    let mut v=cleanup();cleanup_case(v,Release::Confirmed);
+    let v=cleanup(); cleanup_case(v,Release::Confirmed);
 }
 
 /// RT-A23-002: socket cleanup failure.
@@ -2399,6 +2411,7 @@ fn rt_t03_h03_wire_fixture() {
         let chunks=v.chunks[0].chunks(127).map(|x|x.to_vec()).collect::<Vec<_>>();
         assert_eq!(chunks.concat(),v.chunks[0]);
     }
+    for api in APIS { let v=json(api);assert_eq!(v.api,api);assert!(!v.raw.is_empty()); }
     assert_eq!(APIS.iter().map(|a|a.path()).collect::<Vec<_>>(),
         vec!["/health","/props","/apply-template","/tokenize","/completion"]);
 }

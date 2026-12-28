@@ -555,6 +555,11 @@
     "name": "rt_a10_016_http_redirect"
   },
   {
+    "id": "RT-A10-017",
+    "family": "A10",
+    "name": "rt_a10_017_stop_reading_after_overflow"
+  },
+  {
     "id": "RT-A11-001",
     "family": "A11",
     "name": "rt_a11_001_health_normal"
