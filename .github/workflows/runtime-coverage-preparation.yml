@@ -115,6 +115,9 @@ jobs:
           archive = tool / "tool.tar.gz"
           digest = hashlib.sha256(archive.read_bytes()).hexdigest()
           assert "sha256:" + digest == asset["digest"] and archive.stat().st_size == asset["size"]
+          assert release["id"] == 383645519 and release["immutable"] is True
+          assert asset["id"] == 547403171 and asset["size"] == 1719073
+          assert digest == "b3f68e625481fed9b16444174f3fa5ebcdbde4a1878803a35eabe2dcefcdc41a"
           # Extract only the one expected ordinary file, never arbitrary paths.
           with tarfile.open(archive, "r:gz") as tar:
               entries = [m for m in tar.getmembers() if m.name in ("cargo-llvm-cov", "./cargo-llvm-cov")]
@@ -123,6 +126,7 @@ jobs:
               binary = tool / "bin/cargo-llvm-cov"
               binary.write_bytes(tar.extractfile(entries[0]).read())
               binary.chmod(0o755)
+          assert hashlib.sha256(binary.read_bytes()).hexdigest() == "d8334c0e109a983ea8ecc25b6146cfebbd295a9a71b4f8027e20a68fa2f1dcd4"
           metadata = {"tag": release["tag_name"], "release_id": release["id"],
                       "immutable": release.get("immutable"),
                       "asset_id": asset["id"], "asset": name, "size": asset["size"],
