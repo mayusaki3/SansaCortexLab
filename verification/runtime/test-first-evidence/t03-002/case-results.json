@@ -1,0 +1,2162 @@
+[
+  {
+    "id": "RT-A01-001",
+    "name": "rt_a01_001_manifest_match",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A01-002",
+    "name": "rt_a01_002_manifest_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A01-003",
+    "name": "rt_a01_003_sha_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A01-004",
+    "name": "rt_a01_004_version_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A01-005",
+    "name": "rt_a01_005_distribution_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A01-006",
+    "name": "rt_a01_006_empty_version",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A01-007",
+    "name": "rt_a01_007_empty_hash",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-001",
+    "name": "rt_a02_001_immutable_regular",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-002",
+    "name": "rt_a02_002_file_symlink",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-003",
+    "name": "rt_a02_003_parent_symlink",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-004",
+    "name": "rt_a02_004_ancestor_symlink",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-005",
+    "name": "rt_a02_005_directory",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-006",
+    "name": "rt_a02_006_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-007",
+    "name": "rt_a02_007_outside_root",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-008",
+    "name": "rt_a02_008_traversal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-009",
+    "name": "rt_a02_009_writable_file",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-010",
+    "name": "rt_a02_010_writable_parent",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-011",
+    "name": "rt_a02_011_writable_ancestor",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-012",
+    "name": "rt_a02_012_download_incomplete",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-013",
+    "name": "rt_a02_013_read_error",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-014",
+    "name": "rt_a02_014_empty_not_model",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A02-015",
+    "name": "rt_a02_015_actual_content_changed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A03-001",
+    "name": "rt_a03_001_empty_vector",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A03-002",
+    "name": "rt_a03_002_abc_vector",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A03-003",
+    "name": "rt_a03_003_abc_split",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A03-004",
+    "name": "rt_a03_004_million_a_multiple_blocks",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A03-005",
+    "name": "rt_a03_005_single_byte_changed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A03-006",
+    "name": "rt_a03_006_read_error",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-001",
+    "name": "rt_a04_001_ram_equal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-002",
+    "name": "rt_a04_002_ram_minus_one",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-003",
+    "name": "rt_a04_003_ram_plus_one",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-004",
+    "name": "rt_a04_004_cpu_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-005",
+    "name": "rt_a04_005_cpu_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-006",
+    "name": "rt_a04_006_dependencies_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-007",
+    "name": "rt_a04_007_dependencies_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-008",
+    "name": "rt_a04_008_gpu_enabled",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-009",
+    "name": "rt_a04_009_disk_insufficient",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-010",
+    "name": "rt_a04_010_disk_equal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-011",
+    "name": "rt_a04_011_disk_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A04-012",
+    "name": "rt_a04_012_ram_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-001",
+    "name": "rt_a05_001_host_normal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-002",
+    "name": "rt_a05_002_no_user_manager",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-003",
+    "name": "rt_a05_003_cgroup_v1",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-004",
+    "name": "rt_a05_004_no_memory_controller",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-005",
+    "name": "rt_a05_005_shared_scope",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-006",
+    "name": "rt_a05_006_wrong_user",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-007",
+    "name": "rt_a05_007_privileged_user",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-008",
+    "name": "rt_a05_008_limits_unverified",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A05-009",
+    "name": "rt_a05_009_credentials_not_inherited",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-001",
+    "name": "rt_a06_001_fixed_argv",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-002",
+    "name": "rt_a06_002_unit_collision",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-003",
+    "name": "rt_a06_003_unit_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-004",
+    "name": "rt_a06_004_untrusted_unit",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-005",
+    "name": "rt_a06_005_untrusted_model",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-006",
+    "name": "rt_a06_006_untrusted_socket",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-007",
+    "name": "rt_a06_007_external_text_injection",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-008",
+    "name": "rt_a06_008_environment_override",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-009",
+    "name": "rt_a06_009_no_remaining_time",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-010",
+    "name": "rt_a06_010_remaining_limit",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-011",
+    "name": "rt_a06_011_zero_memory_budget",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-012",
+    "name": "rt_a06_012_zero_supervisor_budget",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A06-013",
+    "name": "rt_a06_013_supervisor_bound_by_remaining",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-001",
+    "name": "rt_a07_001_ready",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-002",
+    "name": "rt_a07_002_loading_then_ready",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-003",
+    "name": "rt_a07_003_health_bad_status",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-004",
+    "name": "rt_a07_004_health_not_ready",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-005",
+    "name": "rt_a07_005_health_invalid_json",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-006",
+    "name": "rt_a07_006_no_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-007",
+    "name": "rt_a07_007_deadline_equal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-008",
+    "name": "rt_a07_008_deadline_exceeded",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A07-009",
+    "name": "rt_a07_009_props_deadline_equal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-001",
+    "name": "rt_a08_001_props_and_unit_match",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-002",
+    "name": "rt_a08_002_wrong_model_path",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-003",
+    "name": "rt_a08_003_wrong_build",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-004",
+    "name": "rt_a08_004_wrong_ctx",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-005",
+    "name": "rt_a08_005_wrong_slots",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-006",
+    "name": "rt_a08_006_props_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-007",
+    "name": "rt_a08_007_invocation_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-008",
+    "name": "rt_a08_008_invocation_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-009",
+    "name": "rt_a08_009_cgroup_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-010",
+    "name": "rt_a08_010_cgroup_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-011",
+    "name": "rt_a08_011_job_incomplete",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A08-012",
+    "name": "rt_a08_012_cli_failure",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-001",
+    "name": "rt_a09_001_health_fixed_http",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-002",
+    "name": "rt_a09_002_props_fixed_http",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-003",
+    "name": "rt_a09_003_applytemplate_fixed_http",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-004",
+    "name": "rt_a09_004_tokenize_fixed_http",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-005",
+    "name": "rt_a09_005_completion_fixed_http",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-006",
+    "name": "rt_a09_006_arbitrary_url",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-007",
+    "name": "rt_a09_007_arbitrary_path",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-008",
+    "name": "rt_a09_008_other_socket",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-009",
+    "name": "rt_a09_009_proxy_ignored",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-010",
+    "name": "rt_a09_010_redirect_no_follow",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-011",
+    "name": "rt_a09_011_redirect_local_no_follow",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A09-012",
+    "name": "rt_a09_012_disconnect_no_retry",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-001",
+    "name": "rt_a10_001_response_262143",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-002",
+    "name": "rt_a10_002_request_262143",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-003",
+    "name": "rt_a10_003_response_262144",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-004",
+    "name": "rt_a10_004_request_262144",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-005",
+    "name": "rt_a10_005_response_262145",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-006",
+    "name": "rt_a10_006_request_262145",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-007",
+    "name": "rt_a10_007_no_length",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-008",
+    "name": "rt_a10_008_length_absent_overflow",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-009",
+    "name": "rt_a10_009_declared_too_small",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-010",
+    "name": "rt_a10_010_declared_too_large",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-011",
+    "name": "rt_a10_011_declared_huge",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-012",
+    "name": "rt_a10_012_split_read",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-013",
+    "name": "rt_a10_013_split_overflow",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-014",
+    "name": "rt_a10_014_stream_error",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-015",
+    "name": "rt_a10_015_http_error",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-016",
+    "name": "rt_a10_016_http_redirect",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A10-017",
+    "name": "rt_a10_017_stop_reading_after_overflow",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-001",
+    "name": "rt_a11_001_health_normal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-002",
+    "name": "rt_a11_002_health_unknown_extra",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-003",
+    "name": "rt_a11_003_health_invalid_utf8",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-004",
+    "name": "rt_a11_004_health_malformed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-005",
+    "name": "rt_a11_005_health_trailing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-006",
+    "name": "rt_a11_006_health_array",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-007",
+    "name": "rt_a11_007_health_status_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-008",
+    "name": "rt_a11_008_health_status_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-009",
+    "name": "rt_a11_009_health_status_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-010",
+    "name": "rt_a11_010_health_status_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-011",
+    "name": "rt_a11_011_health_status_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-012",
+    "name": "rt_a11_012_props_normal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-013",
+    "name": "rt_a11_013_props_unknown_extra",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-014",
+    "name": "rt_a11_014_props_invalid_utf8",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-015",
+    "name": "rt_a11_015_props_malformed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-016",
+    "name": "rt_a11_016_props_trailing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-017",
+    "name": "rt_a11_017_props_array",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-018",
+    "name": "rt_a11_018_props_model_path_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-019",
+    "name": "rt_a11_019_props_model_path_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-020",
+    "name": "rt_a11_020_props_model_path_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-021",
+    "name": "rt_a11_021_props_model_path_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-022",
+    "name": "rt_a11_022_props_model_path_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-023",
+    "name": "rt_a11_023_props_build_info_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-024",
+    "name": "rt_a11_024_props_build_info_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-025",
+    "name": "rt_a11_025_props_build_info_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-026",
+    "name": "rt_a11_026_props_build_info_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-027",
+    "name": "rt_a11_027_props_build_info_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-028",
+    "name": "rt_a11_028_props_default_generation_settings_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-029",
+    "name": "rt_a11_029_props_default_generation_settings_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-030",
+    "name": "rt_a11_030_props_default_generation_settings_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-031",
+    "name": "rt_a11_031_props_default_generation_settings_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-032",
+    "name": "rt_a11_032_props_default_generation_settings_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-033",
+    "name": "rt_a11_033_props_total_slots_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-034",
+    "name": "rt_a11_034_props_total_slots_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-035",
+    "name": "rt_a11_035_props_total_slots_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-036",
+    "name": "rt_a11_036_props_total_slots_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-037",
+    "name": "rt_a11_037_props_total_slots_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-038",
+    "name": "rt_a11_038_applytemplate_normal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-039",
+    "name": "rt_a11_039_applytemplate_unknown_extra",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-040",
+    "name": "rt_a11_040_applytemplate_invalid_utf8",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-041",
+    "name": "rt_a11_041_applytemplate_malformed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-042",
+    "name": "rt_a11_042_applytemplate_trailing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-043",
+    "name": "rt_a11_043_applytemplate_array",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-044",
+    "name": "rt_a11_044_applytemplate_prompt_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-045",
+    "name": "rt_a11_045_applytemplate_prompt_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-046",
+    "name": "rt_a11_046_applytemplate_prompt_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-047",
+    "name": "rt_a11_047_applytemplate_prompt_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-048",
+    "name": "rt_a11_048_applytemplate_prompt_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-049",
+    "name": "rt_a11_049_tokenize_normal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-050",
+    "name": "rt_a11_050_tokenize_unknown_extra",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-051",
+    "name": "rt_a11_051_tokenize_invalid_utf8",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-052",
+    "name": "rt_a11_052_tokenize_malformed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-053",
+    "name": "rt_a11_053_tokenize_trailing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-054",
+    "name": "rt_a11_054_tokenize_array",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-055",
+    "name": "rt_a11_055_tokenize_tokens_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-056",
+    "name": "rt_a11_056_tokenize_tokens_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-057",
+    "name": "rt_a11_057_tokenize_tokens_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-058",
+    "name": "rt_a11_058_tokenize_tokens_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-059",
+    "name": "rt_a11_059_tokenize_tokens_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-060",
+    "name": "rt_a11_060_completion_normal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-061",
+    "name": "rt_a11_061_completion_unknown_extra",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-062",
+    "name": "rt_a11_062_completion_invalid_utf8",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-063",
+    "name": "rt_a11_063_completion_malformed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-064",
+    "name": "rt_a11_064_completion_trailing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-065",
+    "name": "rt_a11_065_completion_array",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-066",
+    "name": "rt_a11_066_completion_model_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-067",
+    "name": "rt_a11_067_completion_model_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-068",
+    "name": "rt_a11_068_completion_model_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-069",
+    "name": "rt_a11_069_completion_model_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-070",
+    "name": "rt_a11_070_completion_model_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-071",
+    "name": "rt_a11_071_completion_generation_settings_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-072",
+    "name": "rt_a11_072_completion_generation_settings_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-073",
+    "name": "rt_a11_073_completion_generation_settings_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-074",
+    "name": "rt_a11_074_completion_generation_settings_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-075",
+    "name": "rt_a11_075_completion_generation_settings_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-076",
+    "name": "rt_a11_076_completion_stop_type_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-077",
+    "name": "rt_a11_077_completion_stop_type_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-078",
+    "name": "rt_a11_078_completion_stop_type_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-079",
+    "name": "rt_a11_079_completion_stop_type_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-080",
+    "name": "rt_a11_080_completion_stop_type_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-081",
+    "name": "rt_a11_081_completion_truncated_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-082",
+    "name": "rt_a11_082_completion_truncated_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-083",
+    "name": "rt_a11_083_completion_truncated_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-084",
+    "name": "rt_a11_084_completion_truncated_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-085",
+    "name": "rt_a11_085_completion_truncated_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-086",
+    "name": "rt_a11_086_completion_content_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-087",
+    "name": "rt_a11_087_completion_content_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-088",
+    "name": "rt_a11_088_completion_content_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-089",
+    "name": "rt_a11_089_completion_content_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-090",
+    "name": "rt_a11_090_completion_content_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-091",
+    "name": "rt_a11_091_completion_tokens_evaluated_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-092",
+    "name": "rt_a11_092_completion_tokens_evaluated_null",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-093",
+    "name": "rt_a11_093_completion_tokens_evaluated_type",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-094",
+    "name": "rt_a11_094_completion_tokens_evaluated_duplicate_same",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-095",
+    "name": "rt_a11_095_completion_tokens_evaluated_duplicate_different",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-096",
+    "name": "rt_a11_096_props_default_generation_settings_n_ctx_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-097",
+    "name": "rt_a11_097_props_default_generation_settings_n_ctx_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-098",
+    "name": "rt_a11_098_completion_generation_settings_n_ctx_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-099",
+    "name": "rt_a11_099_completion_generation_settings_n_ctx_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-100",
+    "name": "rt_a11_100_completion_generation_settings_n_predict_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-101",
+    "name": "rt_a11_101_completion_generation_settings_n_predict_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-102",
+    "name": "rt_a11_102_completion_generation_settings_stream_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-103",
+    "name": "rt_a11_103_completion_generation_settings_stream_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-104",
+    "name": "rt_a11_104_completion_generation_settings_cache_prompt_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-105",
+    "name": "rt_a11_105_completion_generation_settings_cache_prompt_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-106",
+    "name": "rt_a11_106_completion_generation_settings_ignore_eos_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-107",
+    "name": "rt_a11_107_completion_generation_settings_ignore_eos_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-108",
+    "name": "rt_a11_108_completion_generation_settings_stop_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-109",
+    "name": "rt_a11_109_completion_generation_settings_stop_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-110",
+    "name": "rt_a11_110_completion_generation_settings_temperature_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A11-111",
+    "name": "rt_a11_111_completion_generation_settings_temperature_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-001",
+    "name": "rt_a12_001_fixed_recipe_a",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-002",
+    "name": "rt_a12_002_fixed_recipe_b",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-003",
+    "name": "rt_a12_003_template_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-004",
+    "name": "rt_a12_004_reserved_in_system",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-005",
+    "name": "rt_a12_005_reserved_in_shared",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-006",
+    "name": "rt_a12_006_reserved_in_generated_data",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-007",
+    "name": "rt_a12_007_bos_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-008",
+    "name": "rt_a12_008_bos_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-009",
+    "name": "rt_a12_009_eos_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A12-010",
+    "name": "rt_a12_010_eos_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-001",
+    "name": "rt_a13_001_valid_ids",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-002",
+    "name": "rt_a13_002_empty",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-003",
+    "name": "rt_a13_003_negative",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-004",
+    "name": "rt_a13_004_fractional",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-005",
+    "name": "rt_a13_005_out_of_range",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-006",
+    "name": "rt_a13_006_huge",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-007",
+    "name": "rt_a13_007_string_id",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-008",
+    "name": "rt_a13_008_pieces_not_ids",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-009",
+    "name": "rt_a13_009_input_1663_tokens",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-010",
+    "name": "rt_a13_010_input_1664_tokens",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A13-011",
+    "name": "rt_a13_011_input_1665_tokens",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A14-001",
+    "name": "rt_a14_001_completion_exact_ids_and_options",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A14-002",
+    "name": "rt_a14_002_no_text_retokenize",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-001",
+    "name": "rt_a15_001_normal_eos",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-002",
+    "name": "rt_a15_002_model_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-003",
+    "name": "rt_a15_003_ctx_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-004",
+    "name": "rt_a15_004_n_predict_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-005",
+    "name": "rt_a15_005_stream_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-006",
+    "name": "rt_a15_006_cache_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-007",
+    "name": "rt_a15_007_ignore_eos_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-008",
+    "name": "rt_a15_008_temperature_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-009",
+    "name": "rt_a15_009_stop_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-010",
+    "name": "rt_a15_010_stop_limit",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-011",
+    "name": "rt_a15_011_stop_none",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-012",
+    "name": "rt_a15_012_stop_word",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-013",
+    "name": "rt_a15_013_stop_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A15-014",
+    "name": "rt_a15_014_truncated",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-001",
+    "name": "rt_a16_001_ascii_content_8191",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-002",
+    "name": "rt_a16_002_utf8_content_8191",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-003",
+    "name": "rt_a16_003_ascii_content_8192",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-004",
+    "name": "rt_a16_004_utf8_content_8192",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-005",
+    "name": "rt_a16_005_ascii_content_8193",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-006",
+    "name": "rt_a16_006_utf8_content_8193",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-007",
+    "name": "rt_a16_007_empty",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-008",
+    "name": "rt_a16_008_whitespace",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-009",
+    "name": "rt_a16_009_invalid_utf8",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-010",
+    "name": "rt_a16_010_incomplete_json",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-011",
+    "name": "rt_a16_011_token_count_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A16-012",
+    "name": "rt_a16_012_token_count_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-001",
+    "name": "rt_a17_001_health_before_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-002",
+    "name": "rt_a17_002_health_equal_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-003",
+    "name": "rt_a17_003_health_late_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-004",
+    "name": "rt_a17_004_health_cancelled",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-005",
+    "name": "rt_a17_005_health_no_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-006",
+    "name": "rt_a17_006_health_disconnect_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-007",
+    "name": "rt_a17_007_props_before_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-008",
+    "name": "rt_a17_008_props_equal_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-009",
+    "name": "rt_a17_009_props_late_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-010",
+    "name": "rt_a17_010_props_cancelled",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-011",
+    "name": "rt_a17_011_props_no_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-012",
+    "name": "rt_a17_012_props_disconnect_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-013",
+    "name": "rt_a17_013_applytemplate_before_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-014",
+    "name": "rt_a17_014_applytemplate_equal_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-015",
+    "name": "rt_a17_015_applytemplate_late_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-016",
+    "name": "rt_a17_016_applytemplate_cancelled",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-017",
+    "name": "rt_a17_017_applytemplate_no_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-018",
+    "name": "rt_a17_018_applytemplate_disconnect_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-019",
+    "name": "rt_a17_019_tokenize_before_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-020",
+    "name": "rt_a17_020_tokenize_equal_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-021",
+    "name": "rt_a17_021_tokenize_late_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-022",
+    "name": "rt_a17_022_tokenize_cancelled",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-023",
+    "name": "rt_a17_023_tokenize_no_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-024",
+    "name": "rt_a17_024_tokenize_disconnect_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-025",
+    "name": "rt_a17_025_completion_before_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-026",
+    "name": "rt_a17_026_completion_equal_deadline",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-027",
+    "name": "rt_a17_027_completion_late_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-028",
+    "name": "rt_a17_028_completion_cancelled",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-029",
+    "name": "rt_a17_029_completion_no_response",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-030",
+    "name": "rt_a17_030_completion_disconnect_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A17-031",
+    "name": "rt_a17_031_deadline_cancel_equal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-001",
+    "name": "rt_a18_001_same_model",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-002",
+    "name": "rt_a18_002_different_model",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-003",
+    "name": "rt_a18_003_first_unload_unconfirmed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-004",
+    "name": "rt_a18_004_first_unload_nonempty",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-005",
+    "name": "rt_a18_005_old_unit_name",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-006",
+    "name": "rt_a18_006_old_socket_name",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-007",
+    "name": "rt_a18_007_old_invocation",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-008",
+    "name": "rt_a18_008_old_pid",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A18-009",
+    "name": "rt_a18_009_preexisting_socket",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-001",
+    "name": "rt_a19_001_all_facts_confirmed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-002",
+    "name": "rt_a19_002_start_job_pending",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-003",
+    "name": "rt_a19_003_stop_job_pending",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-004",
+    "name": "rt_a19_004_pending_late_start",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-005",
+    "name": "rt_a19_005_live_child",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-006",
+    "name": "rt_a19_006_populated",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-007",
+    "name": "rt_a19_007_client_incomplete",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-008",
+    "name": "rt_a19_008_socket_not_removed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-009",
+    "name": "rt_a19_009_reservation_not_released",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A19-010",
+    "name": "rt_a19_010_late_start_then_confirmed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-001",
+    "name": "rt_a20_001_leaf_absent_parent_proven",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-002",
+    "name": "rt_a20_002_leaf_absent_parent_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-003",
+    "name": "rt_a20_003_parent_absent",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-004",
+    "name": "rt_a20_004_service_absent_only",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-005",
+    "name": "rt_a20_005_service_absent_with_full_proof",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-006",
+    "name": "rt_a20_006_owner_mismatch",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-007",
+    "name": "rt_a20_007_scope_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-008",
+    "name": "rt_a20_008_scope_foreign",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-009",
+    "name": "rt_a20_009_events_missing",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-010",
+    "name": "rt_a20_010_events_invalid",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-011",
+    "name": "rt_a20_011_events_duplicate",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-012",
+    "name": "rt_a20_012_events_no_populated",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A20-013",
+    "name": "rt_a20_013_cli_success_without_proof",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-001",
+    "name": "rt_a21_001_supervisor_failure",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-002",
+    "name": "rt_a21_002_cli_waiting",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-003",
+    "name": "rt_a21_003_http_waiting",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-004",
+    "name": "rt_a21_004_stop_ack_only",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-005",
+    "name": "rt_a21_005_stop_ack_failure_no_proof",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-006",
+    "name": "rt_a21_006_grace_before",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-007",
+    "name": "rt_a21_007_grace_equal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-008",
+    "name": "rt_a21_008_grace_after",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-009",
+    "name": "rt_a21_009_late_start_no_end",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A21-010",
+    "name": "rt_a21_010_multiple_incomplete_no_extension",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-001",
+    "name": "rt_a22_001_normal",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-002",
+    "name": "rt_a22_002_oom",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-003",
+    "name": "rt_a22_003_http_failure_not_oom",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-004",
+    "name": "rt_a22_004_unavailable_ram",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-005",
+    "name": "rt_a22_005_ram_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-006",
+    "name": "rt_a22_006_swap_limit_not_zero",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-007",
+    "name": "rt_a22_007_swap_limit_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-008",
+    "name": "rt_a22_008_recording_failed",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-009",
+    "name": "rt_a22_009_metric_unknown",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A22-010",
+    "name": "rt_a22_010_zero_is_zero",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A23-001",
+    "name": "rt_a23_001_owned_cleanup",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A23-002",
+    "name": "rt_a23_002_socket_cleanup_failure",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A23-003",
+    "name": "rt_a23_003_reservation_cleanup_failure",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A23-004",
+    "name": "rt_a23_004_foreign_scope",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  },
+  {
+    "id": "RT-A23-005",
+    "name": "rt_a23_005_unrelated_objects_present",
+    "status": "BLOCKED",
+    "reason": "PRODUCT_BINDING_UNAVAILABLE"
+  }
+]

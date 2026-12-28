@@ -304,6 +304,10 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - RT-T02実施承認（利用者OK）、U09～U27の218独立ケース・6 fixture control・共通刺激型再利用の独立test-only crate・専用Workflow追加（コードcommit 12269b8126571b2473a8e0a4cd229e915a11f456）。P01固定環境、製品コードなし。
 - RT-T02-001 [run 52332595129](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52332595129)、request commit 1d57c014d2859e2cc849898ec7c1c14e48c392d1、job 161855224946、attempt 1、completed/success。2026-12-28T16:04:31Z～16:04:47Z（JST 12-29 01:04）。収集218＋6、fixture6/6、gate7/7 PASS。218/218 BLOCKED（製品合格・アサーション0、coverage未測定）。Artifact 18066265983、21501 byte、ZIP SHA-256 4e8da76973eb4cd0e5760aefd2e892c73bee245987d4f6d325e1b233abfcea0a、内部13hash、入力11hash一致。Rust警告12、実結線時再評価。全14証跡テキストGit保全、[詳細](../../verification/runtime/test-first-evidence/t02-result.md)。main、Studio AI、既存AZ-04/05、実モデル変更なし。
 
+- RT-T03利用者承認。A01～A23の359独立ケース、6 fixture control、依存なし独立test-only crate・専用Workflow追加（コードcommit 5fbe391d7e4aae19ef28976accc2f7e58465f169）。RT-07/08と固定版llama.cpp文書に基づく模擬OS/HTTP/仮想時計・レシピ。製品コード・実モデル・Azure操作なし。
+- RT-T03-001 [run 52399591234](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52399591234)、request commit 9caef1b03e9c5ff44193527362ef2834a0ad5897、job 162084352248、attempt 1、completed/success。2026-12-28T22:30:46Z～22:31:07Z（JST 12-29 07:30～31）。359件全BLOCKED、fixture6/6・gate7/7 PASS、コンパイル警告16。Artifact 18092929029、26418 byte、ZIP 6d9e94299b8208c8b403f8a53b2e6104a2a53d085ede467a1a438c5430cfdca7、内部13hash、入力10hash一致。
+- RT-T03-002 レビューにより同型異値重複刺激13件を強化しA10-017を追加、警告修正（コードcommit baa4739e66a52c5e7276fc34c62b1049ee226f48）。[run 52399924698](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52399924698)、request commit 5405f2bf1a6fa7ffaba3c8659f77216a35bba88d、job 162085473582、attempt 1、completed/success。2026-12-28T22:32:48Z～22:33:04Z（JST 12-29 07:32～33）。360件全収集・全BLOCKED（製品PASS・assertion 0、coverage未測定）、fixture6/6、gate7/7 PASS、コンパイル警告0（test-only語彙dead_code許可）。Artifact 18093907397、23104 byte、ZIP ca7b7245cb104b91f005d6565d36c93a66a3ef56e2f139a71a6f86ddaa63f6ec、内部13hash、入力10hash一致、gateローカル再実行一致。両回28テキスト証跡をGit保全。[詳細](../../verification/runtime/test-first-evidence/t03-result.md)。main、Studio AI、既存AZ-04/05、実モデル変更なし。
+
 ## 未確定事項
 - 生成系・評価系の構成はRT-02 C案確定。初期の割当・権限制御はRT-05承認済み。知的評価方法等は未確定。
 - 初期実装範囲はRT-03、基本設計はRT-04、内部契約はRT-05、モデル／推論エンジンはRT-06 B案承認済み。RT-07詳細設計は承認済み。RT-08準備計画・テスト仕様は承認済み。実機適合性と実測設定、実機権限、外部知識方式、専門家構成、評価指標、SansaCortexLabのライセンスは未確定。
@@ -316,11 +320,11 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - HLDocS: https://github.com/mayusaki3/HLDocS/tree/main/docs/ja-JP/仕様
 
 ## 最新検証結果
-RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）、RT-P03固定依存API実ビルドPASS（初回）。RT-P04カバレッジ較正PASS（再検証）。RT-P05上流CPU固定ビルドPASS（再検証）。RT-T01準備PASS（U01～U08テストコード142件、全BLOCKED、fixture5/5）。RT-T02準備PASS（U09～U27テストコード218件、全BLOCKED、fixture6/6、gate7/7）。U全27番号計360件。モデルの技術検証、製品coverageは未実施。Azure検証環境の進捗は上記参照。
+RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）、RT-P03固定依存API実ビルドPASS（初回）。RT-P04カバレッジ較正PASS（再検証）。RT-P05上流CPU固定ビルドPASS（再検証）。RT-T01準備PASS（U01～U08テストコード142件、全BLOCKED、fixture5/5）。RT-T02準備PASS（U09～U27テストコード218件、全BLOCKED、fixture6/6、gate7/7）。U全27番号計360件。RT-T03準備PASS（A01～A23最終360ケース、全BLOCKED、fixture6/6、gate7/7、警告0）。U/A全50番号計720ケース。モデルの技術検証、製品coverageは未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
 AZ-05-07実機ライフサイクルと結果回収PASS、RESULTで解放確認済み。カスタムSummary本文の直接確認は未実施。今後の実機要求は別途承認を得る。
-RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P05 PASS。RT-T01（U01～U08）、RT-T02（U09～U27）準備PASS。次は承認後、RT-A01～A23の番号付きテストコード作成・収集・実装前確認。Iも後続。全コード完成前に製品実装を始めない。記憶の保持期間、共有範囲、更新権限は保留中。
+RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P05 PASS。RT-T01（U01～U08）、RT-T02（U09～U27）、RT-T03（A01～A23）準備PASS。次は承認後、RT-I01～I06の番号付き結合テストコード作成・収集・実装前確認。全コード完成前に製品実装を始めない。記憶の保持期間、共有範囲、更新権限は保留中。
 
 ## 次成果物
-RT-A01～A23番号付きテストコード・実装前確認結果（次工程承認待ち）。
+RT-I01～I06番号付き結合テストコード・実装前確認結果（次工程承認待ち）。

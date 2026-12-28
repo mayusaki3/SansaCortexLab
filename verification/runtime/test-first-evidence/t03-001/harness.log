@@ -1,0 +1,146 @@
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:393:13
+    |
+393 |     let mut v=resources();  decision(target::resources(v),true);
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:465:13
+    |
+465 |     let mut v=start();  start_case(v,true);
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:519:13
+    |
+519 |     let mut v=start();  start_case(v,true);
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:597:13
+    |
+597 |     let mut v=load();  load_case(v,true,Some(1));
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:651:13
+    |
+651 |     let mut v=load();  load_case(v,true,None);
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+
+warning: value assigned to `v` is never read
+   --> tests/backend_a01_a23.rs:837:15
+    |
+837 |     let mut v=body(1000);v=body(BODY_LIMIT+1);v.content_length=None;body_case(v,false);
+    |               ^^^^^^^^^^ - `v` is overwritten here before the previous value is read
+    |               |
+    |               this value is reassigned later and never used
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `v` is never read
+   --> tests/backend_a01_a23.rs:867:15
+    |
+867 |     let mut v=body(1000);v=body(BODY_LIMIT+1);let b=v.chunks.pop().unwrap();v.chunks=b.chunks(4096).map(|x|x.to_vec()).collect();bo...
+    |               ^^^^^^^^^^ - `v` is overwritten here before the previous value is read
+    |               |
+    |               this value is reassigned later and never used
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1851:13
+     |
+1851 |     let mut v=timing(Api::Health);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1887:13
+     |
+1887 |     let mut v=timing(Api::Props);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1923:13
+     |
+1923 |     let mut v=timing(Api::ApplyTemplate);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1959:13
+     |
+1959 |     let mut v=timing(Api::Tokenize);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1995:13
+     |
+1995 |     let mut v=timing(Api::Completion);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:2037:13
+     |
+2037 |     let mut v=session();session_case(v,true);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:2289:13
+     |
+2289 |     let mut v=measure();measure_case(v,None,Some(false),false);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:2349:13
+     |
+2349 |     let mut v=cleanup();cleanup_case(v,Release::Confirmed);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: function `json` is never used
+  --> tests/fixtures.rs:65:8
+   |
+65 | pub fn json(api:Api)->JsonInput {
+   |        ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `scl-backend-contract-tests` (test "backend_a01_a23") generated 16 warnings (run `cargo fix --test "backend_a01_a23" -p scl-backend-contract-tests` to apply 13 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/backend_a01_a23.rs (/home/runner/work/_temp/scl-t03-target/debug/build/scl-backend-contract-tests/944a468fc4445740/out/backend_a01_a23-944a468fc4445740)
+
+running 6 tests
+test rt_t03_h01_identity_fixture ... ok
+test rt_t03_h02_host_fixture ... ok
+test rt_t03_h03_wire_fixture ... ok
+test rt_t03_h04_recipe_fixture ... ok
+test rt_t03_h05_proof_fixture ... ok
+test rt_t03_h06_timing_measure_fixture ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 359 filtered out; finished in 0.00s
+

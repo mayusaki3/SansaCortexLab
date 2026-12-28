@@ -1,0 +1,502 @@
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:393:13
+    |
+393 |     let mut v=resources();  decision(target::resources(v),true);
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:465:13
+    |
+465 |     let mut v=start();  start_case(v,true);
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:519:13
+    |
+519 |     let mut v=start();  start_case(v,true);
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:597:13
+    |
+597 |     let mut v=load();  load_case(v,true,Some(1));
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> tests/backend_a01_a23.rs:651:13
+    |
+651 |     let mut v=load();  load_case(v,true,None);
+    |         ----^
+    |         |
+    |         help: remove this `mut`
+
+warning: value assigned to `v` is never read
+   --> tests/backend_a01_a23.rs:837:15
+    |
+837 |     let mut v=body(1000);v=body(BODY_LIMIT+1);v.content_length=None;body_case(v,false);
+    |               ^^^^^^^^^^ - `v` is overwritten here before the previous value is read
+    |               |
+    |               this value is reassigned later and never used
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `v` is never read
+   --> tests/backend_a01_a23.rs:867:15
+    |
+867 |     let mut v=body(1000);v=body(BODY_LIMIT+1);let b=v.chunks.pop().unwrap();v.chunks=b.chunks(4096).map(|x|x.to_vec()).collect();bo...
+    |               ^^^^^^^^^^ - `v` is overwritten here before the previous value is read
+    |               |
+    |               this value is reassigned later and never used
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1851:13
+     |
+1851 |     let mut v=timing(Api::Health);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1887:13
+     |
+1887 |     let mut v=timing(Api::Props);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1923:13
+     |
+1923 |     let mut v=timing(Api::ApplyTemplate);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1959:13
+     |
+1959 |     let mut v=timing(Api::Tokenize);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:1995:13
+     |
+1995 |     let mut v=timing(Api::Completion);timing_case(v,None,None);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:2037:13
+     |
+2037 |     let mut v=session();session_case(v,true);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:2289:13
+     |
+2289 |     let mut v=measure();measure_case(v,None,Some(false),false);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> tests/backend_a01_a23.rs:2349:13
+     |
+2349 |     let mut v=cleanup();cleanup_case(v,Release::Confirmed);
+     |         ----^
+     |         |
+     |         help: remove this `mut`
+
+warning: function `json` is never used
+  --> tests/fixtures.rs:65:8
+   |
+65 | pub fn json(api:Api)->JsonInput {
+   |        ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `scl-backend-contract-tests` (test "backend_a01_a23") generated 16 warnings (run `cargo fix --test "backend_a01_a23" -p scl-backend-contract-tests` to apply 13 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/backend_a01_a23.rs (/home/runner/work/_temp/scl-t03-target/debug/build/scl-backend-contract-tests/944a468fc4445740/out/backend_a01_a23-944a468fc4445740)
+rt_a01_001_manifest_match: test
+rt_a01_002_manifest_missing: test
+rt_a01_003_sha_mismatch: test
+rt_a01_004_version_mismatch: test
+rt_a01_005_distribution_mismatch: test
+rt_a01_006_empty_version: test
+rt_a01_007_empty_hash: test
+rt_a02_001_immutable_regular: test
+rt_a02_002_file_symlink: test
+rt_a02_003_parent_symlink: test
+rt_a02_004_ancestor_symlink: test
+rt_a02_005_directory: test
+rt_a02_006_missing: test
+rt_a02_007_outside_root: test
+rt_a02_008_traversal: test
+rt_a02_009_writable_file: test
+rt_a02_010_writable_parent: test
+rt_a02_011_writable_ancestor: test
+rt_a02_012_download_incomplete: test
+rt_a02_013_read_error: test
+rt_a02_014_empty_not_model: test
+rt_a02_015_actual_content_changed: test
+rt_a03_001_empty_vector: test
+rt_a03_002_abc_vector: test
+rt_a03_003_abc_split: test
+rt_a03_004_million_a_multiple_blocks: test
+rt_a03_005_single_byte_changed: test
+rt_a03_006_read_error: test
+rt_a04_001_ram_equal: test
+rt_a04_002_ram_minus_one: test
+rt_a04_003_ram_plus_one: test
+rt_a04_004_cpu_mismatch: test
+rt_a04_005_cpu_unknown: test
+rt_a04_006_dependencies_mismatch: test
+rt_a04_007_dependencies_unknown: test
+rt_a04_008_gpu_enabled: test
+rt_a04_009_disk_insufficient: test
+rt_a04_010_disk_equal: test
+rt_a04_011_disk_unknown: test
+rt_a04_012_ram_unknown: test
+rt_a05_001_host_normal: test
+rt_a05_002_no_user_manager: test
+rt_a05_003_cgroup_v1: test
+rt_a05_004_no_memory_controller: test
+rt_a05_005_shared_scope: test
+rt_a05_006_wrong_user: test
+rt_a05_007_privileged_user: test
+rt_a05_008_limits_unverified: test
+rt_a05_009_credentials_not_inherited: test
+rt_a06_001_fixed_argv: test
+rt_a06_002_unit_collision: test
+rt_a06_003_unit_unknown: test
+rt_a06_004_untrusted_unit: test
+rt_a06_005_untrusted_model: test
+rt_a06_006_untrusted_socket: test
+rt_a06_007_external_text_injection: test
+rt_a06_008_environment_override: test
+rt_a06_009_no_remaining_time: test
+rt_a06_010_remaining_limit: test
+rt_a06_011_zero_memory_budget: test
+rt_a06_012_zero_supervisor_budget: test
+rt_a06_013_supervisor_bound_by_remaining: test
+rt_a07_001_ready: test
+rt_a07_002_loading_then_ready: test
+rt_a07_003_health_bad_status: test
+rt_a07_004_health_not_ready: test
+rt_a07_005_health_invalid_json: test
+rt_a07_006_no_response: test
+rt_a07_007_deadline_equal: test
+rt_a07_008_deadline_exceeded: test
+rt_a07_009_props_deadline_equal: test
+rt_a08_001_props_and_unit_match: test
+rt_a08_002_wrong_model_path: test
+rt_a08_003_wrong_build: test
+rt_a08_004_wrong_ctx: test
+rt_a08_005_wrong_slots: test
+rt_a08_006_props_missing: test
+rt_a08_007_invocation_mismatch: test
+rt_a08_008_invocation_missing: test
+rt_a08_009_cgroup_mismatch: test
+rt_a08_010_cgroup_missing: test
+rt_a08_011_job_incomplete: test
+rt_a08_012_cli_failure: test
+rt_a09_001_health_fixed_http: test
+rt_a09_002_props_fixed_http: test
+rt_a09_003_applytemplate_fixed_http: test
+rt_a09_004_tokenize_fixed_http: test
+rt_a09_005_completion_fixed_http: test
+rt_a09_006_arbitrary_url: test
+rt_a09_007_arbitrary_path: test
+rt_a09_008_other_socket: test
+rt_a09_009_proxy_ignored: test
+rt_a09_010_redirect_no_follow: test
+rt_a09_011_redirect_local_no_follow: test
+rt_a09_012_disconnect_no_retry: test
+rt_a10_001_response_262143: test
+rt_a10_002_request_262143: test
+rt_a10_003_response_262144: test
+rt_a10_004_request_262144: test
+rt_a10_005_response_262145: test
+rt_a10_006_request_262145: test
+rt_a10_007_no_length: test
+rt_a10_008_length_absent_overflow: test
+rt_a10_009_declared_too_small: test
+rt_a10_010_declared_too_large: test
+rt_a10_011_declared_huge: test
+rt_a10_012_split_read: test
+rt_a10_013_split_overflow: test
+rt_a10_014_stream_error: test
+rt_a10_015_http_error: test
+rt_a10_016_http_redirect: test
+rt_a11_001_health_normal: test
+rt_a11_002_health_unknown_extra: test
+rt_a11_003_health_invalid_utf8: test
+rt_a11_004_health_malformed: test
+rt_a11_005_health_trailing: test
+rt_a11_006_health_array: test
+rt_a11_007_health_status_missing: test
+rt_a11_008_health_status_null: test
+rt_a11_009_health_status_type: test
+rt_a11_010_health_status_duplicate_same: test
+rt_a11_011_health_status_duplicate_different: test
+rt_a11_012_props_normal: test
+rt_a11_013_props_unknown_extra: test
+rt_a11_014_props_invalid_utf8: test
+rt_a11_015_props_malformed: test
+rt_a11_016_props_trailing: test
+rt_a11_017_props_array: test
+rt_a11_018_props_model_path_missing: test
+rt_a11_019_props_model_path_null: test
+rt_a11_020_props_model_path_type: test
+rt_a11_021_props_model_path_duplicate_same: test
+rt_a11_022_props_model_path_duplicate_different: test
+rt_a11_023_props_build_info_missing: test
+rt_a11_024_props_build_info_null: test
+rt_a11_025_props_build_info_type: test
+rt_a11_026_props_build_info_duplicate_same: test
+rt_a11_027_props_build_info_duplicate_different: test
+rt_a11_028_props_default_generation_settings_missing: test
+rt_a11_029_props_default_generation_settings_null: test
+rt_a11_030_props_default_generation_settings_type: test
+rt_a11_031_props_default_generation_settings_duplicate_same: test
+rt_a11_032_props_default_generation_settings_duplicate_different: test
+rt_a11_033_props_total_slots_missing: test
+rt_a11_034_props_total_slots_null: test
+rt_a11_035_props_total_slots_type: test
+rt_a11_036_props_total_slots_duplicate_same: test
+rt_a11_037_props_total_slots_duplicate_different: test
+rt_a11_038_applytemplate_normal: test
+rt_a11_039_applytemplate_unknown_extra: test
+rt_a11_040_applytemplate_invalid_utf8: test
+rt_a11_041_applytemplate_malformed: test
+rt_a11_042_applytemplate_trailing: test
+rt_a11_043_applytemplate_array: test
+rt_a11_044_applytemplate_prompt_missing: test
+rt_a11_045_applytemplate_prompt_null: test
+rt_a11_046_applytemplate_prompt_type: test
+rt_a11_047_applytemplate_prompt_duplicate_same: test
+rt_a11_048_applytemplate_prompt_duplicate_different: test
+rt_a11_049_tokenize_normal: test
+rt_a11_050_tokenize_unknown_extra: test
+rt_a11_051_tokenize_invalid_utf8: test
+rt_a11_052_tokenize_malformed: test
+rt_a11_053_tokenize_trailing: test
+rt_a11_054_tokenize_array: test
+rt_a11_055_tokenize_tokens_missing: test
+rt_a11_056_tokenize_tokens_null: test
+rt_a11_057_tokenize_tokens_type: test
+rt_a11_058_tokenize_tokens_duplicate_same: test
+rt_a11_059_tokenize_tokens_duplicate_different: test
+rt_a11_060_completion_normal: test
+rt_a11_061_completion_unknown_extra: test
+rt_a11_062_completion_invalid_utf8: test
+rt_a11_063_completion_malformed: test
+rt_a11_064_completion_trailing: test
+rt_a11_065_completion_array: test
+rt_a11_066_completion_model_missing: test
+rt_a11_067_completion_model_null: test
+rt_a11_068_completion_model_type: test
+rt_a11_069_completion_model_duplicate_same: test
+rt_a11_070_completion_model_duplicate_different: test
+rt_a11_071_completion_generation_settings_missing: test
+rt_a11_072_completion_generation_settings_null: test
+rt_a11_073_completion_generation_settings_type: test
+rt_a11_074_completion_generation_settings_duplicate_same: test
+rt_a11_075_completion_generation_settings_duplicate_different: test
+rt_a11_076_completion_stop_type_missing: test
+rt_a11_077_completion_stop_type_null: test
+rt_a11_078_completion_stop_type_type: test
+rt_a11_079_completion_stop_type_duplicate_same: test
+rt_a11_080_completion_stop_type_duplicate_different: test
+rt_a11_081_completion_truncated_missing: test
+rt_a11_082_completion_truncated_null: test
+rt_a11_083_completion_truncated_type: test
+rt_a11_084_completion_truncated_duplicate_same: test
+rt_a11_085_completion_truncated_duplicate_different: test
+rt_a11_086_completion_content_missing: test
+rt_a11_087_completion_content_null: test
+rt_a11_088_completion_content_type: test
+rt_a11_089_completion_content_duplicate_same: test
+rt_a11_090_completion_content_duplicate_different: test
+rt_a11_091_completion_tokens_evaluated_missing: test
+rt_a11_092_completion_tokens_evaluated_null: test
+rt_a11_093_completion_tokens_evaluated_type: test
+rt_a11_094_completion_tokens_evaluated_duplicate_same: test
+rt_a11_095_completion_tokens_evaluated_duplicate_different: test
+rt_a11_096_props_default_generation_settings_n_ctx_missing: test
+rt_a11_097_props_default_generation_settings_n_ctx_duplicate: test
+rt_a11_098_completion_generation_settings_n_ctx_missing: test
+rt_a11_099_completion_generation_settings_n_ctx_duplicate: test
+rt_a11_100_completion_generation_settings_n_predict_missing: test
+rt_a11_101_completion_generation_settings_n_predict_duplicate: test
+rt_a11_102_completion_generation_settings_stream_missing: test
+rt_a11_103_completion_generation_settings_stream_duplicate: test
+rt_a11_104_completion_generation_settings_cache_prompt_missing: test
+rt_a11_105_completion_generation_settings_cache_prompt_duplicate: test
+rt_a11_106_completion_generation_settings_ignore_eos_missing: test
+rt_a11_107_completion_generation_settings_ignore_eos_duplicate: test
+rt_a11_108_completion_generation_settings_stop_missing: test
+rt_a11_109_completion_generation_settings_stop_duplicate: test
+rt_a11_110_completion_generation_settings_temperature_missing: test
+rt_a11_111_completion_generation_settings_temperature_duplicate: test
+rt_a12_001_fixed_recipe_a: test
+rt_a12_002_fixed_recipe_b: test
+rt_a12_003_template_mismatch: test
+rt_a12_004_reserved_in_system: test
+rt_a12_005_reserved_in_shared: test
+rt_a12_006_reserved_in_generated_data: test
+rt_a12_007_bos_missing: test
+rt_a12_008_bos_duplicate: test
+rt_a12_009_eos_missing: test
+rt_a12_010_eos_duplicate: test
+rt_a13_001_valid_ids: test
+rt_a13_002_empty: test
+rt_a13_003_negative: test
+rt_a13_004_fractional: test
+rt_a13_005_out_of_range: test
+rt_a13_006_huge: test
+rt_a13_007_string_id: test
+rt_a13_008_pieces_not_ids: test
+rt_a13_009_input_1663_tokens: test
+rt_a13_010_input_1664_tokens: test
+rt_a13_011_input_1665_tokens: test
+rt_a14_001_completion_exact_ids_and_options: test
+rt_a14_002_no_text_retokenize: test
+rt_a15_001_normal_eos: test
+rt_a15_002_model_mismatch: test
+rt_a15_003_ctx_mismatch: test
+rt_a15_004_n_predict_mismatch: test
+rt_a15_005_stream_mismatch: test
+rt_a15_006_cache_mismatch: test
+rt_a15_007_ignore_eos_mismatch: test
+rt_a15_008_temperature_mismatch: test
+rt_a15_009_stop_mismatch: test
+rt_a15_010_stop_limit: test
+rt_a15_011_stop_none: test
+rt_a15_012_stop_word: test
+rt_a15_013_stop_unknown: test
+rt_a15_014_truncated: test
+rt_a16_001_ascii_content_8191: test
+rt_a16_002_utf8_content_8191: test
+rt_a16_003_ascii_content_8192: test
+rt_a16_004_utf8_content_8192: test
+rt_a16_005_ascii_content_8193: test
+rt_a16_006_utf8_content_8193: test
+rt_a16_007_empty: test
+rt_a16_008_whitespace: test
+rt_a16_009_invalid_utf8: test
+rt_a16_010_incomplete_json: test
+rt_a16_011_token_count_mismatch: test
+rt_a16_012_token_count_unknown: test
+rt_a17_001_health_before_deadline: test
+rt_a17_002_health_equal_deadline: test
+rt_a17_003_health_late_response: test
+rt_a17_004_health_cancelled: test
+rt_a17_005_health_no_response: test
+rt_a17_006_health_disconnect_unknown: test
+rt_a17_007_props_before_deadline: test
+rt_a17_008_props_equal_deadline: test
+rt_a17_009_props_late_response: test
+rt_a17_010_props_cancelled: test
+rt_a17_011_props_no_response: test
+rt_a17_012_props_disconnect_unknown: test
+rt_a17_013_applytemplate_before_deadline: test
+rt_a17_014_applytemplate_equal_deadline: test
+rt_a17_015_applytemplate_late_response: test
+rt_a17_016_applytemplate_cancelled: test
+rt_a17_017_applytemplate_no_response: test
+rt_a17_018_applytemplate_disconnect_unknown: test
+rt_a17_019_tokenize_before_deadline: test
+rt_a17_020_tokenize_equal_deadline: test
+rt_a17_021_tokenize_late_response: test
+rt_a17_022_tokenize_cancelled: test
+rt_a17_023_tokenize_no_response: test
+rt_a17_024_tokenize_disconnect_unknown: test
+rt_a17_025_completion_before_deadline: test
+rt_a17_026_completion_equal_deadline: test
+rt_a17_027_completion_late_response: test
+rt_a17_028_completion_cancelled: test
+rt_a17_029_completion_no_response: test
+rt_a17_030_completion_disconnect_unknown: test
+rt_a17_031_deadline_cancel_equal: test
+rt_a18_001_same_model: test
+rt_a18_002_different_model: test
+rt_a18_003_first_unload_unconfirmed: test
+rt_a18_004_first_unload_nonempty: test
+rt_a18_005_old_unit_name: test
+rt_a18_006_old_socket_name: test
+rt_a18_007_old_invocation: test
+rt_a18_008_old_pid: test
+rt_a18_009_preexisting_socket: test
+rt_a19_001_all_facts_confirmed: test
+rt_a19_002_start_job_pending: test
+rt_a19_003_stop_job_pending: test
+rt_a19_004_pending_late_start: test
+rt_a19_005_live_child: test
+rt_a19_006_populated: test
+rt_a19_007_client_incomplete: test
+rt_a19_008_socket_not_removed: test
+rt_a19_009_reservation_not_released: test
+rt_a19_010_late_start_then_confirmed: test
+rt_a20_001_leaf_absent_parent_proven: test
+rt_a20_002_leaf_absent_parent_unknown: test
+rt_a20_003_parent_absent: test
+rt_a20_004_service_absent_only: test
+rt_a20_005_service_absent_with_full_proof: test
+rt_a20_006_owner_mismatch: test
+rt_a20_007_scope_missing: test
+rt_a20_008_scope_foreign: test
+rt_a20_009_events_missing: test
+rt_a20_010_events_invalid: test
+rt_a20_011_events_duplicate: test
+rt_a20_012_events_no_populated: test
+rt_a20_013_cli_success_without_proof: test
+rt_a21_001_supervisor_failure: test
+rt_a21_002_cli_waiting: test
+rt_a21_003_http_waiting: test
+rt_a21_004_stop_ack_only: test
+rt_a21_005_stop_ack_failure_no_proof: test
+rt_a21_006_grace_before: test
+rt_a21_007_grace_equal: test
+rt_a21_008_grace_after: test
+rt_a21_009_late_start_no_end: test
+rt_a21_010_multiple_incomplete_no_extension: test
+rt_a22_001_normal: test
+rt_a22_002_oom: test
+rt_a22_003_http_failure_not_oom: test
+rt_a22_004_unavailable_ram: test
+rt_a22_005_ram_unknown: test
+rt_a22_006_swap_limit_not_zero: test
+rt_a22_007_swap_limit_unknown: test
+rt_a22_008_recording_failed: test
+rt_a22_009_metric_unknown: test
+rt_a22_010_zero_is_zero: test
+rt_a23_001_owned_cleanup: test
+rt_a23_002_socket_cleanup_failure: test
+rt_a23_003_reservation_cleanup_failure: test
+rt_a23_004_foreign_scope: test
+rt_a23_005_unrelated_objects_present: test
+rt_t03_h01_identity_fixture: test
+rt_t03_h02_host_fixture: test
+rt_t03_h03_wire_fixture: test
+rt_t03_h04_recipe_fixture: test
+rt_t03_h05_proof_fixture: test
+rt_t03_h06_timing_measure_fixture: test
+
+365 tests, 0 benchmarks

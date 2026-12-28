@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/backend_a01_a23.rs (/home/runner/work/_temp/scl-t03-target/debug/build/scl-backend-contract-tests/944a468fc4445740/out/backend_a01_a23-944a468fc4445740)
+
+running 6 tests
+test rt_t03_h01_identity_fixture ... ok
+test rt_t03_h02_host_fixture ... ok
+test rt_t03_h03_wire_fixture ... ok
+test rt_t03_h04_recipe_fixture ... ok
+test rt_t03_h05_proof_fixture ... ok
+test rt_t03_h06_timing_measure_fixture ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 360 filtered out; finished in 0.00s
+
