@@ -134,6 +134,27 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 
 [RT-T03結果](../../verification/runtime/test-first-evidence/t03-result.md)。001初回PASS（359件、fixture6、gate7）、レビューで同型異値の重複刺激13件を強化しRT-A10-017（上限超過後の読取り停止）を追加、002再検証PASS（360件＋fixture6、gate7）。警告16件の冗長mut、上書き、未使用fixtureを解消、002のコンパイルログ警告0。未接続テスト型のみdead_code許可、製品コードの警告や測定を抑えるものではない。両回入力10hash・ZIP・内部13hashを照合し全28テキスト証跡を保全。最終360件全BLOCKED、製品assertion・PASS 0、coverage未測定。RT-T01/02の360件と合わせU/A全50番号・720件のテストコードを整備。次は別承認後RT-I01～I06。製品実装はまだ開始しない。
 
+## 10. RT-T04: I01～I06 結合・計測テストコード
+
+利用者承認により[RT-08 §6](test-spec.md#6-結合試験)をテストコードに展開する。[独立テスト専用crate](../../verification/runtime/contract-tests-i01-i06/Cargo.toml)、[番号対応](../../verification/runtime/contract-tests-i01-i06/case-index.json)。既存U/Aの固定fixture/番号対応を読み取り専用で再利用する。実製品・実モデル、Azure、Studio AI、既存AZ-05を変更しない。
+
+| 元番号 | サブ番号 | 件数 |
+| --- | --- | ---: |
+| RT-I01 | 001～006 | 6 |
+| RT-I02 | 001～023 | 23 |
+| RT-I03 | 001～019 | 19 |
+| RT-I04 | 001～006 | 6 |
+| RT-I05 | 001～012 | 12 |
+| RT-I06 | 001～005 | 5 |
+| 合計 | | 71 |
+
+- I01: 実Runtimeの各モジュールを通過するR1/R2/G/E、モデル実体指紋、処理順、A/B私的文脈・別活動の分離、評価の否定とシステム成功の独立性を観測する。同じ型のUテストのbindingは使わない。I02: 生の相関異常、生成／評価処理異常、期限、取消、証拠欠落、次活動拒否を注入し、元の原因、部分成果物、停止、実解放を区別。相関改変はS2のB側境界、重複は正常応答後の重複配送を表す。
+- I03: [unix_fixture.rs](../../verification/runtime/contract-tests-i01-i06/tests/unix_fixture.rs)の実UnixListenerは新規0700専用ディレクトリだけにbind、実要求行・HTTP/1.1・長さframing本文を捕捉し、固定の生応答（分割・長さなし・過大・切断・遅延・redirect）を返す。無関係パス・TCPサービス・シェルを使用しない。HTTP fixtureは長さframingのみの狭い試験用受信器で製品パーサではない。read/write／外側期限、不要な追加要求の記録、所有socketだけ後処理。論理timeoutと外側有限監督を分離する。redirect先は起動しない（loopbackの非待受け先を使用、製品実試験は外部通信を遮断した独立環境）。準備段階のH02～04は標準UnixStreamによるfixture単体の実送受信だけであり、実製品HTTPクライアントではない。
+- I04: [fixture_process.py](../../verification/runtime/contract-tests-i01-i06/fixture_process.py)は引数不可、root拒否、固定の無害な親・子（各20秒で自発終了）だけ。systemd操作は行わない。利用者が後に承認した独立環境の専用非特権ユーザー／所有scopeでのみ固定fixtureを起動し、開始・停止ジョブ、実効制限、PID、親scope維持、populated、クライアント、後処理、別活動canaryの実測を結線する。子生存中は未確認、その後全証拠が揃えばCONFIRMED。環境不足の入口拒否を実行済みI04のPASSにしない。今回py_compileのみでプロセス・systemdを作成しない。
+- I05: 仮想時計による遅着起動（追加停止）、監督／通信中断、証拠欠落、猶予の前・等値・後、原原因の保持、隔離と次活動禁止。外部復旧は別途。I04/I05の実OS適合・証拠は後続。
+- I06: [verify-unit-coverage.py](../../verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py)は固定P04のLLVM JSON schema 3.1.0、cargo-llvm-cov 0.9.1、stable 1.101.0、nightly-2026-12-07。承認済720単体名を含む一意な選択、stable/計測の実libtest行・入力commit/target/features/lock/ソースhashの一致、独立したレビュー済み全製品ソースinventoryと実ファイル集合、LLVMのファイル同一性・行/region/関数/分岐母数と未実行数・branch方向・総計、raw/HTML/textの存在を検査。製品のソース一覧・除外根拠・ビルド／実行driverの確定は実装後。母数0のファイル、未計測の判断、未知のschemaや集計不整合は無条件成功にせずINVALID（別途原因レビュー）。review完了・未計測なしの証拠を別途必要とし、カバレッジ報告自身からinventoryを作らない。exit 0=全条件、1=実測未達、2=欠落・異常。AZ-05回帰は別承認済み経路・別結果（今回未実施）。
+- RT-T04-01～06は従来と同じ固定環境、依存0、入力hash、完全収集、個別未接続BLOCKED、gate対照。H01～06は登録・実UNIX fixture・上限・時計刺激の検査。RT-T04-07は固定P04 full/partial原JSON（較正結果のみ）と意図した不正入力、720テスト名ログ対照および合成ソースinventory対照（C01～C19、製品測定ではない）。[専用Workflow](../../.github/workflows/runtime-test-integration.yml)はdevelopの専用要求ファイルのみ、Azure OIDCなし。
+
 ---
 
 [Project Sansa](https://github.com/mayusaki3/ProjectSansa) > [SansaCortexLab](../../README.md) > [最小AI実行環境・テスト仕様](test-spec.md) > Runtimeテストコード先行作成

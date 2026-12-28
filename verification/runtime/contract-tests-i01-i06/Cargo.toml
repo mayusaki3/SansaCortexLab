@@ -1,0 +1,12 @@
+# Test-only integration crate; product is intentionally not yet linked.
+[package]
+name = "scl-integration-contract-tests"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+autotests = false
+
+[[test]]
+name = "integration_i01_i06"
+path = "tests/integration_i01_i06.rs"
