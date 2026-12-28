@@ -1,0 +1,12 @@
+# Test-first Runtime communication and control tests only.
+[package]
+name = "scl-runtime-control-contract-tests"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+autotests = false
+
+[[test]]
+name = "runtime_u09_u27"
+path = "tests/runtime_u09_u27.rs"
