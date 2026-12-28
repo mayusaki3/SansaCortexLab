@@ -1,5 +1,5 @@
 {
-  "request_id": "RT-P04-001",
-  "purpose": "Fixed coverage calibration only, no Azure operation or model",
+  "request_id": "RT-P04-002",
+  "purpose": "Reverify same coverage fixture and fixed release; HTML report path correction",
   "approved": "2026-12-28 JST"
 }
