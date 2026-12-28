@@ -1,0 +1,6 @@
+{
+  "verification": "RT-P05",
+  "request_id": "RT-P05-001",
+  "approved_jst": "2026-12-28",
+  "scope": "Fixed upstream CPU-only build, no Azure or models"
+}
