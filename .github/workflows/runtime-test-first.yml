@@ -1,0 +1,159 @@
+# RT-T01: U01-U08 test-first preparation; no product build, Azure access or models.
+name: Runtime RT-T01 test-first U01-U08
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - verification/runtime/contract-tests/t01-request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sansacortexlab-runtime-t01
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
+    steps:
+      - name: RT-T01-01 Verify fixed P01 environment
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          printf 'commit=%s\nrun_id=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          printf 'os=%s\nversion=%s\nimage_os=%s\nimage_version=%s\n' "$ID" "$VERSION_ID" "${ImageOS:-}" "${ImageVersion:-}"
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 24.04
+          test "${ImageVersion:-}" = 20261129.29.1
+          test "$(uname -m)" = x86_64
+          test "$RUNNER_ARCH" = X64
+          flags="$(awk -F: '/^flags[[:space:]]*:/{print $2; exit}' /proc/cpuinfo)"
+          for feature in sse4_2 avx avx2 fma f16c bmi2; do
+            grep -qw "$feature" <<< "$flags"
+          done
+          sha256sum --strict -c - <<'HASHES'
+          1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26  /usr/bin/x86_64-linux-gnu-gcc-13
+          1353e9bdd29a7295c7226bf6c63abccce056d8cac31f112e5cdbecc3f28c2769  /usr/bin/x86_64-linux-gnu-g++-13
+          c4b3b237dc7a013590db9e90f70fca2dfdedde09521e920d3339569ea364230a  /usr/local/bin/cmake
+          d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965  /usr/bin/make
+          607e668f90dd6cd82e1a42ae572647ad1b1fd43063964295b9547836d8c15d99  /usr/local/bin/ninja
+          53573e462af34c7f18048f8f497cc1c8ce586ce398148f40e222d33b58459abb  /usr/bin/x86_64-linux-gnu-ld.bfd
+          08ca4d2ee4d8915e86f1faaa52603752507c57af1d16d451dec9992bc9b6d801  /usr/bin/git
+          1ccbd3dae948374ba8eef1ebda26c64b783ede50b463196e53666e0880bdac60  /usr/bin/curl
+          b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55  /home/runner/.cargo/bin/rustup
+          HASHES
+          gcc --version | sed -n '1p'
+          g++ --version | sed -n '1p'
+          cmake --version | sed -n '1p'
+          ninja --version
+          getconf GNU_LIBC_VERSION
+          test "$(getconf GNU_LIBC_VERSION)" = 'glibc 2.39'
+          rustup toolchain install 1.101.0-x86_64-unknown-linux-gnu --profile minimal
+          rustc +1.101.0 -vV
+          cargo +1.101.0 -V
+          rustc +1.101.0 -vV | grep -Fx 'commit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25'
+          rustc +1.101.0 -vV | grep -Fx 'host: x86_64-unknown-linux-gnu'
+          echo 'RT-T01-01 PASS'
+      - name: Checkout exact approved test revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: RT-T01-02 Check the dependency-free test crate and fixed inputs
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$RUNNER_TEMP/scl-t01-cargo"
+          export CARGO_TERM_COLOR=never
+          work="$RUNNER_TEMP/scl-t01-work"
+          evidence="$RUNNER_TEMP/scl-t01-evidence"
+          mkdir -p "$work" "$evidence" "$CARGO_HOME"
+          cp -a verification/runtime/contract-tests/. "$work/"
+          cd "$work"
+          find . -type f -print0 | sort -z | xargs -0 -r sha256sum > "$evidence/inputs.sha256"
+          printf 'commit=%s\nrun_id=%s\nattempt=%s\nimage_version=%s\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageVersion" > "$evidence/run-identity.txt"
+          rustc +1.101.0 -vV > "$evidence/rustc.txt"
+          cargo +1.101.0 -V > "$evidence/cargo.txt"
+          cargo +1.101.0 metadata --frozen --no-deps --format-version 1 > "$evidence/metadata.json"
+          python3 - "$evidence/metadata.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          m = json.loads(Path(sys.argv[1]).read_text())
+          assert len(m["packages"]) == 1
+          p = m["packages"][0]
+          assert p["name"] == "scl-runtime-contract-tests"
+          assert p["dependencies"] == []
+          assert len(p["targets"]) == 1
+          assert p["targets"][0]["kind"] == ["test"]
+          assert p["targets"][0]["name"] == "runtime_u01_u08"
+          PY
+          sha256sum --strict -c "$evidence/inputs.sha256"
+          echo 'RT-T01-02 PASS'
+      - name: RT-T01-03 Compile tests without a product implementation
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$RUNNER_TEMP/scl-t01-cargo"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/scl-t01-target"
+          export CARGO_TERM_COLOR=never
+          evidence="$RUNNER_TEMP/scl-t01-evidence"
+          cd "$RUNNER_TEMP/scl-t01-work"
+          test ! -e "$CARGO_TARGET_DIR"
+          cargo +1.101.0 test --frozen --test runtime_u01_u08 --no-run 2>&1 | tee "$evidence/compile.log"
+          echo 'RT-T01-03 PASS'
+      - name: RT-T01-04 and 05 Collect cases and record fixture/blocked execution
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$RUNNER_TEMP/scl-t01-cargo"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/scl-t01-target"
+          export CARGO_TERM_COLOR=never
+          evidence="$RUNNER_TEMP/scl-t01-evidence"
+          cd "$RUNNER_TEMP/scl-t01-work"
+          cargo +1.101.0 test --frozen --test runtime_u01_u08 -- --list > "$evidence/list.log" 2>&1
+          set +e
+          cargo +1.101.0 test --frozen --test runtime_u01_u08 -- rt_t01_h --test-threads=1 > "$evidence/harness.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$evidence/harness.exit"
+          cat "$evidence/harness.log"
+          set +e
+          cargo +1.101.0 test --frozen --test runtime_u01_u08 -- rt_u --test-threads=1 > "$evidence/blocked.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$evidence/blocked.exit"
+          # Do not treat this expected red run as product success; the strict
+          # Python gate independently verifies every individual blocked reason.
+          tail -n 5 "$evidence/blocked.log"
+          sha256sum --strict -c "$evidence/inputs.sha256"
+      - name: RT-T01-06 Verify test evidence and negative gate controls
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/scl-t01-evidence"
+          cd "$RUNNER_TEMP/scl-t01-work"
+          python3 verify-preimplementation.py case-index.json "$evidence"
+          sha256sum --strict -c "$evidence/inputs.sha256"
+      - name: Preserve evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/scl-t01-evidence"
+          if [[ -d "$evidence" ]]; then
+            cd "$evidence"
+            find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+            cat SHA256SUMS
+          fi
+      - name: Upload preimplementation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runtime-t01-evidence
+          path: ${{ runner.temp }}/scl-t01-evidence/
+          if-no-files-found: warn
+          retention-days: 30

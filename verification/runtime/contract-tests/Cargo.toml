@@ -1,0 +1,12 @@
+# Test-first contract suite. This crate contains no product Runtime.
+[package]
+name = "scl-runtime-contract-tests"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+autotests = false
+
+[[test]]
+name = "runtime_u01_u08"
+path = "tests/runtime_u01_u08.rs"
