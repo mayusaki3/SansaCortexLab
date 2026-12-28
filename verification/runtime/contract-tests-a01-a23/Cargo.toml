@@ -1,0 +1,12 @@
+# Test-only crate for adapter and process-supervisor contract tests.
+[package]
+name = "scl-backend-contract-tests"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+autotests = false
+
+[[test]]
+name = "backend_a01_a23"
+path = "tests/backend_a01_a23.rs"
