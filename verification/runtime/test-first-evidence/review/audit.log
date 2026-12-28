@@ -1,0 +1,61 @@
+t01: 142 unique code/index/list/results/blocked; 13 evidence digests, 9 input digests; 7 stub entries; no product PASS
+t02: 218 unique code/index/list/results/blocked; 13 evidence digests, 11 input digests; 8 stub entries; no product PASS
+t03-002: 360 unique code/index/list/results/blocked; 13 evidence digests, 10 input digests; 15 stub entries; no product PASS
+t04: 71 unique code/index/list/results/blocked; 14 evidence digests, 20 input digests; 5 stub entries; no product PASS
+U01  33 registry
+U02   7 registry
+U03   9 scenario
+U04  11 scenario
+U05  16 allocate
+U06   5 conflict
+U07  33 input
+U08  28 composition, output
+U09  19 dispatch
+U10  10 dispatch
+U11  10 dispatch
+U12  10 dispatch, respond
+U13  14 respond
+U14   4 run
+U15   8 run
+U16   4 run
+U17   1 run
+U18   2 run
+U19  31 run
+U20  11 run
+U21  38 run
+U22  17 timing
+U23  10 stop
+U24   3 recovery
+U25  16 aggregate
+U26   5 public_record
+U27   5 run
+A01   7 manifest
+A02  15 file
+A03   6 hash
+A04  12 resources
+A05   9 start
+A06  13 start
+A07   9 load
+A08  12 load
+A09  12 http
+A10  17 body
+A11 111 json
+A12  10 infer
+A13  11 infer
+A14   2 infer
+A15  14 completion
+A16  12 completion
+A17  31 timing
+A18   9 sessions
+A19  10 cleanup
+A20  13 cleanup
+A21  10 cleanup
+A22  10 measure
+A23   5 cleanup
+I01   6 activity
+I02  23 activity
+I03  19 wire
+I04   6 os
+I05  12 disruption
+I06   5 coverage
+TOTAL: 791 indexed cases / 56 specification families; static evidence consistency only.

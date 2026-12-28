@@ -1,6 +1,6 @@
 # SansaCortexLab — Worklog
 
-更新日: 2026-12-26
+更新日: 2026-12-29
 
 ## 現在工程
 AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ-05-06実装・ローカル検証済み。AZ-05-07初回実機ライフサイクル・結果回収PASS、解放確認済み。カスタムSummary本文は未直接確認。公開用スナップショットはmainにマージ済み。HLDocS共通仕様14要素をGitHub mainから取得済み（取得時の公開目次上の最新版はv0.6.1-preview）。
@@ -311,6 +311,12 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - RT-T04利用者承認。RT-I01～I06独立71ケース、既存U/A型・番号索引参照、実UnixListener試験器、固定非特権親子プロセスfixture、I06全source/単体名/固定toolchain/branch/raw report証拠gate、依存なし専用crate/Workflow追加（コードcommit 83ee88833eff69a9457f00ae54d6680ff03fbecf）。実製品・systemd・Azure操作なし。
 - RT-T04-001 [run 52405086798](https://github.com/mayusaki3/SansaCortexLab/actions/runs/52405086798)、request commit 510dbcbd132eec7f17d689e2dd9af9da76874a15、job 162102930710、attempt 1、completed/success。2026-12-28T23:06:09Z～23:06:35Z（JST 12-29 08:06）。P01固定環境・Rust1.101.0、依存0、コンパイル警告0（test-only語彙dead_code許可）、全71番号＋6 fixture、fixture6/6、未接続判定gate7/7、coverage対照19/19期待一致。全71 BLOCKED、製品合格／assertion 0、coverage未測定。Artifact 18094982735、9768 byte、ZIP SHA-256 68ef6d3b13d6241743ee3fa4c9cc2d6355ade006e7742a44fa48c14959f5d7c2、内部14hash・入力20hash一致、gateとcoverage対照ローカル再検査一致。全15テキスト証跡Git保全、[詳細](../../verification/runtime/test-first-evidence/t04-result.md)。実製品I01～I06、systemd、AZ-05回帰、V/S未実施。main・Studio AI・既存AZ-04/05・実モデル変更なし。
 
+## RT-T統合レビュー（2026-12-29 JST、実装移行保留）
+
+- 利用者の「OK」により統合レビューを実施。基準develop fa86c38e650ba0d02da5890d9268fd930ceccb08。121ファイルのGit blob照合、現行4回分入力50hash・証跡53hash一致。56親番号・791サブケースの番号、ソース、実行一覧、結果、明示的BLOCKEDを静的照合。単体720、結合71、製品PASS・assertion 0、coverage未測定。既存準備PASSの判定を変更しない。
+- [統合レビュー・実結線計画案](../../docs/runtime/test-integration-review.md) を登録。終結時刻・解放の因果、異常時成果物/応答相関、AのUNLOAD失敗時G登録境界、固定起動環境、原因分類、実結線/独立OS観測、coverage証跡の7件を指摘。テスト修正と再レビューを提案し、製品実装移行は保留。
+- 統合レビュー結果と読み取り専用照合スクリプト/出力のみ追加。既存仕様の確定事項、テストコード、Workflow、Azure、main、Studio AI、実モデルは変更なし。
+
 ## 未確定事項
 - 生成系・評価系の構成はRT-02 C案確定。初期の割当・権限制御はRT-05承認済み。知的評価方法等は未確定。
 - 初期実装範囲はRT-03、基本設計はRT-04、内部契約はRT-05、モデル／推論エンジンはRT-06 B案承認済み。RT-07詳細設計は承認済み。RT-08準備計画・テスト仕様は承認済み。実機適合性と実測設定、実機権限、外部知識方式、専門家構成、評価指標、SansaCortexLabのライセンスは未確定。
@@ -327,7 +333,7 @@ RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）�
 
 ## 次工程
 AZ-05-07実機ライフサイクルと結果回収PASS、RESULTで解放確認済み。カスタムSummary本文の直接確認は未実施。今後の実機要求は別途承認を得る。
-RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P05 PASS。RT-T01（U01～U08）、RT-T02（U09～U27）、RT-T03（A01～A23）、RT-T04（I01～I06）準備PASS。次は承認後、全791テストコードの統合レビュー（要求／設計／テストの対応、binding責任分界、実機・計測境界）。レビューと承認前に製品実装を始めない。記憶の保持期間、共有範囲、更新権限は保留中。
+RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P05 PASS。RT-T01（U01～U08）、RT-T02（U09～U27）、RT-T03（A01～A23）、RT-T04（I01～I06）準備PASS。全791テストコードの統合レビュー実施済み（要補強・実装移行保留）。次は指摘の修正方針・仕様境界の承認、テスト補強と再検証、再レビュー。レビュー完了・承認前に製品実装を始めない。記憶の保持期間、共有範囲、更新権限は保留中。
 
 ## 次成果物
-U/A/Iテスト統合レビュー結果・実結線計画（次工程承認待ち）。
+レビュー指摘の修正方針、テスト補強・再検証記録（承認待ち）。実結線計画案は統合レビューに記録済み。
