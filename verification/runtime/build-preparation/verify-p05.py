@@ -55,9 +55,13 @@ def main():
     require(os.getuid() == uid != 0 and os.geteuid() == uid, "unexpected privileged identity")
     interfaces = Path("/proc/net/dev").read_text()
     routes = Path("/proc/net/route").read_text()
-    require([line.split(":")[0].strip() for line in interfaces.splitlines()[2:]] == ["lo"], "external interface present")
-    require(len(routes.splitlines()) == 1, "external route present")
     (evidence / "isolation.txt").write_text(f"uid={uid}\n{interfaces}\n{routes}")
+    links = json.loads(run("net-links.json", ["ip", "-j", "link", "show"]))
+    ipv4 = json.loads(run("net-routes-v4.json", ["ip", "-j", "-4", "route", "show", "table", "all"]))
+    ipv6 = json.loads(run("net-routes-v6.json", ["ip", "-j", "-6", "route", "show", "table", "all"]))
+    require([link["ifname"] for link in links] == ["lo"], "external interface present")
+    require([line.split(":")[0].strip() for line in interfaces.splitlines()[2:]] == ["lo"], "external proc interface present")
+    require(not ipv4 and not ipv6, "route exists in isolated namespace")
     clean_source("before")
     require(not build.exists(), "build directory already exists")
     compiler = cfg["compiler"]
@@ -102,9 +106,9 @@ def main():
     for line in commands.splitlines():
         unexpected = {s for s in shlex.split(line) if s.startswith("-m")} - allowed
         require(not unexpected, f"unexpected target flags {unexpected}")
-    require("UI: embedded 0 assets" in configure, "UI asset count not confirmed")
     print(f"RT-P05-03 PASS: compile_units={len(entries)} cpu_units={cpu_count}", flush=True)
-    run("build.log", ["/usr/local/bin/cmake", "--build", str(build), "--target", cfg["target"], "--parallel", str(cfg["parallel"])])
+    build_log = run("build.log", ["/usr/local/bin/cmake", "--build", str(build), "--target", cfg["target"], "--parallel", str(cfg["parallel"])])
+    require("UI: embedded 0 assets" in build_log, "UI asset count not confirmed")
     binary = build / "bin" / cfg["target"]
     require(binary.is_file() and os.access(binary, os.X_OK), "missing executable")
     clean_source("after")
