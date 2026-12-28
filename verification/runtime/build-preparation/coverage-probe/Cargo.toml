@@ -1,0 +1,10 @@
+# RT-P04: standalone dependency-free coverage calibration; not product code.
+[package]
+name = "scl-runtime-coverage-probe"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+
+[lib]
+path = "src/lib.rs"
