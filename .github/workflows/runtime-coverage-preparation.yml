@@ -1,0 +1,233 @@
+# RT-P04: coverage calibration; no product build, Azure access or models.
+name: Runtime RT-P04 coverage calibration
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - verification/runtime/build-preparation/p04-request.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sansacortexlab-runtime-p04
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
+    steps:
+      - name: RT-P04-01 Verify fixed P01 environment
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          printf 'commit=%s\nrun_id=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          printf 'os=%s\nversion=%s\nimage_os=%s\nimage_version=%s\n' "$ID" "$VERSION_ID" "${ImageOS:-}" "${ImageVersion:-}"
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 24.04
+          test "${ImageVersion:-}" = 20261129.29.1
+          test "$(uname -m)" = x86_64
+          test "$RUNNER_ARCH" = X64
+          flags="$(awk -F: '/^flags[[:space:]]*:/{print $2; exit}' /proc/cpuinfo)"
+          for feature in sse4_2 avx avx2 fma f16c bmi2; do
+            grep -qw "$feature" <<< "$flags"
+          done
+          sha256sum --strict -c - <<'HASHES'
+          1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26  /usr/bin/x86_64-linux-gnu-gcc-13
+          1353e9bdd29a7295c7226bf6c63abccce056d8cac31f112e5cdbecc3f28c2769  /usr/bin/x86_64-linux-gnu-g++-13
+          c4b3b237dc7a013590db9e90f70fca2dfdedde09521e920d3339569ea364230a  /usr/local/bin/cmake
+          d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965  /usr/bin/make
+          607e668f90dd6cd82e1a42ae572647ad1b1fd43063964295b9547836d8c15d99  /usr/local/bin/ninja
+          53573e462af34c7f18048f8f497cc1c8ce586ce398148f40e222d33b58459abb  /usr/bin/x86_64-linux-gnu-ld.bfd
+          08ca4d2ee4d8915e86f1faaa52603752507c57af1d16d451dec9992bc9b6d801  /usr/bin/git
+          1ccbd3dae948374ba8eef1ebda26c64b783ede50b463196e53666e0880bdac60  /usr/bin/curl
+          b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55  /home/runner/.cargo/bin/rustup
+          HASHES
+          gcc --version | sed -n '1p'
+          g++ --version | sed -n '1p'
+          cmake --version | sed -n '1p'
+          ninja --version
+          getconf GNU_LIBC_VERSION
+          test "$(getconf GNU_LIBC_VERSION)" = 'glibc 2.39'
+          rustup toolchain install 1.101.0-x86_64-unknown-linux-gnu --profile minimal
+          rustc +1.101.0 -vV
+          cargo +1.101.0 -V
+          rustc +1.101.0 -vV | grep -Fx 'commit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25'
+          rustc +1.101.0 -vV | grep -Fx 'host: x86_64-unknown-linux-gnu'
+          toolchain=nightly-2026-12-07-x86_64-unknown-linux-gnu
+          rustup toolchain install "$toolchain" --profile minimal --component llvm-tools-preview
+          rustup run "$toolchain" rustc -vV
+          rustup run "$toolchain" cargo -V
+          rustup run "$toolchain" rustc -vV | grep -Fx 'commit-hash: d25cb07212941b71917f49611ea55e2472ac2f40'
+          rustup run "$toolchain" rustc -vV | grep -Fx 'host: x86_64-unknown-linux-gnu'
+          rustup run "$toolchain" rustc -vV | grep -Fx 'LLVM version: 23.1.7'
+          sysroot="$(rustup run "$toolchain" rustc --print sysroot)"
+          llvm_dir="$sysroot/lib/rustlib/x86_64-unknown-linux-gnu/bin"
+          "$llvm_dir/llvm-cov" --version
+          "$llvm_dir/llvm-profdata" --version
+          evidence="$RUNNER_TEMP/scl-p04-evidence"
+          mkdir -p "$evidence"
+          printf 'commit=%s\nrun_id=%s\nattempt=%s\nimage_version=%s\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageVersion" > "$evidence/run-identity.txt"
+          { rustc +1.101.0 -vV; cargo +1.101.0 -V; rustup run "$toolchain" rustc -vV
+            rustup run "$toolchain" cargo -V
+            "$llvm_dir/llvm-cov" --version; "$llvm_dir/llvm-profdata" --version
+            sha256sum "$llvm_dir/llvm-cov" "$llvm_dir/llvm-profdata"
+          } > "$evidence/toolchain.txt"
+          echo 'RT-P04-01 PASS'
+      - name: Checkout exact approved test revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: RT-P04-02 Acquire fixed coverage tool and verify release digest
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/scl-p04-evidence"
+          tool="$RUNNER_TEMP/scl-p04-tool"
+          mkdir -p "$tool/bin"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 60 \
+            'https://api.github.com/repos/taiki-e/cargo-llvm-cov/releases/tags/v0.9.1' \
+            -o "$tool/release.json"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --max-time 120 \
+            'https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.1/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz' \
+            -o "$tool/tool.tar.gz"
+          python3 - "$tool" "$evidence" <<'PY'
+          import hashlib, json, re, sys, tarfile
+          from pathlib import Path
+
+          tool, evidence = map(Path, sys.argv[1:])
+          release = json.loads((tool / "release.json").read_text())
+          assert release["tag_name"] == "v0.9.1" and not release["draft"] and not release["prerelease"]
+          name = "cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz"
+          matches = [a for a in release["assets"] if a["name"] == name]
+          assert len(matches) == 1
+          asset = matches[0]
+          assert asset["browser_download_url"] == "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.9.1/" + name
+          assert re.fullmatch(r"sha256:[0-9a-f]{64}", asset["digest"])
+          archive = tool / "tool.tar.gz"
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          assert "sha256:" + digest == asset["digest"] and archive.stat().st_size == asset["size"]
+          # Extract only the one expected ordinary file, never arbitrary paths.
+          with tarfile.open(archive, "r:gz") as tar:
+              entries = [m for m in tar.getmembers() if m.name in ("cargo-llvm-cov", "./cargo-llvm-cov")]
+              assert len(entries) == 1 and entries[0].isfile()
+              assert 0 < entries[0].size < 100 * 1024 * 1024
+              binary = tool / "bin/cargo-llvm-cov"
+              binary.write_bytes(tar.extractfile(entries[0]).read())
+              binary.chmod(0o755)
+          metadata = {"tag": release["tag_name"], "release_id": release["id"],
+                      "immutable": release.get("immutable"),
+                      "asset_id": asset["id"], "asset": name, "size": asset["size"],
+                      "official_digest": asset["digest"], "archive_sha256": digest,
+                      "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
+          (evidence / "coverage-tool.json").write_text(json.dumps(metadata, indent=2) + "\n")
+          print(json.dumps(metadata, indent=2))
+          PY
+          export PATH="$tool/bin:$PATH"
+          test "$(command -v cargo-llvm-cov)" = "$tool/bin/cargo-llvm-cov"
+          cargo +nightly-2026-12-07 llvm-cov --version | tee "$evidence/coverage-version.txt"
+          grep -Fx 'cargo-llvm-cov 0.9.1' "$evidence/coverage-version.txt"
+          cargo +nightly-2026-12-07 llvm-cov --help > "$evidence/coverage-help.txt"
+          cargo +nightly-2026-12-07 llvm-cov report --help > "$evidence/report-help.txt"
+          grep -F -- '--branch' "$evidence/coverage-help.txt"
+          grep -F -- '--no-cfg-coverage-nightly' "$evidence/coverage-help.txt"
+          grep -F -- '--no-cfg-coverage' "$evidence/coverage-help.txt"
+          grep -F -- '--json' "$evidence/coverage-help.txt"
+          printf '%s\n' "$tool/bin" >> "$GITHUB_PATH"
+          echo 'RT-P04-02 PASS'
+      - name: RT-P04-03 Stable exact test selection
+        run: |
+          set -euo pipefail
+          export CARGO_TERM_COLOR=never
+          work="$RUNNER_TEMP/scl-p04-work"
+          evidence="$RUNNER_TEMP/scl-p04-evidence"
+          source_dir="$GITHUB_WORKSPACE/verification/runtime/build-preparation/coverage-probe"
+          mkdir -p "$work"
+          (cd "$source_dir"; sha256sum Cargo.toml Cargo.lock src/lib.rs src/calibration_tests.rs) > "$evidence/fixture-inputs.sha256"
+          for label in stable-partial stable-full partial full; do
+            test ! -e "$work/$label"
+            cp -a "$source_dir" "$work/$label"
+            (cd "$work/$label"; sha256sum --strict -c "$evidence/fixture-inputs.sha256")
+            test ! -e "$work/$label/target"
+          done
+          (cd "$work/stable-partial"; cargo +1.101.0 test --frozen --lib -- --test-threads=1 --exact calibration_tests::rt_p04_case_01_true) 2>&1 | tee "$evidence/stable-partial.log"
+          (cd "$work/stable-full"; cargo +1.101.0 test --frozen --lib -- --test-threads=1) 2>&1 | tee "$evidence/stable-full.log"
+          echo 'RT-P04-03 PASS'
+      - name: RT-P04-04 and 05 Measure separate partial and full profiles
+        run: |
+          set -euo pipefail
+          export CARGO_TERM_COLOR=never
+          work="$RUNNER_TEMP/scl-p04-work"
+          evidence="$RUNNER_TEMP/scl-p04-evidence"
+          validator="$GITHUB_WORKSPACE/verification/runtime/build-preparation/verify-p04.py"
+          exclude='(^|/)src/calibration_tests\.rs$'
+          test "$(command -v cargo-llvm-cov)" = "$RUNNER_TEMP/scl-p04-tool/bin/cargo-llvm-cov"
+          unset RUSTFLAGS RUSTDOCFLAGS RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR LLVM_PROFILE_FILE LLVM_COV_FLAGS LLVM_PROFDATA_FLAGS
+          for label in partial full; do
+            cd "$work/$label"
+            test ! -e target
+            args=(--test-threads=1)
+            expected=0
+            if [[ "$label" == partial ]]; then
+              args+=(--exact calibration_tests::rt_p04_case_01_true)
+              expected=1
+            fi
+            cargo +nightly-2026-12-07 llvm-cov --branch --frozen --lib \
+              --no-cfg-coverage --no-cfg-coverage-nightly --ignore-filename-regex "$exclude" \
+              --json --output-path "$evidence/$label.json" -- "${args[@]}" 2>&1 | tee "$evidence/nightly-$label.log"
+            report_args=(--ignore-filename-regex "$exclude")
+            if grep -Fq -- '--branch' "$evidence/report-help.txt"; then
+              report_args+=(--branch)
+            fi
+            cargo +nightly-2026-12-07 llvm-cov report "${report_args[@]}" 2>&1 | tee "$evidence/$label-report.txt"
+            cargo +nightly-2026-12-07 llvm-cov report "${report_args[@]}" --html --output-dir "$evidence/$label-html"
+            set +e
+            python3 "$validator" gate "$evidence/$label.json" "$work/$label" > "$evidence/$label-gate.json"
+            status=$?
+            set -e
+            cat "$evidence/$label-gate.json"
+            test "$status" -eq "$expected"
+            printf '%s\n' "$status" > "$evidence/$label-gate.exit"
+            sha256sum --strict -c "$evidence/fixture-inputs.sha256"
+            if [[ "$label" == partial ]]; then
+              echo 'RT-P04-04 PASS: partial coverage rejected with exit 1'
+            else
+              echo 'RT-P04-05 PASS: complete coverage accepted with exit 0'
+            fi
+          done
+      - name: RT-P04-06 and 07 Verify exact test selection and measurement controls
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/scl-p04-work"
+          evidence="$RUNNER_TEMP/scl-p04-evidence"
+          for label in stable-partial stable-full partial full; do
+            (cd "$work/$label"; sha256sum --strict -c "$evidence/fixture-inputs.sha256")
+          done
+          python3 verification/runtime/build-preparation/verify-p04.py compare "$evidence" "$work"
+          cat "$evidence/calibration-summary.json"
+      - name: Preserve evidence with hashes
+        if: always()
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/scl-p04-evidence"
+          if [[ -d "$evidence" ]]; then
+            cd "$evidence"
+            find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+            cat SHA256SUMS
+          fi
+      - name: Upload calibration evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runtime-p04-evidence
+          path: ${{ runner.temp }}/scl-p04-evidence/
+          if-no-files-found: warn
+          retention-days: 30
