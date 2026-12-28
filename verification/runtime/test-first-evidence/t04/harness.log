@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/integration_i01_i06.rs (/home/runner/work/_temp/scl-t04-target/debug/build/scl-integration-contract-tests/877425bcf06dfb04/out/integration_i01_i06-877425bcf06dfb04)
+
+running 6 tests
+test rt_t04_h01_activity_fixture ... ok
+test rt_t04_h02_unix_get_fixture ... ok
+test rt_t04_h03_unix_split_fixture ... ok
+test rt_t04_h04_extra_request_fixture ... ok
+test rt_t04_h05_body_fixture ... ok
+test rt_t04_h06_interruption_fixture ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 71 filtered out; finished in 0.11s
+

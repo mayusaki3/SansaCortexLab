@@ -132,7 +132,7 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 
 ## 9. RT-T03実装前確認結果
 
-[RT-T03結果](../../verification/runtime/test-first-evidence/t03-result.md)。001初回PASS（359件、fixture6、gate7）、レビューで同型異値の重複刺激13件を強化しRT-A10-017（上限超過後の読取り停止）を追加、002再検証PASS（360件＋fixture6、gate7）。警告16件の冗長mut、上書き、未使用fixtureを解消、002のコンパイルログ警告0。未接続テスト型のみdead_code許可、製品コードの警告や測定を抑えるものではない。両回入力10hash・ZIP・内部13hashを照合し全28テキスト証跡を保全。最終360件全BLOCKED、製品assertion・PASS 0、coverage未測定。RT-T01/02の360件と合わせU/A全50番号・720件のテストコードを整備。次は別承認後RT-I01～I06。製品実装はまだ開始しない。
+[RT-T03結果](../../verification/runtime/test-first-evidence/t03-result.md)。001初回PASS（359件、fixture6、gate7）、レビューで同型異値の重複刺激13件を強化しRT-A10-017（上限超過後の読取り停止）を追加、002再検証PASS（360件＋fixture6、gate7）。警告16件の冗長mut、上書き、未使用fixtureを解消、002のコンパイルログ警告0。未接続テスト型のみdead_code許可、製品コードの警告や測定を抑えるものではない。両回入力10hash・ZIP・内部13hashを照合し全28テキスト証跡を保全。最終360件全BLOCKED、製品assertion・PASS 0、coverage未測定。RT-T01/02の360件と合わせU/A全50番号・720件のテストコードを整備。次工程としてRT-I01～I06を整備した。製品実装はまだ開始しない。
 
 ## 10. RT-T04: I01～I06 結合・計測テストコード
 
@@ -154,6 +154,10 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 - I05: 仮想時計による遅着起動（追加停止）、監督／通信中断、証拠欠落、猶予の前・等値・後、原原因の保持、隔離と次活動禁止。外部復旧は別途。I04/I05の実OS適合・証拠は後続。
 - I06: [verify-unit-coverage.py](../../verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py)は固定P04のLLVM JSON schema 3.1.0、cargo-llvm-cov 0.9.1、stable 1.101.0、nightly-2026-12-07。承認済720単体名を含む一意な選択、stable/計測の実libtest行・入力commit/target/features/lock/ソースhashの一致、独立したレビュー済み全製品ソースinventoryと実ファイル集合、LLVMのファイル同一性・行/region/関数/分岐母数と未実行数・branch方向・総計、raw/HTML/textの存在を検査。製品のソース一覧・除外根拠・ビルド／実行driverの確定は実装後。母数0のファイル、未計測の判断、未知のschemaや集計不整合は無条件成功にせずINVALID（別途原因レビュー）。review完了・未計測なしの証拠を別途必要とし、カバレッジ報告自身からinventoryを作らない。exit 0=全条件、1=実測未達、2=欠落・異常。AZ-05回帰は別承認済み経路・別結果（今回未実施）。
 - RT-T04-01～06は従来と同じ固定環境、依存0、入力hash、完全収集、個別未接続BLOCKED、gate対照。H01～06は登録・実UNIX fixture・上限・時計刺激の検査。RT-T04-07は固定P04 full/partial原JSON（較正結果のみ）と意図した不正入力、720テスト名ログ対照および合成ソースinventory対照（C01～C19、製品測定ではない）。[専用Workflow](../../.github/workflows/runtime-test-integration.yml)はdevelopの専用要求ファイルのみ、Azure OIDCなし。
+
+## 11. RT-T04実装前確認結果
+
+[RT-T04-001結果](../../verification/runtime/test-first-evidence/t04-result.md) 初回PASS（準備試験のみ）。固定環境、依存0、入力20hash、コンパイル警告0、71製品向け番号＋6 fixtureを完全収集。fixture 6/6（実UNIX GET・POST分割・追加要求検知を含む）、未接続判定gate 7/7、coverage gate対照19/19（期待PASS/FAIL/INVALIDと一致）。71件は個別未接続markerでBLOCKED。ZIPと内部14hash、再検査結果一致、15テキスト証跡保全。製品I01～I06、実systemd・製品coverage・AZ-05回帰は未実施。U/A/Iの全56親番号・791独立テストコード（720単体＋71結合/計測）を作成済み。次は利用者承認後、全テストコード統合レビューと実結線計画の整合確認。その完了・承認前に製品実装を開始しない。
 
 ---
 
