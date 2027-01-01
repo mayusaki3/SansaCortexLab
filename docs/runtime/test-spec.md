@@ -2,7 +2,7 @@
 
 # 最小AI実行環境・テスト仕様
 
-状態: RT-08 テスト仕様承認済み（利用者の「進めて」により承認、2026-12-27 JST。承認時点の全項目未実施）。2026-12-30 JST、RT-REV-R03 B案に基づくRT-U19／I02の合格条件を明確化。2027-01-02 JST、RT-T05-02でU19のテストコードを追補、[固定runner再検証準備PASS](../../verification/runtime/test-first-evidence/t05-02-result.md)（218件BLOCKED、製品未実装）。I02の追補はRT-T05-04で行う。
+状態: RT-08 テスト仕様承認済み（利用者の「進めて」により承認、2026-12-27 JST。承認時点の全項目未実施）。2026-12-30 JST、RT-REV-R03 B案に基づくRT-U19／I02の合格条件を明確化。2027-01-02 JST、RT-T05-02でU19のテストコードを追補、[固定runner再検証準備PASS](../../verification/runtime/test-first-evidence/t05-02-result.md)（218件BLOCKED、製品未実装）。RT-T05-04でI02-024～026とI系観測・coverage gateを追補し[固定runner再検証準備PASS](../../verification/runtime/test-first-evidence/t05-04-result.md)（I74全BLOCKED）。現行単体722、結合74、計796。製品実装・実測coverageは未実施。
 
 ## 1. 適用範囲・合格基準
 

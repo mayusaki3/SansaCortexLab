@@ -1,0 +1,3 @@
+   Compiling scl-integration-contract-tests v0.0.0 (/home/runner/work/_temp/scl-t04-work/contract-tests-i01-i06)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+  Executable tests/integration_i01_i06.rs (/home/runner/work/_temp/scl-t04-target/debug/build/scl-integration-contract-tests/877425bcf06dfb04/out/integration_i01_i06-877425bcf06dfb04)

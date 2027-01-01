@@ -1,0 +1,532 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/integration_i01_i06.rs (/home/runner/work/_temp/scl-t04-target/debug/build/scl-integration-contract-tests/877425bcf06dfb04/out/integration_i01_i06-877425bcf06dfb04)
+
+running 74 tests
+test rt_i01_001_s1_normal ... FAILED
+test rt_i01_002_s2_normal ... FAILED
+test rt_i01_003_s3_normal ... FAILED
+test rt_i01_004_evaluation_disagrees ... FAILED
+test rt_i01_005_previous_context_isolated ... FAILED
+test rt_i01_006_alternative_backend ... FAILED
+test rt_i02_001_input_empty ... FAILED
+test rt_i02_002_input_invalid_utf8 ... FAILED
+test rt_i02_003_foreign_operation ... FAILED
+test rt_i02_004_foreign_activity ... FAILED
+test rt_i02_005_wrong_expert_model ... FAILED
+test rt_i02_006_wrong_request ... FAILED
+test rt_i02_007_unknown_artifact ... FAILED
+test rt_i02_008_duplicate_response ... FAILED
+test rt_i02_009_a_load_failure ... FAILED
+test rt_i02_010_a_infer_failure ... FAILED
+test rt_i02_011_b_load_failure ... FAILED
+test rt_i02_012_b_infer_failure ... FAILED
+test rt_i02_013_b_unload_failure ... FAILED
+test rt_i02_014_evaluation_invalid_output ... FAILED
+test rt_i02_015_deadline_before ... FAILED
+test rt_i02_016_deadline_equal ... FAILED
+test rt_i02_017_deadline_after ... FAILED
+test rt_i02_018_cancel_infer_a ... FAILED
+test rt_i02_019_cancel_waiting_child ... FAILED
+test rt_i02_020_simultaneous_cancel_timeout ... FAILED
+test rt_i02_021_release_unknown_quarantines ... FAILED
+test rt_i02_022_timeout_unknown_quarantines ... FAILED
+test rt_i02_023_cancel_unknown_quarantines ... FAILED
+test rt_i02_024_a_unload_failure_confirmed ... FAILED
+test rt_i02_025_a_unload_failure_unknown ... FAILED
+test rt_i02_026_wrong_expert ... FAILED
+test rt_i03_001_health_normal ... FAILED
+test rt_i03_002_props_normal ... FAILED
+test rt_i03_003_applytemplate_normal ... FAILED
+test rt_i03_004_tokenize_normal ... FAILED
+test rt_i03_005_completion_normal ... FAILED
+test rt_i03_006_five_endpoints_order ... FAILED
+test rt_i03_007_redirect_local ... FAILED
+test rt_i03_008_redirect_tcp ... FAILED
+test rt_i03_009_split_response ... FAILED
+test rt_i03_010_no_content_length ... FAILED
+test rt_i03_011_incomplete_body ... FAILED
+test rt_i03_012_connection_closed ... FAILED
+test rt_i03_013_http_error ... FAILED
+test rt_i03_014_response_before_timeout ... FAILED
+test rt_i03_015_response_after_timeout ... FAILED
+test rt_i03_016_body_262143 ... FAILED
+test rt_i03_017_body_262144 ... FAILED
+test rt_i03_018_body_262145 ... FAILED
+test rt_i03_019_split_oversize_without_length ... FAILED
+test rt_i04_001_normal_stop ... FAILED
+test rt_i04_002_parent_abnormal_stop ... FAILED
+test rt_i04_003_child_alive_interim ... FAILED
+test rt_i04_004_missing_user_manager ... FAILED
+test rt_i04_005_missing_memory_controller ... FAILED
+test rt_i04_006_unowned_scope ... FAILED
+test rt_i05_001_late_start_confirmed ... FAILED
+test rt_i05_002_late_start_unconfirmed ... FAILED
+test rt_i05_003_supervision_interrupted ... FAILED
+test rt_i05_004_communication_interrupted_confirmed ... FAILED
+test rt_i05_005_communication_interrupted_unknown ... FAILED
+test rt_i05_006_missing_owner ... FAILED
+test rt_i05_007_missing_events ... FAILED
+test rt_i05_008_missing_child_termination ... FAILED
+test rt_i05_009_stop_ack_only ... FAILED
+test rt_i05_010_proof_before_deadline ... FAILED
+test rt_i05_011_proof_equal_deadline ... FAILED
+test rt_i05_012_proof_after_deadline ... FAILED
+test rt_i06_001_stable_unit_tests ... FAILED
+test rt_i06_002_instrumented_unit_tests ... FAILED
+test rt_i06_003_all_product_files ... FAILED
+test rt_i06_004_raw_html_text_and_gate ... FAILED
+test rt_i06_005_az05_separate_regression ... FAILED
+
+failures:
+
+---- rt_i01_001_s1_normal stdout ----
+
+thread 'rt_i01_001_s1_normal' (2383) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rt_i01_002_s2_normal stdout ----
+
+thread 'rt_i01_002_s2_normal' (2384) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i01_003_s3_normal stdout ----
+
+thread 'rt_i01_003_s3_normal' (2385) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i01_004_evaluation_disagrees stdout ----
+
+thread 'rt_i01_004_evaluation_disagrees' (2386) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i01_005_previous_context_isolated stdout ----
+
+thread 'rt_i01_005_previous_context_isolated' (2387) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i01_006_alternative_backend stdout ----
+
+thread 'rt_i01_006_alternative_backend' (2388) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_001_input_empty stdout ----
+
+thread 'rt_i02_001_input_empty' (2389) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_002_input_invalid_utf8 stdout ----
+
+thread 'rt_i02_002_input_invalid_utf8' (2390) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_003_foreign_operation stdout ----
+
+thread 'rt_i02_003_foreign_operation' (2391) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_004_foreign_activity stdout ----
+
+thread 'rt_i02_004_foreign_activity' (2392) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_005_wrong_expert_model stdout ----
+
+thread 'rt_i02_005_wrong_expert_model' (2393) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_006_wrong_request stdout ----
+
+thread 'rt_i02_006_wrong_request' (2394) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_007_unknown_artifact stdout ----
+
+thread 'rt_i02_007_unknown_artifact' (2395) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_008_duplicate_response stdout ----
+
+thread 'rt_i02_008_duplicate_response' (2396) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_009_a_load_failure stdout ----
+
+thread 'rt_i02_009_a_load_failure' (2397) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_010_a_infer_failure stdout ----
+
+thread 'rt_i02_010_a_infer_failure' (2398) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_011_b_load_failure stdout ----
+
+thread 'rt_i02_011_b_load_failure' (2399) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_012_b_infer_failure stdout ----
+
+thread 'rt_i02_012_b_infer_failure' (2400) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_013_b_unload_failure stdout ----
+
+thread 'rt_i02_013_b_unload_failure' (2401) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_014_evaluation_invalid_output stdout ----
+
+thread 'rt_i02_014_evaluation_invalid_output' (2402) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_015_deadline_before stdout ----
+
+thread 'rt_i02_015_deadline_before' (2403) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_016_deadline_equal stdout ----
+
+thread 'rt_i02_016_deadline_equal' (2404) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_017_deadline_after stdout ----
+
+thread 'rt_i02_017_deadline_after' (2405) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_018_cancel_infer_a stdout ----
+
+thread 'rt_i02_018_cancel_infer_a' (2406) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_019_cancel_waiting_child stdout ----
+
+thread 'rt_i02_019_cancel_waiting_child' (2407) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_020_simultaneous_cancel_timeout stdout ----
+
+thread 'rt_i02_020_simultaneous_cancel_timeout' (2408) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_021_release_unknown_quarantines stdout ----
+
+thread 'rt_i02_021_release_unknown_quarantines' (2409) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_022_timeout_unknown_quarantines stdout ----
+
+thread 'rt_i02_022_timeout_unknown_quarantines' (2410) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_023_cancel_unknown_quarantines stdout ----
+
+thread 'rt_i02_023_cancel_unknown_quarantines' (2411) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_024_a_unload_failure_confirmed stdout ----
+
+thread 'rt_i02_024_a_unload_failure_confirmed' (2412) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_025_a_unload_failure_unknown stdout ----
+
+thread 'rt_i02_025_a_unload_failure_unknown' (2413) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i02_026_wrong_expert stdout ----
+
+thread 'rt_i02_026_wrong_expert' (2414) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_001_health_normal stdout ----
+
+thread 'rt_i03_001_health_normal' (2415) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_002_props_normal stdout ----
+
+thread 'rt_i03_002_props_normal' (2417) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_003_applytemplate_normal stdout ----
+
+thread 'rt_i03_003_applytemplate_normal' (2419) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_004_tokenize_normal stdout ----
+
+thread 'rt_i03_004_tokenize_normal' (2421) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_005_completion_normal stdout ----
+
+thread 'rt_i03_005_completion_normal' (2423) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_006_five_endpoints_order stdout ----
+
+thread 'rt_i03_006_five_endpoints_order' (2425) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_007_redirect_local stdout ----
+
+thread 'rt_i03_007_redirect_local' (2427) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_008_redirect_tcp stdout ----
+
+thread 'rt_i03_008_redirect_tcp' (2429) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_009_split_response stdout ----
+
+thread 'rt_i03_009_split_response' (2431) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_010_no_content_length stdout ----
+
+thread 'rt_i03_010_no_content_length' (2433) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_011_incomplete_body stdout ----
+
+thread 'rt_i03_011_incomplete_body' (2435) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_012_connection_closed stdout ----
+
+thread 'rt_i03_012_connection_closed' (2437) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_013_http_error stdout ----
+
+thread 'rt_i03_013_http_error' (2439) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_014_response_before_timeout stdout ----
+
+thread 'rt_i03_014_response_before_timeout' (2442) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_015_response_after_timeout stdout ----
+
+thread 'rt_i03_015_response_after_timeout' (2444) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_016_body_262143 stdout ----
+
+thread 'rt_i03_016_body_262143' (2446) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_017_body_262144 stdout ----
+
+thread 'rt_i03_017_body_262144' (2448) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_018_body_262145 stdout ----
+
+thread 'rt_i03_018_body_262145' (2450) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i03_019_split_oversize_without_length stdout ----
+
+thread 'rt_i03_019_split_oversize_without_length' (2452) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i04_001_normal_stop stdout ----
+
+thread 'rt_i04_001_normal_stop' (2454) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i04_002_parent_abnormal_stop stdout ----
+
+thread 'rt_i04_002_parent_abnormal_stop' (2455) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i04_003_child_alive_interim stdout ----
+
+thread 'rt_i04_003_child_alive_interim' (2456) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i04_004_missing_user_manager stdout ----
+
+thread 'rt_i04_004_missing_user_manager' (2457) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i04_005_missing_memory_controller stdout ----
+
+thread 'rt_i04_005_missing_memory_controller' (2458) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i04_006_unowned_scope stdout ----
+
+thread 'rt_i04_006_unowned_scope' (2459) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_001_late_start_confirmed stdout ----
+
+thread 'rt_i05_001_late_start_confirmed' (2460) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_002_late_start_unconfirmed stdout ----
+
+thread 'rt_i05_002_late_start_unconfirmed' (2461) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_003_supervision_interrupted stdout ----
+
+thread 'rt_i05_003_supervision_interrupted' (2462) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_004_communication_interrupted_confirmed stdout ----
+
+thread 'rt_i05_004_communication_interrupted_confirmed' (2463) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_005_communication_interrupted_unknown stdout ----
+
+thread 'rt_i05_005_communication_interrupted_unknown' (2464) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_006_missing_owner stdout ----
+
+thread 'rt_i05_006_missing_owner' (2465) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_007_missing_events stdout ----
+
+thread 'rt_i05_007_missing_events' (2466) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_008_missing_child_termination stdout ----
+
+thread 'rt_i05_008_missing_child_termination' (2467) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_009_stop_ack_only stdout ----
+
+thread 'rt_i05_009_stop_ack_only' (2468) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_010_proof_before_deadline stdout ----
+
+thread 'rt_i05_010_proof_before_deadline' (2469) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_011_proof_equal_deadline stdout ----
+
+thread 'rt_i05_011_proof_equal_deadline' (2470) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i05_012_proof_after_deadline stdout ----
+
+thread 'rt_i05_012_proof_after_deadline' (2471) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i06_001_stable_unit_tests stdout ----
+
+thread 'rt_i06_001_stable_unit_tests' (2472) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i06_002_instrumented_unit_tests stdout ----
+
+thread 'rt_i06_002_instrumented_unit_tests' (2473) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i06_003_all_product_files stdout ----
+
+thread 'rt_i06_003_all_product_files' (2474) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i06_004_raw_html_text_and_gate stdout ----
+
+thread 'rt_i06_004_raw_html_text_and_gate' (2475) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_i06_005_az05_separate_regression stdout ----
+
+thread 'rt_i06_005_az05_separate_regression' (2476) panicked at tests/target.rs:5:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+
+failures:
+    rt_i01_001_s1_normal
+    rt_i01_002_s2_normal
+    rt_i01_003_s3_normal
+    rt_i01_004_evaluation_disagrees
+    rt_i01_005_previous_context_isolated
+    rt_i01_006_alternative_backend
+    rt_i02_001_input_empty
+    rt_i02_002_input_invalid_utf8
+    rt_i02_003_foreign_operation
+    rt_i02_004_foreign_activity
+    rt_i02_005_wrong_expert_model
+    rt_i02_006_wrong_request
+    rt_i02_007_unknown_artifact
+    rt_i02_008_duplicate_response
+    rt_i02_009_a_load_failure
+    rt_i02_010_a_infer_failure
+    rt_i02_011_b_load_failure
+    rt_i02_012_b_infer_failure
+    rt_i02_013_b_unload_failure
+    rt_i02_014_evaluation_invalid_output
+    rt_i02_015_deadline_before
+    rt_i02_016_deadline_equal
+    rt_i02_017_deadline_after
+    rt_i02_018_cancel_infer_a
+    rt_i02_019_cancel_waiting_child
+    rt_i02_020_simultaneous_cancel_timeout
+    rt_i02_021_release_unknown_quarantines
+    rt_i02_022_timeout_unknown_quarantines
+    rt_i02_023_cancel_unknown_quarantines
+    rt_i02_024_a_unload_failure_confirmed
+    rt_i02_025_a_unload_failure_unknown
+    rt_i02_026_wrong_expert
+    rt_i03_001_health_normal
+    rt_i03_002_props_normal
+    rt_i03_003_applytemplate_normal
+    rt_i03_004_tokenize_normal
+    rt_i03_005_completion_normal
+    rt_i03_006_five_endpoints_order
+    rt_i03_007_redirect_local
+    rt_i03_008_redirect_tcp
+    rt_i03_009_split_response
+    rt_i03_010_no_content_length
+    rt_i03_011_incomplete_body
+    rt_i03_012_connection_closed
+    rt_i03_013_http_error
+    rt_i03_014_response_before_timeout
+    rt_i03_015_response_after_timeout
+    rt_i03_016_body_262143
+    rt_i03_017_body_262144
+    rt_i03_018_body_262145
+    rt_i03_019_split_oversize_without_length
+    rt_i04_001_normal_stop
+    rt_i04_002_parent_abnormal_stop
+    rt_i04_003_child_alive_interim
+    rt_i04_004_missing_user_manager
+    rt_i04_005_missing_memory_controller
+    rt_i04_006_unowned_scope
+    rt_i05_001_late_start_confirmed
+    rt_i05_002_late_start_unconfirmed
+    rt_i05_003_supervision_interrupted
+    rt_i05_004_communication_interrupted_confirmed
+    rt_i05_005_communication_interrupted_unknown
+    rt_i05_006_missing_owner
+    rt_i05_007_missing_events
+    rt_i05_008_missing_child_termination
+    rt_i05_009_stop_ack_only
+    rt_i05_010_proof_before_deadline
+    rt_i05_011_proof_equal_deadline
+    rt_i05_012_proof_after_deadline
+    rt_i06_001_stable_unit_tests
+    rt_i06_002_instrumented_unit_tests
+    rt_i06_003_all_product_files
+    rt_i06_004_raw_html_text_and_gate
+    rt_i06_005_az05_separate_regression
+
+test result: FAILED. 0 passed; 74 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.52s
+
+error: test failed, to rerun pass `--test integration_i01_i06`

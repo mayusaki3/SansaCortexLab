@@ -212,7 +212,7 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 | H37～40 | C05/C06/C08、親解除、B配送/予算、誤分類 |
 | C11～16（Python） | 外部pin、レビュー、Cargo入力、commit/features/argv、run/log/raw、完全単体集合、別crate/build.rs、未計測判断の対照 |
 
-[契約型](../../verification/runtime/contract-tests-i01-i06/tests/contract.rs)、[独立検査](../../verification/runtime/contract-tests-i01-i06/tests/checks.rs)、[I実装前テスト](../../verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs)、[coverage gate](../../verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py)。この段階の合成証拠は製品実測を表さない。固定runnerの準備結果は別途記録する。
+[契約型](../../verification/runtime/contract-tests-i01-i06/tests/contract.rs)、[独立検査](../../verification/runtime/contract-tests-i01-i06/tests/checks.rs)、[I実装前テスト](../../verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs)、[coverage gate](../../verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py)。この段階の合成証拠は製品実測を表さない。固定runnerの[最終準備結果](../../verification/runtime/test-first-evidence/t05-04-result.md)はPASS（RT-T04-002/003、74件BLOCKED、旧fixture6、補強対照34、gate7、旧coverage19、最終補強coverage26、警告0）。旧71名・個別判定一致。入力21hash、内部14hashとZIP、再検査結果一致。実測coverageは未実施。RT-T05-05の確認待ち。
 
 ---
 
