@@ -3,7 +3,7 @@
 # RT-T05 Runtimeテスト補強計画
 
 作成日: 2026-12-31 JST  
-状態: 2027-01-01 JST、利用者の「OK」により具体的補強計画・原因分類を承認。RT-T05-01の固定runner再確認PASS（製品全142件BLOCKED）。2027-01-02 JST、利用者の「OK」によりRT-T05-02を承認しテスト補強・固定runner再検証を完了（準備PASS、全218件BLOCKED）。2027-01-02 JST、利用者の「OK」によりRT-T05-03を承認しテスト補強・固定runner再検証を完了（準備PASS、全362件BLOCKED）。RT-T05-04を利用者の「OK」で承認し、補強・[固定runner再検証準備PASS](../../verification/runtime/test-first-evidence/t05-04-result.md)（74件BLOCKED）。RT-T05-05の確認待ち。製品実装は未実施。  
+状態: 2027-01-01 JST、利用者の「OK」により具体的補強計画・原因分類を承認。RT-T05-01の固定runner再確認PASS（製品全142件BLOCKED）。2027-01-02 JST、利用者の「OK」によりRT-T05-02を承認しテスト補強・固定runner再検証を完了（準備PASS、全218件BLOCKED）。2027-01-02 JST、利用者の「OK」によりRT-T05-03を承認しテスト補強・固定runner再検証を完了（準備PASS、全362件BLOCKED）。RT-T05-04を利用者の「OK」で承認し、補強・[固定runner再検証準備PASS](../../verification/runtime/test-first-evidence/t05-04-result.md)（74件BLOCKED）。[RT-T05-05統合再レビュー](test-integration-re-review.md)実施済み（構造・証跡PASS、残留検出力HOLD）。RT-T05-06残留補強案の確認待ち。製品実装は未実施。  
 基準: develop `5d61e981b59d2a10d080f3dd64dfddc1f239c8be`（R03 B案承認済み）。main `fd66c44d06614c88da66abdc18e18958d6ffbe81`。
 
 ## 1. 目的と範囲
@@ -130,7 +130,7 @@ RT-05 §8およびRT-07 §4.4の既存分類を使用し、新しいエラー種
 | [RT-T05-02](../../verification/runtime/test-first-evidence/t05-02-result.md) | U09～27の修正・固定runner再収集（準備PASS、要求RT-T02-002） | 218件。U19のG/順序条件、共有観測型との互換性、H07～29の独立補強対照23件 |
 | [RT-T05-03](../../verification/runtime/test-first-evidence/t05-03-result.md) | A01～23の修正・追加・固定runner再収集（準備PASS、要求RT-T03-003） | 362件。R01/R04/R05対照43件と全番号対応 |
 | [RT-T05-04](../../verification/runtime/test-first-evidence/t05-04-result.md) | I01～06の修正・追加・固定runner再収集（RT-T04-002/003準備PASS） | 74件。補強対照34、旧coverage19・追補26、I06の単体722集合とgate、実OS未実施 |
-| RT-T05-05 | 統合再レビュー・静的照合 | 全56親番号、796件予定の一意性・連続性・名前とソース/実行一覧/結果/入力hash一致、全指摘の修正差分・負の対照の結果・保留事項を記録 |
+| [RT-T05-05](test-integration-re-review.md) | 統合再レビュー・静的照合（構造・証跡PASS、検出力HOLD） | 全56親番号、796件予定の一意性・連続性・名前とソース/実行一覧/結果/入力hash一致、全指摘の修正差分・負の対照の結果・保留事項を記録 |
 
 先行作成専用の既存4Workflowを利用する案（必要な件数前提のみ補正し、request経路は個別）。同じ修正commitから個別要求を起動し、共有型・case-index・較正証跡を含む実入力hashを記録する。各回の証拠は旧T01～T04とは別の識別で保全する。元の旧記録を置換しない。
 
@@ -168,6 +168,8 @@ RT-T05-03ではC01-01～11、C02-01～11、C03-01～02、C07-01～06、C08-01～
 RT-T05-04でC01～06/C08～10/C16に対応するH07～40の34件、C11～16に対応するcoverage gate対照26件を具体化し期待判定一致。旧H01～06/判定gate7/coverage C01～19を維持。詳細は[テストコード先行作成 §12](test-implementation.md)と[固定runner結果](../../verification/runtime/test-first-evidence/t05-04-result.md)。
 
 ## 6. 終了判定と次工程
+
+- 2027-01-02 JST、RT-T05-05の統合再レビューによりRR01～06の残留検出力を指摘。RT-T05-06を限定補強の次工程案とする（未承認）。詳細・静的反例・証跡は[再レビュー結果](test-integration-re-review.md)参照。旧計画・要件・番号を維持し、製品実装を開始しない。
 
 - R03の仕様は確定済み。2027-01-01 JSTにその他の補強方針・番号、R05の分類粒度、R04/R06/R07の観測/証跡条件を利用者承認済み。RT-T05-01では既存T01のテストソース・case-index・Workflowを変えず、要求識別RT-T01-002で再実行する。RT-T05-02以降は各段階の確認後に進む。製品固有の環境設定や実測inventoryが必要な判断は該当工程まで保留する。
 - テスト補強・再収集・統合再レビューがPASSとなり、実結線条件が確認・承認されてから製品実装設計へ進む。実装後の実結線、U/A実assertion、I、実測coverageの合否は別途判定。
