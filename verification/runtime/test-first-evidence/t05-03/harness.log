@@ -1,0 +1,56 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/backend_a01_a23.rs (/home/runner/work/_temp/scl-t03-target/debug/build/scl-backend-contract-tests/944a468fc4445740/out/backend_a01_a23-944a468fc4445740)
+
+running 49 tests
+test rt_t03_h01_identity_fixture ... ok
+test rt_t03_h02_host_fixture ... ok
+test rt_t03_h03_wire_fixture ... ok
+test rt_t03_h04_recipe_fixture ... ok
+test rt_t03_h05_proof_fixture ... ok
+test rt_t03_h06_timing_measure_fixture ... ok
+test rt_t03_h07_c16_02_full_proof ... ok
+test rt_t03_h08_c01_01_early_ready ... ok
+test rt_t03_h09_c01_02_early_report ... ok
+test rt_t03_h10_c01_03_early_next ... ok
+test rt_t03_h11_c16_03_next_after_report ... ok
+test rt_t03_h12_c01_04_wrong_activity ... ok
+test rt_t03_h13_c01_05_wrong_operation ... ok
+test rt_t03_h14_c01_06_wrong_invocation ... ok
+test rt_t03_h15_c01_07_wrong_scope ... ok
+test rt_t03_h16_c01_08_wrong_report_cause ... ok
+test rt_t03_h17_c01_09_wrong_original_cause ... ok
+test rt_t03_h18_c01_10_inconsistent_operation_journal ... ok
+test rt_t03_h19_c02_01_missing_socket_confirmation ... ok
+test rt_t03_h20_c02_02_missing_reservation_confirmation ... ok
+test rt_t03_h21_c02_03_socket_before_request ... ok
+test rt_t03_h22_c02_04_reservation_before_request ... ok
+test rt_t03_h23_c02_05_partial_before_grace ... ok
+test rt_t03_h24_c02_06_unmatched_raw_proof ... ok
+test rt_t03_h25_c02_07_late_without_restopping ... ok
+test rt_t03_h26_c02_08_mistimed_proof ... ok
+test rt_t03_h27_c02_09_foreign_raw_scope ... ok
+test rt_t03_h28_c02_10_ambiguous_cgroup ... ok
+test rt_t03_h29_c03_01_at_grace ... ok
+test rt_t03_h30_c03_02_after_grace ... ok
+test rt_t03_h31_c16_04_unknown_at_grace ... ok
+test rt_t03_h32_c16_05_late_restop ... ok
+test rt_t03_h33_c07_01_extra_key ... ok
+test rt_t03_h34_c07_02_overwritten_key ... ok
+test rt_t03_h35_c07_03_duplicate_key ... ok
+test rt_t03_h36_c07_04_missing_key ... ok
+test rt_t03_h37_c07_05_credentials ... ok
+test rt_t03_h38_c07_06_proxy ... ok
+test rt_t03_h39_c16_06_exact_environment ... ok
+test rt_t03_h40_c08_01_model_generic_error ... ok
+test rt_t03_h41_c08_02_ram_generic_error ... ok
+test rt_t03_h42_c08_03_disk_generic_error ... ok
+test rt_t03_h43_c08_04_manifest_wrong_error ... ok
+test rt_t03_h44_c08_05_effect_despite_correct_error ... ok
+test rt_t03_h45_c08_06_false_success ... ok
+test rt_t03_h46_c16_07_exact_cause ... ok
+test rt_t03_h47_c16_08_limited_cause ... ok
+test rt_t03_h48_c01_11_early_report_time ... ok
+test rt_t03_h49_c02_11_snapshot_before_completion ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 362 filtered out; finished in 0.00s
+

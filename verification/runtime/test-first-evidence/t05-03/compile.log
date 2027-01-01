@@ -1,0 +1,3 @@
+   Compiling scl-backend-contract-tests v0.0.0 (/home/runner/work/_temp/scl-t03-work/contract-tests-a01-a23)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+  Executable tests/backend_a01_a23.rs (/home/runner/work/_temp/scl-t03-target/debug/build/scl-backend-contract-tests/944a468fc4445740/out/backend_a01_a23-944a468fc4445740)
