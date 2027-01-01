@@ -10,6 +10,7 @@ mod runtime_contract;
 mod contract;
 mod target;
 mod unix_fixture;
+mod checks;
 use contract::*;
 use prior::Scenario;
 use runtime_contract as rt;
@@ -25,7 +26,7 @@ fn event_index(events:&[Event],e:Event)->usize {
 /// Compare actual cross-module results, actual backend order, and the actual
 /// context passed across modules, not separately calculated reports.
 fn normal(input:ActivityInput) {
-    let run=input.run.clone();let scenario=run.config.scenario;
+    let run=input.run.clone();let scenario=run.config.scenario;let edit=input.response_edit.clone();
     let o=target::activity(input);let v=&o.first;let report=&v.report;
     assert_eq!(report.outcome,Outcome::Success);assert_eq!(report.release,Release::Confirmed);
     assert_eq!(report.cause,None);assert_eq!(report.scenario,scenario);
@@ -44,6 +45,14 @@ fn normal(input:ActivityInput) {
     let r1=report.responses.iter().find(|r|r.request==root.request.id).expect("R1 response");
     assert_eq!(r1.sender,rt::expert("creator"));assert_eq!(r1.recipient,Actor::Root);
     assert_eq!(r1.outcome,Outcome::Success);assert_eq!(r1.artifact,Some(g.id.clone()));
+    assert_eq!(v.artifact_registrations,report.artifacts);
+    assert_eq!(v.delivered_requests,report.tasks.iter().map(|t|t.request.clone()).collect::<Vec<_>>());
+    assert_eq!(o.budget_used,count as u64);
+    assert!(!v.events.iter().any(|e|matches!(e,Event::ArtifactUpdated(_)|Event::ArtifactRemoved(_))));
+    let reg_ids=v.events.iter().filter_map(|e|match e{Event::ArtifactRegistered(id)=>Some(id),_=>None}).collect::<Vec<_>>();
+    assert_eq!(reg_ids,v.artifact_registrations.iter().map(|a|&a.id).collect::<Vec<_>>());
+    checks::check_g(&[g.clone()],&[v.artifact_registrations[0].clone()],
+        &v.events.iter().filter(|e|!matches!(e,Event::ArtifactRegistered(id) if id!=&g.id)).cloned().collect::<Vec<_>>(),&run.g,true);
     let mut calls=vec![];let mut ops=vec![];
     for (i,person) in [Person::A,Person::B].into_iter().take(count).enumerate() {
         let model=if scenario==Scenario::S3&&person==Person::B{"M2"}else{"M1"};
@@ -83,6 +92,10 @@ fn normal(input:ActivityInput) {
         let r2=report.responses.iter().find(|r|r.request==child.request.id).expect("R2 response");
         assert_eq!(r2.sender,rt::expert("reviewer"));assert_eq!(r2.recipient,rt::expert("creator"));
         assert_eq!(r2.artifact,Some(e.id.clone()));assert_eq!(r2.outcome,Outcome::Success);
+        if let Some(ref edit)=edit {
+            checks::check_edit(&o.raw_responses,edit,&ops[1],&Some(e.id.clone()),&run.e);
+            checks::check_parent_wake(&o.parent_wakes,&v.events,&root.request.id,&child.request.id);
+        }
         assert_ne!(ops[0],ops[1]);assert_ne!(v.inputs[0].session,v.inputs[1].session);
         assert_eq!(v.inputs[1].received,vec![g.clone()]);assert!(v.inputs[1].constructed_text.contains(&run.g));
         assert!(!v.inputs[0].constructed_text.contains(&v.inputs[1].instruction));
@@ -104,19 +117,77 @@ fn normal(input:ActivityInput) {
             event_index(&v.events,Event::ResponseAccepted(root.request.id.clone())));
         assert!(event_index(&v.events,Event::ReleaseConfirmed(Person::B))<event_index(&v.events,Event::ActivityReported));
     } else {assert_eq!(v.waiting_child_slot,None);}
+    // Real release ownership and actual next LOAD must share the ordered
+    // journal; an event name or final READY alone is insufficient.
+    assert_eq!(o.release_owners.len(),count);
+    assert!(o.release_trace.windows(2).all(|w|w[0].at_ms<=w[1].at_ms));
+    assert!(o.release_trace.iter().all(|e|o.release_owners.contains(&e.owner)));
+    for (i,person) in [Person::A,Person::B].into_iter().take(count).enumerate() {
+        let owner=&o.release_owners[i];
+        assert_eq!(owner.person,person);
+        let unload=v.calls.iter().find(|c|c.person==person&&c.stage==Stage::Unload).unwrap();
+        assert_eq!(unload.operation.as_ref(),Some(&owner.operation));
+        assert!(!owner.unit.is_empty()&&!owner.scope.is_empty()&&!owner.invocation.is_empty()&&!owner.socket.is_empty());
+        let trace=o.release_trace.iter().filter(|e|&e.owner==owner).cloned().collect::<Vec<_>>();
+        let start=trace.first().expect("release journal").at_ms;
+        let next=if person==Person::A&&two {
+            v.calls.iter().find(|c|c.person==Person::B&&c.stage==Stage::Load).unwrap().operation.as_ref()
+        } else {None};
+        checks::check_release(&trace,owner,Release::Confirmed,None,start,start+run.grace_ms,false,None,None,next);
+        if let Some(op)=next {
+            let begin=o.release_trace.iter().position(|e|e.event==ReleaseEvent::NextBegin(op.clone())).unwrap();
+            let next_cleanup=o.release_trace.iter().position(|e|e.owner.person==Person::B).unwrap();
+            assert!(begin<next_cleanup);
+        }
+    }
     assert!(o.next.is_none());
 }
 /// Cross-module failure: original cause, partial result and stopping are
 /// separate from physical release. No expected outcome enters the binding.
 fn failure(input:ActivityInput, outcome:Outcome, release:Release, causes:&[Error], g:bool, stop:bool) {
     let next=input.attempt_next;let fault=input.run.failure.clone();let signals=input.run.signals.clone();
+    let run=input.run.clone();let edit=input.response_edit.clone();
     let o=target::activity(input);
     let v=&o.first;let report=&v.report;
     assert_eq!((report.outcome,report.release),(outcome,release));
-    if !causes.is_empty(){assert!(causes.contains(&report.cause.expect("failure cause")));}
+    checks::check_cause(report.cause,causes);
     assert_eq!(v.retries,0);assert!(v.untrusted_os_calls.is_empty());
-    assert_eq!(report.artifacts.iter().filter(|a|a.kind==Kind::Generate).count(),usize::from(g));
-    assert!(report.artifacts.iter().all(|a|a.kind!=Kind::Evaluate&&!a.text.contains("LATE_UNACCEPTED_CANARY")));
+    checks::check_g(&report.artifacts,&v.artifact_registrations,&v.events,&run.g,g);
+    if let Some(ref edit)=edit {
+        let operation=v.calls.iter().find(|c|c.person==Person::B&&c.stage==Stage::Infer).unwrap().operation.as_ref().unwrap();
+        let original=&o.raw_responses.first().expect("actual B reply").original.artifact;
+        if let Some(id)=original {
+            assert_eq!((&id.execution,id.activity),(&rt::r(0).execution,1));
+            assert!(id.number>0 && report.artifacts.iter().all(|a|a.id!=*id));
+        }
+        checks::check_edit(&o.raw_responses,edit,operation,original,&run.e);
+        assert_eq!(o.budget_used,2);
+        assert_eq!(v.delivered_requests.len(),2);
+        assert_eq!(v.accepted_count,2);
+        assert_eq!(v.calls.iter().filter(|c|c.person==Person::B&&c.stage==Stage::Infer).count(),1);
+        assert!(!v.events.contains(&Event::ResponseAccepted(rt::r(2))));
+    }
+    // A never admitted B: the planned child is skipped without delivery
+    // or budget charge, even when G was accepted before A's failed UNLOAD.
+    let a_failed=fault.as_ref().is_some_and(|f|f.person==Person::A)
+        ||signals.iter().any(|s|matches!(s.point,Point::Stage(Person::A,_)|Point::AcceptResult(Person::A)));
+    if a_failed {
+        let b=report.tasks.iter().find(|t|t.request.recipient=="reviewer").expect("planned B");
+        checks::check_b_skipped(b,&v.delivered_requests,o.budget_used);
+        assert_eq!(v.accepted_count,1);
+        assert!(v.calls.iter().all(|c|c.person==Person::A));
+        assert!(v.inputs.iter().all(|i|i.person==Person::A));
+        assert!(!v.events.iter().any(|e|matches!(e,Event::RequestAccepted(id) if id==&b.request.id)));
+    }
+    if g {
+        let infer=v.calls.iter().find(|c|c.person==Person::A&&c.stage==Stage::Infer).unwrap();
+        let unload=v.calls.iter().find(|c|c.person==Person::A&&c.stage==Stage::Unload).unwrap();
+        let accept=Event::InferAccepted(Person::A,rt::r(1),infer.operation.clone().unwrap());
+        let register=Event::ArtifactRegistered(report.artifacts[0].id.clone());
+        assert_eq!(v.events.iter().filter(|e|**e==accept).count(),1);
+        assert!(event_index(&v.events,accept)<event_index(&v.events,register.clone()));
+        assert!(event_index(&v.events,register)<event_index(&v.events,Event::Call(unload.clone())));
+    }
     if stop{assert!(!v.stop_requests.is_empty());}
     if let Some(f)=fault {
         let failed_call=v.calls.iter().position(|c|c.person==f.person&&c.stage==f.stage).expect("actual injected call");
@@ -127,13 +198,13 @@ fn failure(input:ActivityInput, outcome:Outcome, release:Release, causes:&[Error
         let i=event_index(&v.events,Event::SignalObserved(signal.point,signal.at_ms));
         assert!(!v.events[i+1..].iter().any(|e|matches!(e,Event::Call(_)|Event::RequestAccepted(_))));
     }
-    if release==Release::NotStarted {assert!(v.calls.is_empty());assert!(v.stop_requests.is_empty());}
+    if release==Release::NotStarted {assert!(v.calls.is_empty());assert!(v.stop_requests.is_empty());assert!(v.delivered_requests.is_empty());assert_eq!(o.budget_used,0);}
     if release==Release::Unknown {assert_eq!(v.final_slot,Slot::Quarantined);}
     if release==Release::Confirmed {assert_eq!(v.final_slot,Slot::Ready);}
     if next {
         let n=o.next.expect("next activity observation");
         assert_eq!(n.report.outcome,Outcome::Rejected);assert_eq!(n.report.release,Release::NotStarted);
-        assert_eq!(o.next_backend_begins,0);assert!(n.calls.is_empty());
+        assert_eq!(o.next_backend_begins,0);assert!(n.calls.is_empty());assert!(n.delivered_requests.is_empty());assert!(n.artifact_registrations.is_empty());
     }
 }
 fn failed_stage(person:Person,stage:Stage,proof:Proof)->ActivityInput {
@@ -173,10 +244,17 @@ fn sized_body(n:usize)->Vec<u8>{
 fn wire_case(requests:Vec<WireRequest>,replies:Vec<Reply>,success:bool,timeout_ms:u64) {
     let expected=replies.iter().map(|x|x.fragments.concat()).collect::<Vec<_>>();
     let server=Server::start(replies).expect("independent Unix fixture");
+    // Independent monotonic clock around actual client invocation. A raw
+    // body is passed through the transport; this is not JSON serialization
+    // ordering. The outer budget is fixed before entering the binding.
+    let outer=timeout_ms*requests.len() as u64+1000;
+    let clock=std::time::Instant::now();
     let observed=target::wire(server.path(),WireInput{requests:requests.clone(),timeout_ms});
+    checks::check_elapsed(clock.elapsed().as_millis(),outer);
     let log=server.finish();
     assert!(log.errors.is_empty(),"fixture errors: {:?}",log.errors);
     assert_eq!(log.requests.len(),requests.len());assert_eq!(observed.attempts,requests.len());
+    assert_eq!(log.response_bytes.len(),requests.len());
     assert_eq!((observed.non_unix_attempts,observed.proxy_attempts),(0,0));
     assert!(observed.peak_retained_body_bytes<=LIMIT);
     assert_eq!(observed.request_timeouts_ms.len(),requests.len());
@@ -184,39 +262,64 @@ fn wire_case(requests:Vec<WireRequest>,replies:Vec<Reply>,success:bool,timeout_m
     for (actual,req) in log.requests.iter().zip(&requests) {
         assert_eq!((actual.method.as_str(),actual.path.as_str(),actual.version.as_str()),
             (req.api.method(),req.api.path(),"HTTP/1.1"));
+        assert!(actual.raw_head.starts_with(format!("{} {} HTTP/1.1\r\n",req.api.method(),req.api.path()).as_bytes()));
         assert_eq!(actual.body,req.body);
     }
     if success {
         assert_eq!(log.response_write_errors,0);
         assert!(observed.error.is_none());assert_eq!(observed.results.len(),requests.len());
-        for ((result,req),body) in observed.results.iter().zip(&requests).zip(expected) {
-            assert_eq!(result.operation,req.operation);assert_eq!(result.body,body);
+        for (((result,req),body),raw) in observed.results.iter().zip(&requests).zip(expected).zip(&log.response_bytes) {
+            let end=raw.windows(4).position(|b|b==b"\r\n\r\n").expect("raw HTTP response header")+4;
+            assert_eq!(&raw[end..],body.as_slice());
+            assert_eq!(result.operation,req.operation);assert_eq!(result.body,raw[end..]);
         }
     } else {
         assert!(observed.error.is_some());assert!(observed.results.is_empty());
         // The wall-clock outer bound is separate from logical timeout; no
         // CPU throughput is the condition of success.
-        assert!(observed.elapsed_ms<=timeout_ms+1000);
     }
 }
 fn one_wire(api:Api,reply:Reply,success:bool,timeout:u64) {
     wire_case(vec![wire_request(api,19)],vec![reply],success,timeout);
 }
 fn os_case(mode:OsMode,expected:Release,ran:bool) {
-    let o=target::os(OsInput{mode});
+    let plan=target::os_plan(mode);
+    let o=target::os(OsInput{mode},&plan);
+    match &o.disposition {
+        OsDisposition::PreconditionMissing(reason)=>{
+            assert!(!reason.is_empty());
+            // NOT_RUN must not be reported as a libtest success.
+            panic!("RT_ENVIRONMENT_NOT_RUN: {}",reason);
+        },
+        OsDisposition::Executed=>assert!(ran),
+        OsDisposition::IntentionalRejection=>assert!(!ran),
+    }
     assert_eq!(o.ran,ran);
     assert!(!o.actions.iter().any(|a|matches!(a,OsAction::StopForeign|OsAction::ModifyForeign|OsAction::StartNext)));
     if !ran {
         assert!(o.missing_precondition.is_some());assert!(o.scope.is_none());
+        assert!(o.driver_evidence.is_none());
+        let probe=o.rejection_evidence.as_ref().expect("actual deliberate precondition observation");
+        assert_eq!(&probe.plan,&plan);
+        checks::check_elapsed(u128::from(probe.finished_ms.checked_sub(probe.started_ms).expect("driver clock")),plan.outer_deadline_ms);
+        match mode {
+            OsMode::MissingUserManager=>assert!(!probe.user_manager_available),
+            OsMode::MissingMemoryController=>assert!(probe.user_manager_available&&!probe.memory_controller_available),
+            OsMode::UnownedScope=>assert!(probe.user_manager_available&&probe.memory_controller_available&&!probe.owned_scope),
+            _=>panic!("not a deliberate rejection case"),
+        }
         assert!(!o.actions.contains(&OsAction::CreateOwned));
+        assert!(!o.actions.contains(&OsAction::StopOwned));
         assert_eq!(o.release,Release::NotStarted);
         return;
     }
     // Missing actual capability is not a PASS of an executed I04 case.
-    assert!(o.missing_precondition.is_none());
-    assert!(o.outer_deadline_ms>0&&o.elapsed_ms<=o.outer_deadline_ms);
+    assert!(o.missing_precondition.is_none());assert!(o.rejection_evidence.is_none());
+    assert_eq!(o.outer_deadline_ms,plan.outer_deadline_ms);
+    checks::check_elapsed(u128::from(o.elapsed_ms),plan.outer_deadline_ms);
     let scope=o.scope.expect("actual independent unit/cgroup evidence");
     assert!(!scope.unit.is_empty()&&!scope.invocation.is_empty()&&!scope.cgroup.is_empty());
+    checks::check_os(&plan,o.driver_evidence.as_ref().expect("independent driver evidence"),&scope);
     assert!(scope.nonprivileged&&scope.isolated);
     assert_eq!(scope.effective_memory_max,4*1024*1024*1024);assert_eq!(scope.effective_swap_max,0);
     assert!(scope.runtime_max_ms>0&&scope.runtime_max_ms<=900_000);
@@ -232,8 +335,12 @@ fn os_case(mode:OsMode,expected:Release,ran:bool) {
     } else {assert_eq!(o.slot,Slot::Quarantined);}
 }
 fn disruption(event:Disruption,late:Option<u64>,proof:Option<u64>,expected:Release) {
-    let o=target::disruption(DisruptionInput{event,cause:Error::BackendFailure,at_ms:100,grace_ms:60_000,
+    let owner=checks::disruption_owner();
+    let o=target::disruption(DisruptionInput{event,cause:Error::BackendFailure,at_ms:100,grace_ms:60_000,owner:owner.clone(),
         late_start_ms:late,complete_proof_ms:proof,attempt_next:expected==Release::Unknown});
+    checks::check_release(&o.trace,&owner,expected,Some(Error::BackendFailure),100,60_100,true,late,proof,None);
+    assert_eq!(o.trace.iter().filter_map(|e|if e.event==ReleaseEvent::StopRequested{Some(e.at_ms)}else{None}).collect::<Vec<_>>(),o.stop_requests_at);
+    assert_eq!(o.trace.iter().find(|e|matches!(e.event,ReleaseEvent::Reported(..))).unwrap().at_ms,o.reported_ms);
     assert_eq!(o.original_cause,Error::BackendFailure);
     assert_eq!(o.release,expected);assert_eq!(o.cleanup_deadlines,vec![60_100]);
     assert!(o.reported_ms<=60_100);assert!(!o.adopted_late_result);
@@ -250,10 +357,25 @@ fn coverage_case(kind:CoverageEvidence) {
     match kind {
         CoverageEvidence::UnitStable|CoverageEvidence::UnitInstrumented=>{
             assert_eq!(o.ignored,0);assert!(o.all_passed);
-            assert!(o.unit_cases.len()>=720);
+            let names=[include_str!("../../contract-tests/case-index.json"),
+                include_str!("../../contract-tests-u09-u27/case-index.json"),
+                include_str!("../../contract-tests-a01-a23/case-index.json")];
+            let expected=names.iter().flat_map(|json|json.lines().filter_map(|line|line.trim().strip_prefix("\"name\": \"").and_then(|s|s.trim_end_matches(',').strip_suffix('"')))).collect::<std::collections::BTreeSet<_>>();
+            assert_eq!(expected.len(),722);
+            let actual=o.unit_cases.iter().map(String::as_str).collect::<std::collections::BTreeSet<_>>();
+            assert_eq!(o.unit_cases.len(),722);assert_eq!(actual,expected);
         }
-        CoverageEvidence::FileInventory=>assert!(o.exact_inventory),
-        CoverageEvidence::RawAndReports=>{assert_eq!(o.gate_exit,Some(0));assert!(o.json&&o.html&&o.text);assert!(o.exact_inventory);}
+        CoverageEvidence::FileInventory=>{
+            assert!(o.exact_inventory);
+            assert!(o.approved_scope_sha256.as_ref().is_some_and(|s|s.len()==64));
+            assert_eq!(o.approved_scope_sha256,o.checked_scope_sha256);
+        },
+        CoverageEvidence::RawAndReports=>{assert_eq!(o.gate_exit,Some(0));assert!(o.json&&o.html&&o.text);assert!(o.exact_inventory);
+            assert_eq!(o.gate_invocations,1);
+            assert!(o.run_manifest_sha256.as_ref().is_some_and(|s|s.len()==64));
+            assert!(o.approved_scope_sha256.as_ref().is_some_and(|s|s.len()==64));
+            assert_eq!(o.approved_scope_sha256,o.checked_scope_sha256);
+        }
         CoverageEvidence::AzRegression=>assert!(o.separate_az_regression_pass),
     }
 }
@@ -311,31 +433,31 @@ fn rt_i02_002_input_invalid_utf8() {
 /// RT-I02-003: foreign operation.
 #[test]
 fn rt_i02_003_foreign_operation() {
-    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::ForeignOperation(rt::r(999)));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch,Error::InvalidReference,Error::ModelMismatch,Error::InvalidOutput,Error::BackendFailure],true,false);
+    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::ForeignOperation(rt::r(999)));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch],true,false);
 }
 
 /// RT-I02-004: foreign activity.
 #[test]
 fn rt_i02_004_foreign_activity() {
-    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::ForeignActivity(rt::Ref{execution:"other".into(),activity:99,number:2}));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch,Error::InvalidReference,Error::ModelMismatch,Error::InvalidOutput,Error::BackendFailure],true,false);
+    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::ForeignActivity(rt::Ref{execution:"other".into(),activity:99,number:2}));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch],true,false);
 }
 
 /// RT-I02-005: wrong expert model.
 #[test]
 fn rt_i02_005_wrong_expert_model() {
-    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::WrongModel("other-model".into()));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch,Error::InvalidReference,Error::ModelMismatch,Error::InvalidOutput,Error::BackendFailure],true,false);
+    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::WrongModel("other-model".into()));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ModelMismatch],true,false);
 }
 
 /// RT-I02-006: wrong request.
 #[test]
 fn rt_i02_006_wrong_request() {
-    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::WrongRequest(rt::r(999)));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch,Error::InvalidReference,Error::ModelMismatch,Error::InvalidOutput,Error::BackendFailure],true,false);
+    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::WrongRequest(rt::r(999)));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch],true,false);
 }
 
 /// RT-I02-007: unknown artifact.
 #[test]
 fn rt_i02_007_unknown_artifact() {
-    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::UnknownArtifact(rt::r(999)));failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch,Error::InvalidReference,Error::ModelMismatch,Error::InvalidOutput,Error::BackendFailure],true,false);
+    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::UnknownArtifact(rt::r(999)));failure(v,Outcome::Failed,Release::Confirmed,&[Error::InvalidReference],true,false);
 }
 
 /// RT-I02-008: duplicate response.
@@ -432,6 +554,26 @@ fn rt_i02_022_timeout_unknown_quarantines() {
 #[test]
 fn rt_i02_023_cancel_unknown_quarantines() {
     let mut v=interrupted(Point::Stage(Person::B,Stage::Infer),100,true,Proof::Missing);v.attempt_next=true;failure(v,Outcome::Unknown,Release::Unknown,&[Error::Cancelled],true,true);
+}
+
+/// RT-I02-024: A accepted G, UNLOAD fails with confirmed release.
+#[test]
+fn rt_i02_024_a_unload_failure_confirmed() {
+    failure(failed_stage(Person::A,Stage::Unload,Proof::Confirmed),Outcome::Failed,Release::Confirmed,&[Error::BackendFailure],true,true);
+}
+
+/// RT-I02-025: A accepted G, UNLOAD fails with unknown release; no next begin.
+#[test]
+fn rt_i02_025_a_unload_failure_unknown() {
+    let mut v=failed_stage(Person::A,Stage::Unload,Proof::Missing);v.attempt_next=true;
+    failure(v,Outcome::Unknown,Release::Unknown,&[Error::BackendFailure],true,true);
+}
+
+/// RT-I02-026: Only B's expert identity is corrupted.
+#[test]
+fn rt_i02_026_wrong_expert() {
+    let mut v=activity(Scenario::S2);v.response_edit=Some(ResponseEdit::WrongExpert("other-expert".into()));
+    failure(v,Outcome::Failed,Release::Confirmed,&[Error::ResponseMismatch],true,false);
 }
 
 /// RT-I03-001: health normal.
@@ -719,6 +861,7 @@ fn rt_t04_h02_unix_get_fixture() {
     let log=server.finish();assert!(log.errors.is_empty());assert_eq!(log.response_write_errors,0);
     assert_eq!(log.requests.len(),1);assert_eq!(log.requests[0].method,"GET");
     assert_eq!(log.requests[0].path,"/health");assert_eq!(log.requests[0].version,"HTTP/1.1");
+    assert_eq!(log.response_bytes,vec![reply]);
     assert!(!path.exists());assert!(!path.parent().unwrap().exists());
 }
 /// RT-T04-H03: real request body capture and multiple response writes.
@@ -765,4 +908,188 @@ fn rt_t04_h06_interruption_fixture() {
     let w=interrupted(Point::Stage(Person::A,Stage::Infer),1000,true,Proof::Confirmed);
     assert_eq!(w.run.signals[0].at_ms,w.run.activity_ms);
     assert!(w.run.signals[0].cancel);assert!(w.run.late_text.is_some());
+}
+
+/// Independent synthetic observations; these are never product PASS.
+/// RT-T05-C16: valid correlated release, including late start and re-stop.
+fn release_control()->(Owner,Vec<TimedEvent>) {
+    let owner=checks::disruption_owner();
+    let facts=ReleaseFacts{owner_present:true,scope_retained:true,start_terminal:true,
+        stop_terminal:true,pending_start:false,cgroup_events:Some(b"populated 0\nfrozen 0\n".to_vec()),
+        live_children:vec![],clients_done:true};
+    let trace=vec![(100,ReleaseEvent::CleanupStarted{deadline_ms:60100}),
+        (100,ReleaseEvent::StopRequested),(150,ReleaseEvent::LateStart),
+        (150,ReleaseEvent::StopRequested),(60099,ReleaseEvent::Proof(facts)),
+        (60099,ReleaseEvent::SocketRemoved),(60099,ReleaseEvent::ReservationReleased),
+        (60099,ReleaseEvent::ProofAccepted),(60099,ReleaseEvent::Ready),
+        (60099,ReleaseEvent::Reported(Release::Confirmed,Some(Error::BackendFailure))),
+        (60099,ReleaseEvent::NextBegin(rt::r(9)))].into_iter()
+        .map(|(at_ms,event)|TimedEvent{at_ms,event,owner:owner.clone()}).collect();
+    (owner,trace)
+}
+fn verify_release_control(owner:&Owner,trace:&[TimedEvent]) {
+    checks::check_release(trace,owner,Release::Confirmed,Some(Error::BackendFailure),100,60100,true,Some(150),Some(60099),Some(&rt::r(9)));
+}
+/// Assert independent rejection by the exact helper invoked by numbered cases.
+fn rejects(f:impl FnOnce()+std::panic::UnwindSafe) {assert!(std::panic::catch_unwind(f).is_err());}
+#[test]
+fn rt_t04_h07_release_valid() {let(o,t)=release_control();verify_release_control(&o,&t);}
+#[test]
+fn rt_t04_h08_release_ready_before_proof() {
+    let(o,mut t)=release_control();t.swap(7,8);rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h09_release_socket_missing() {
+    let(o,mut t)=release_control();t.remove(5);rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h10_release_reservation_missing() {
+    let(o,mut t)=release_control();t.remove(6);rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h11_release_equal_deadline() {
+    let(o,mut t)=release_control();for row in &mut t[7..]{row.at_ms=60100;}rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h12_release_after_deadline() {
+    let(o,mut t)=release_control();for row in &mut t[7..]{row.at_ms=60101;}rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h13_release_late_stop_missing() {
+    let(o,mut t)=release_control();t.remove(3);rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h14_release_foreign_owner() {
+    let(o,mut t)=release_control();t[4].owner.invocation="other".into();rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h15_release_next_early() {
+    let(o,mut t)=release_control();t.swap(7,10);rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h16_release_live_child() {
+    let(o,mut t)=release_control();if let ReleaseEvent::Proof(f)=&mut t[4].event{f.live_children.push(55);}
+    rejects(||verify_release_control(&o,&t));
+}
+#[test]
+fn rt_t04_h17_release_original_cause() {
+    let(o,mut t)=release_control();t[9].event=ReleaseEvent::Reported(Release::Confirmed,Some(Error::TerminationUnknown));
+    rejects(||verify_release_control(&o,&t));
+}
+fn g_control()->(Vec<rt::Artifact>,Vec<Event>) {
+    let g=rt::g_artifact();(vec![g.clone()],vec![Event::ArtifactRegistered(g.id)])
+}
+#[test]
+fn rt_t04_h18_g_valid() {let(g,e)=g_control();checks::check_g(&g,&g,&e,prior::G,true);}
+#[test]
+fn rt_t04_h19_g_wrong_activity() {
+    let(g,e)=g_control();let mut a=g.clone();a[0].id.activity=99;
+    rejects(||checks::check_g(&a,&a,&[Event::ArtifactRegistered(a[0].id.clone())],prior::G,true));
+    assert_eq!(e.len(),1);
+}
+#[test]
+fn rt_t04_h20_g_wrong_creator() {
+    let(mut g,e)=g_control();g[0].creator="other".into();rejects(||checks::check_g(&g,&g,&e,prior::G,true));
+}
+#[test]
+fn rt_t04_h21_g_wrong_text() {
+    let(mut g,e)=g_control();g[0].text="other".into();rejects(||checks::check_g(&g,&g,&e,prior::G,true));
+}
+#[test]
+fn rt_t04_h22_g_lost() {let(g,e)=g_control();rejects(||checks::check_g(&[],&g,&e,prior::G,true));}
+#[test]
+fn rt_t04_h23_g_re_registered() {
+    let(g,mut e)=g_control();e.push(e[0].clone());rejects(||checks::check_g(&g,&g,&e,prior::G,true));
+}
+#[test]
+fn rt_t04_h24_g_replaced() {
+    let(g,mut e)=g_control();e.push(Event::ArtifactUpdated(g[0].id.clone()));rejects(||checks::check_g(&g,&g,&e,prior::G,true));
+}
+fn response_control()->Vec<ResponseDelivery> {
+    let r=Envelope{activity:rt::r(0),request:rt::r(2),operation:rt::r(7),
+        expert:"reviewer".into(),model:"M1".into(),artifact:Some(rt::r(8)),content:prior::E.into()};
+    vec![ResponseDelivery{original:r.clone(),received:r.clone(),accepted:true,budget_before:2,budget_after:2},
+         ResponseDelivery{original:r.clone(),received:r,accepted:false,budget_before:2,budget_after:2}]
+}
+fn verify_duplicate(rows:&[ResponseDelivery]) {checks::check_edit(rows,&ResponseEdit::Duplicate,&rt::r(7),&Some(rt::r(8)),prior::E);}
+#[test]
+fn rt_t04_h25_duplicate_valid() {verify_duplicate(&response_control());}
+#[test]
+fn rt_t04_h26_duplicate_not_delivered() {let mut r=response_control();r.pop();rejects(||verify_duplicate(&r));}
+#[test]
+fn rt_t04_h27_duplicate_accepted() {let mut r=response_control();r[1].accepted=true;rejects(||verify_duplicate(&r));}
+#[test]
+fn rt_t04_h28_duplicate_budget_changed() {let mut r=response_control();r[1].budget_after=3;rejects(||verify_duplicate(&r));}
+#[test]
+fn rt_t04_h29_response_wrong_expert_only() {
+    let mut r=response_control();r.pop();r[0].received.expert="other-expert".into();r[0].accepted=false;
+    checks::check_edit(&r,&ResponseEdit::WrongExpert("other-expert".into()),&rt::r(7),&Some(rt::r(8)),prior::E);
+    let mut bad=r.clone();bad[0].received.model="other-model".into();
+    rejects(||checks::check_edit(&bad,&ResponseEdit::WrongExpert("other-expert".into()),&rt::r(7),&Some(rt::r(8)),prior::E));
+}
+#[test]
+fn rt_t04_h30_response_unmutated() {
+    let mut r=response_control();r.pop();r[0].accepted=false;
+    rejects(||checks::check_edit(&r,&ResponseEdit::WrongExpert("other-expert".into()),&rt::r(7),&Some(rt::r(8)),prior::E));
+}
+/// RT-T05-C09: a product's later/logged deadline cannot relax the driver bound.
+#[test]
+fn rt_t04_h31_outer_bound() {checks::check_elapsed(500,500);rejects(||checks::check_elapsed(501,500));}
+fn os_control()->(OsPlan,OsEvidence,ScopeObservation) {
+    let plan=OsPlan{scope:"/fixture/os".into(),fixture_sha256:"a".repeat(64),outer_deadline_ms:500};
+    let parent=ProcessIdentity{pid:11,start_ticks:120,cgroup:plan.scope.clone(),invocation:"fixture".into()};
+    let child=ProcessIdentity{pid:12,start_ticks:121,..parent.clone()};
+    let scope=ScopeObservation{unit:"fixture.service".into(),invocation:"fixture".into(),cgroup:plan.scope.clone(),
+        effective_memory_max:4*1024*1024*1024,effective_swap_max:0,runtime_max_ms:900000,
+        nonprivileged:true,isolated:true,parent_pid:parent.pid,child_pid:child.pid};
+    let e=OsEvidence{plan:plan.clone(),fixture_sha256:plan.fixture_sha256.clone(),started_ms:1,finished_ms:499,
+        allocated_invocation:scope.invocation.clone(),parent:parent.clone(),child:child.clone(),
+        parent_checked:parent.clone(),child_checked:child,parent_of_child:parent,
+        start_job:"start-1".into(),stop_job:"stop-2".into(),
+        facts:ReleaseFacts{owner_present:true,scope_retained:true,start_terminal:true,stop_terminal:true,pending_start:false,
+            cgroup_events:Some(b"populated 0\n".to_vec()),live_children:vec![],clients_done:true},
+        parent_exited:true,child_exited:true,socket_removed:true,reservation_released:true};
+    (plan,e,scope)
+}
+#[test]
+fn rt_t04_h32_os_valid() {let(p,e,s)=os_control();checks::check_os(&p,&e,&s);}
+#[test]
+fn rt_t04_h33_os_deadline_shifted() {
+    let(p,mut e,s)=os_control();e.plan.outer_deadline_ms=900;e.finished_ms=800;rejects(||checks::check_os(&p,&e,&s));
+}
+#[test]
+fn rt_t04_h34_os_pid_reused() {
+    let(p,mut e,s)=os_control();e.child_checked.start_ticks+=1;rejects(||checks::check_os(&p,&e,&s));
+}
+#[test]
+fn rt_t04_h35_os_invocation_changed() {
+    let(p,mut e,s)=os_control();e.child_checked.invocation="other".into();rejects(||checks::check_os(&p,&e,&s));
+}
+#[test]
+fn rt_t04_h36_os_scope_changed() {
+    let(p,mut e,s)=os_control();e.child.cgroup="/foreign".into();rejects(||checks::check_os(&p,&e,&s));
+}
+#[test]
+fn rt_t04_h37_duplicate_parent_woken_twice() {
+    let e=vec![Event::ResponseAccepted(rt::r(2))];
+    checks::check_parent_wake(&[rt::r(1)],&e,&rt::r(1),&rt::r(2));
+    rejects(||checks::check_parent_wake(&[rt::r(1),rt::r(1)],&e,&rt::r(1),&rt::r(2)));
+}
+#[test]
+fn rt_t04_h38_a_failure_b_delivered() {
+    let child=rt::Task{request:rt::child_request(),state:rt::TaskState::Skipped,outcome:Some(Outcome::NotExecuted)};
+    checks::check_b_skipped(&child,&[rt::root_request()],1);
+    rejects(||checks::check_b_skipped(&child,&[rt::root_request(),rt::child_request()],1));
+}
+#[test]
+fn rt_t04_h39_a_failure_b_budget() {
+    let child=rt::Task{request:rt::child_request(),state:rt::TaskState::Skipped,outcome:Some(Outcome::NotExecuted)};
+    rejects(||checks::check_b_skipped(&child,&[rt::root_request()],2));
+}
+#[test]
+fn rt_t04_h40_wrong_cause_generic() {
+    for cause in [Error::ResponseMismatch,Error::ModelMismatch,Error::InvalidReference] {
+        checks::check_cause(Some(cause),&[cause]);
+        rejects(||checks::check_cause(Some(Error::BackendFailure),&[cause]));
+    }
 }

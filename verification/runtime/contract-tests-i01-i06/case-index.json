@@ -145,6 +145,21 @@
     "name": "rt_i02_023_cancel_unknown_quarantines"
   },
   {
+    "id": "RT-I02-024",
+    "family": "I02",
+    "name": "rt_i02_024_a_unload_failure_confirmed"
+  },
+  {
+    "id": "RT-I02-025",
+    "family": "I02",
+    "name": "rt_i02_025_a_unload_failure_unknown"
+  },
+  {
+    "id": "RT-I02-026",
+    "family": "I02",
+    "name": "rt_i02_026_wrong_expert"
+  },
+  {
     "id": "RT-I03-001",
     "family": "I03",
     "name": "rt_i03_001_health_normal"

@@ -29,11 +29,14 @@ impl Reply {
 #[derive(Debug,Clone)]
 pub struct Captured {
     pub method:String, pub path:String, pub version:String, pub body:Vec<u8>,
+    pub raw_head:Vec<u8>,
 }
 /// A fixture error is not an expected product rejection.
 #[derive(Debug)]
 pub struct ServerLog {
     pub requests:Vec<Captured>, pub errors:Vec<String>, pub response_write_errors:usize,
+    /// Actual bytes accepted by each socket write, including HTTP headers.
+    pub response_bytes:Vec<Vec<u8>>,
 }
 pub struct Server {
     dir:PathBuf, path:PathBuf, stop:Arc<AtomicBool>, worker:Option<JoinHandle<ServerLog>>,
@@ -79,24 +82,24 @@ fn read_request(stream:&mut UnixStream)->io::Result<Captured> {
         if k==0 {return Err(io::Error::other("truncated request"));}
         off+=k;
     }
-    Ok(Captured{method,path,version,body})
+    Ok(Captured{method,path,version,body,raw_head:head})
 }
 /// Absolute bounded write; using nonblocking writes avoids an unbounded
 /// write_all when a slow client drains only small amounts.
-fn write_bounded(stream:&mut UnixStream,bytes:&[u8],deadline:Instant,stop:&AtomicBool)->io::Result<()> {
+fn write_bounded(stream:&mut UnixStream,bytes:&[u8],deadline:Instant,stop:&AtomicBool,actual:&mut Vec<u8>)->io::Result<()> {
     let mut off=0;
     while off<bytes.len() {
         if Instant::now()>=deadline || stop.load(Ordering::Acquire) {return Err(io::Error::other("response write cutoff"));}
         match stream.write(&bytes[off..]) {
             Ok(0)=>return Err(io::Error::other("response write zero")),
-            Ok(n)=>off+=n,
+            Ok(n)=>{actual.extend_from_slice(&bytes[off..off+n]);off+=n;},
             Err(e) if e.kind()==io::ErrorKind::WouldBlock=>thread::sleep(Duration::from_millis(2)),
             Err(e)=>return Err(e),
         }
     }
     Ok(())
 }
-fn respond(stream:&mut UnixStream,reply:&Reply,stop:&AtomicBool)->io::Result<()> {
+fn respond(stream:&mut UnixStream,reply:&Reply,stop:&AtomicBool,actual:&mut Vec<u8>)->io::Result<()> {
     let until=Instant::now()+Duration::from_millis(reply.delay_ms);
     while Instant::now()<until {
         if stop.load(Ordering::Acquire){return Ok(());}
@@ -109,10 +112,10 @@ fn respond(stream:&mut UnixStream,reply:&Reply,stop:&AtomicBool)->io::Result<()>
     if let Some(location)=&reply.location {head.push_str(&format!("Location: {location}\r\n"));}
     head.push_str("\r\n");stream.set_nonblocking(true)?;
     let deadline=Instant::now()+IO_LIMIT;
-    write_bounded(stream,head.as_bytes(),deadline,stop)?;
+    write_bounded(stream,head.as_bytes(),deadline,stop,actual)?;
     for (i,fragment) in reply.fragments.iter().enumerate() {
         if i>0 {thread::sleep(Duration::from_millis(reply.fragment_delay_ms));}
-        write_bounded(stream,fragment,deadline,stop)?;
+        write_bounded(stream,fragment,deadline,stop,actual)?;
     }
     Ok(())
 }
@@ -137,7 +140,7 @@ impl Server {
         let worker_stop=stop.clone();
         let worker=thread::spawn(move||{
             let deadline=Instant::now()+OUTER;
-            let mut log=ServerLog{requests:vec![],errors:vec![],response_write_errors:0};
+            let mut log=ServerLog{requests:vec![],errors:vec![],response_write_errors:0,response_bytes:vec![]};
             // After client returns, drain already queued attempts rather than
             // silently accepting a retry. The outer bound is always enforced.
             let mut stopping=None;
@@ -151,12 +154,13 @@ impl Server {
                         match read_request(&mut stream) {
                             Ok(req)=>{
                                 let i=log.requests.len();log.requests.push(req);
+                                log.response_bytes.push(vec![]);
                                 if let Some(reply)=replies.get(i) {
-                                    if respond(&mut stream,reply,&worker_stop).is_err(){log.response_write_errors+=1;}
+                                    if respond(&mut stream,reply,&worker_stop,&mut log.response_bytes[i]).is_err(){log.response_write_errors+=1;}
                                 } else {
                                     log.errors.push("unexpected extra request".into());
                                     let _=stream.set_nonblocking(true);
-                                    let _=write_bounded(&mut stream,b"HTTP/1.1 500 fixture\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",Instant::now()+IO_LIMIT,&worker_stop);
+                                    let _=write_bounded(&mut stream,b"HTTP/1.1 500 fixture\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",Instant::now()+IO_LIMIT,&worker_stop,&mut log.response_bytes[i]);
                                 }
                             }
                             Err(e)=>log.errors.push(e.to_string()),

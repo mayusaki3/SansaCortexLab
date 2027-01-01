@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """RT-I06 future product evidence gate, plus preparation-only controls.
 
-Usage: gate SCOPE SOURCE_ROOT EVIDENCE (exit 0 all measured metrics covered,
+Usage: gate SCOPE APPROVED_SCOPE_SHA SOURCE_ROOT EVIDENCE DRIVER_MANIFEST_SHA
+(exit 0 all measured metrics covered,
 1 valid but below 100%, 2 invalid/incomplete evidence). Source inventory is
 reviewed separately; it must not be derived from the coverage report.
 controls P04_FULL P04_PARTIAL OUTPUT validates the same analyzer using the
@@ -136,11 +137,11 @@ def baseline_names():
     root = Path(__file__).resolve().parent.parent
     names = []
     for folder, count in (("contract-tests", 142), ("contract-tests-u09-u27", 218),
-                          ("contract-tests-a01-a23", 360)):
+                          ("contract-tests-a01-a23", 362)):
         index = read_json(root / folder / "case-index.json")
         require(len(index) == count, f"{folder}: approved index count mismatch")
         names.extend(row["name"] for row in index)
-    require(len(set(names)) == 720 and all(re.fullmatch(r"rt_[ua][0-9]{2}_[0-9]{3}_[a-z0-9_]+", n)
+    require(len(set(names)) == 722 and all(re.fullmatch(r"rt_[ua][0-9]{2}_[0-9]{3}_[a-z0-9_]+", n)
                 for n in names), "approved index mismatch")
     return set(names)
 
@@ -152,8 +153,8 @@ def verify_runs(scope, stable, nightly, stable_log, nightly_log):
             "empty/duplicate approved test selection")
     require(all(isinstance(n, str) and re.fullmatch(r"[a-zA-Z0-9_:]+", n) for n in names),
             "test identity format")
-    require(baseline_names() <= {n.rsplit("::", 1)[-1] for n in names},
-            "approved baseline omitted")
+    require(baseline_names() == {n.rsplit("::", 1)[-1] for n in names},
+            "approved baseline omitted or extra cases")
     require(len({n.rsplit("::",1)[-1] for n in names}) == len(names),
             "ambiguous test identity")
     for record, toolchain, commit, log in ((stable, STABLE, STABLE_COMMIT, stable_log),
@@ -203,22 +204,147 @@ def verify_sources(scope, root):
     require((root / relative(scope["manifest"])).is_file(), "manifest missing")
 
 
-def gate(scope, source_root, evidence):
-    """Use actual product source, unit run logs, raw coverage and reports."""
-    verify_sources(scope, source_root)
-    stable = read_json(evidence / "stable-identity.json")
-    nightly = read_json(evidence / "nightly-identity.json")
+def verified_file(root, name, sha):
+    """Check canonical path, all ancestors, and actual bytes against pin."""
+    require(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), "invalid SHA-256")
+    p = Path(root).resolve()
+    for part in relative(name).parts:
+        p = p / part
+        require(not p.is_symlink(), f"symlink not allowed: {name}")
+    require(p.is_file() and digest(p) == sha, f"file hash mismatch: {name}")
+    return p
+
+
+def strict_sources(scope, root):
+    """Review the whole supplied checkout, not self-selected src/ roots.
+    
+    The driver must present a clean checkout of the approved scope with
+    all build output outside this directory. Only git metadata is not scanned.
+    Non-Rust product sources/build inputs are additional inventoried files;
+    every Rust and Cargo file, including other crates/build.rs, is mandatory.
+    The approved inventory defines the product/test boundary independently of
+    LLVM's reported file list.
+    """
+    root = Path(root).resolve()
+    require(root.is_dir(), "missing source checkout")
+    sources, excluded, cargo = scope["sources"], scope["exclusions"], scope["cargo_files"]
+    review = scope["source_review"]
+    require(isinstance(review, dict) and isinstance(review["review_id"], str)
+            and bool(review["review_id"].strip()), "missing independent source review")
+    require(isinstance(sources, dict) and bool(sources) and isinstance(excluded, dict)
+            and isinstance(cargo, dict), "invalid inventory")
+    require(not (set(sources) & set(excluded) or set(sources) & set(cargo)
+                 or set(excluded) & set(cargo)), "overlapping inventory")
+    rust, manifests = set(), set()
+    for file in root.rglob("*"):
+        name = file.relative_to(root)
+        if name.parts[0] == ".git":
+            continue
+        require(not file.is_symlink(), f"unexpected symlink: {name}")
+        if file.is_file() and file.suffix == ".rs":
+            rust.add(name.as_posix())
+        if file.is_file() and file.name in ("Cargo.toml", "Cargo.lock"):
+            manifests.add(name.as_posix())
+    require(rust == {n for n in sources if n.endswith(".rs")} | set(excluded),
+            "whole-checkout Rust inventory differs")
+    require(manifests == set(cargo), "whole-checkout Cargo inventory differs")
+    require(scope["manifest"] in cargo and scope["lock"] in cargo,
+            "selected manifest/lock not in reviewed inventory")
+    require(cargo[scope["manifest"]] == scope["manifest_sha256"]
+            and cargo[scope["lock"]] == scope["lock_sha256"], "selected manifest/lock SHA mismatch")
+    for name, sha in {**sources, **cargo}.items():
+        verified_file(root, name, sha)
+    for name, entry in excluded.items():
+        require(name.endswith(".rs") and isinstance(entry["reason"], str) and bool(entry["reason"].strip())
+                and entry["review_id"] == review["review_id"] and entry["kind"] == "test-only",
+                f"unreviewed exclusion: {name}")
+        verified_file(root, name, entry["sha256"])
+    # The independent source review itself is hashed, not just a boolean. A
+    # zero denominator remains invalid even with this record.
+    record = verified_file(root, review["path"], review["sha256"])
+    review_doc = read_json(record)
+    require(review_doc["review_id"] == review["review_id"]
+            and review_doc["sources"] == sources and review_doc["exclusions"] == excluded
+            and review_doc["cargo_files"] == cargo and review_doc["unmeasured_locations"] == []
+            and review_doc["unmeasured_review_complete"] is True,
+            "unmeasured or mismatched source review")
+    require(scope["unmeasured_locations"] == [], "unresolved unmeasured locations")
+
+
+RUN_INPUT_KEYS = ("commit", "target", "features", "lock_sha256", "manifest_sha256",
+                  "sources", "cargo_files", "unit_cases")
+EVIDENCE_NAMES = {"stable-identity.json", "nightly-identity.json", "stable.log", "nightly.log",
+                  "coverage.json", "coverage.txt", "html/index.html", "driver-log.json"}
+
+
+def gate(scope_path, approved_scope_sha, source_root, evidence, driver_manifest_sha):
+    """Require independently pinned approval and driver-run manifest digests.
+
+    These two digests are inputs from outside the measured archive. A caller
+    may not use a digest asserted by the archive itself as approval. The
+    independent driver records actual checkout, invocation arguments, tool
+    identities and completed file hashes before handing them to this gate.
+    """
+    scope_path, evidence = Path(scope_path), Path(evidence)
+    require(re.fullmatch(r"[0-9a-f]{64}", approved_scope_sha or "") is not None
+            and digest(scope_path) == approved_scope_sha, "approved scope digest mismatch")
+    scope = read_json(scope_path)
+    require(re.fullmatch(r"[0-9a-f]{40}", scope["commit"]) is not None
+            and bool(scope["target"]) and isinstance(scope["features"], list)
+            and len(set(scope["features"])) == len(scope["features"]), "invalid run scope")
+    strict_sources(scope, source_root)
+    manifest_path = verified_file(evidence, "run-manifest.json", driver_manifest_sha)
+    manifest = read_json(manifest_path)
+    require(manifest["scope_sha256"] == approved_scope_sha and bool(manifest["run_id"]),
+            "run/approval identity mismatch")
+    require(all(manifest[k] == scope[k] for k in RUN_INPUT_KEYS), "run inputs mismatch")
+    files = manifest["files"]
+    require(EVIDENCE_NAMES <= set(files) and all(n in EVIDENCE_NAMES or n.startswith("html/")
+            for n in files), "run evidence set incomplete or unexpected")
+    actual = set()
+    for p in evidence.rglob("*"):
+        require(not p.is_symlink(), "symlink in evidence")
+        if p.is_file():
+            actual.add(p.relative_to(evidence).as_posix())
+    require(actual == set(files) | {"run-manifest.json"}, "run archive inventory mismatch")
+    for name, sha in files.items():
+        require(verified_file(evidence, name, sha).stat().st_size>0, "empty run evidence")
+    stable, nightly = (read_json(evidence / name) for name in ("stable-identity.json", "nightly-identity.json"))
+    driver = read_json(evidence / "driver-log.json")
+    require(driver["run_id"] == manifest["run_id"] and driver["scope_sha256"] == approved_scope_sha
+            and driver["checkout_commit"] == scope["commit"], "driver identity mismatch")
+    # All invocations (including the report-export commands) have a reviewed
+    # argv and actual independently recorded process exit/argv. Each report
+    # is associated with the same instrumented invocation ID and checkouts.
+    commands = scope["commands"]
+    require(set(commands) == {"stable","nightly","raw","html","text"}
+            and all(isinstance(argv,list) and argv and all(isinstance(x,str) and x for x in argv)
+                    for argv in commands.values()), "invalid approved command list")
+    require(set(driver["invocations"]) == set(commands), "driver invocation set mismatch")
+    ids = set()
+    for label, argv in commands.items():
+        inv = driver["invocations"][label]
+        require(inv["argv"] == argv and inv["exit_code"] == 0
+                and inv["run_id"] == manifest["run_id"] and inv["scope_sha256"] == approved_scope_sha
+                and isinstance(inv["id"],str) and bool(inv["id"]) and inv["id"] not in ids,
+                f"driver invocation mismatch: {label}")
+        ids.add(inv["id"])
+    for label, rec, log in (("stable",stable,"stable.log"),("nightly",nightly,"nightly.log")):
+        require(all(rec[k] == scope[k] for k in RUN_INPUT_KEYS)
+                and rec["scope_sha256"] == approved_scope_sha and rec["run_id"] == manifest["run_id"]
+                and rec["invocation_id"] == driver["invocations"][label]["id"]
+                and rec["argv"] == commands[label] and rec["log_sha256"] == files[log],
+                f"unit run identity mismatch: {label}")
+    for label, name in (("raw","coverage.json"),("html","html/index.html"),("text","coverage.txt")):
+        inv = driver["invocations"][label]
+        require(inv["instrumented_invocation_id"] == nightly["invocation_id"]
+                and inv["output_sha256"] == files[name], f"cross-run report: {label}")
     verify_runs(scope, stable, nightly, (evidence / "stable.log").read_text(),
                 (evidence / "nightly.log").read_text())
-    for name in ("coverage.json", "coverage.txt", "html/index.html"):
-        require((evidence / name).is_file() and (evidence / name).stat().st_size > 0,
-                f"missing report: {name}")
     result = analyze(read_json(evidence / "coverage.json"), nightly["source_root"],
                      scope["manifest"], list(scope["sources"]))
-    # A 100% mapped result does not prove LLVM mapped every decision. This
-    # explicit unresolved list comes from a separate source review, not LLVM.
-    require(scope["unmeasured_source_review_complete"] is True
-            and scope["unmeasured_locations"] == [], "unresolved source/decision coverage review")
+    result.update(scope_sha256=approved_scope_sha, driver_manifest_sha256=driver_manifest_sha,
+                  unit_cases=len(scope["unit_cases"]),run_id=manifest["run_id"])
     return result
 
 
@@ -254,7 +380,7 @@ def controls(full_path, partial_path):
         else:
             raise ValueError(f"{name}: invalid accepted")
     # Exercise the exact stable/nightly log selection using current approved
-    # 720 names; synthetic logs are control inputs, not product test results.
+    # 722 names; synthetic logs are control inputs, not product test results.
     names = sorted(baseline_names())
     scope = {"commit": "fixture", "target": "x86_64-unknown-linux-gnu", "features": [],
              "lock_sha256": "fixture", "sources": {"src/lib.rs":"fixture"}, "unit_cases":names}
@@ -307,16 +433,134 @@ def controls(full_path, partial_path):
     return {"preparation_only": True, "baseline_unit_cases":len(names), "controls":results}
 
 
+def strict_controls(full_path):
+    """RT-T05-C11–16: independent synthetic approvals and run records.
+    
+    Each mutation keeps the external approval/run pin fixed unless the
+    control explicitly repins the synthetic driver output to exercise a
+    deeper semantic comparison. No control is a product measurement.
+    """
+    results = {}
+    with tempfile.TemporaryDirectory(prefix="scl-i06-strict-") as tmp:
+        root=Path(tmp)/"checkout";evidence=Path(tmp)/"evidence";root.mkdir();evidence.mkdir()
+        (root/"src").mkdir();(root/"tests").mkdir();(evidence/"html").mkdir()
+        (root/"src/lib.rs").write_text("synthetic fixture source\n")
+        (root/"tests/probe.rs").write_text("synthetic excluded test\n")
+        (root/"Cargo.toml").write_text("[package]\nname=\"fixture\"\n")
+        (root/"Cargo.lock").write_text("synthetic fixture lock\n")
+        def dump(path,value): path.write_text(json.dumps(value,indent=2)+"\n")
+        sources={"src/lib.rs":digest(root/"src/lib.rs")}
+        cargo={n:digest(root/n) for n in ("Cargo.toml","Cargo.lock")}
+        exclusions={"tests/probe.rs":{"sha256":digest(root/"tests/probe.rs"),
+                      "reason":"test-only smoke fixture","review_id":"synthetic-review","kind":"test-only"}}
+        review={"review_id":"synthetic-review","sources":sources,"exclusions":exclusions,"cargo_files":cargo,
+                "unmeasured_locations":[],"unmeasured_review_complete":True}
+        dump(root/"review.json",review)
+        names=sorted(baseline_names())
+        commands={"stable":["cargo","+1.101.0","test","--lib","--frozen"],
+                  "nightly":["cargo","+nightly-2026-12-07","llvm-cov","--branch","--lib","--frozen"],
+                  "raw":["cargo","llvm-cov","report","--json"],
+                  "html":["cargo","llvm-cov","report","--html"],
+                  "text":["cargo","llvm-cov","report"]}
+        scope={"commit":"a"*40,"target":"x86_64-unknown-linux-gnu","features":[],
+               "lock":"Cargo.lock","manifest":"Cargo.toml","manifest_sha256":cargo["Cargo.toml"],
+               "lock_sha256":cargo["Cargo.lock"],"sources":sources,"cargo_files":cargo,"exclusions":exclusions,
+               "unit_cases":names,"source_review":{"review_id":"synthetic-review","path":"review.json",
+               "sha256":digest(root/"review.json")},"unmeasured_locations":[],"commands":commands}
+        scope_path=Path(tmp)/"approved.json";dump(scope_path,scope);approved=digest(scope_path)
+        log="\n".join(f"test {n} ... ok" for n in names)+f"\ntest result: ok. {len(names)} passed; 0 failed; 0 ignored; 0 measured;\n"
+        (evidence/"stable.log").write_text(log);(evidence/"nightly.log").write_text(log)
+        inputs={k:scope[k] for k in RUN_INPUT_KEYS}
+        run_id="synthetic-run"
+        identities={}
+        for label,toolchain,commit in (("stable",STABLE,STABLE_COMMIT),("nightly",NIGHTLY,NIGHTLY_COMMIT)):
+            identities[label]=dict(inputs,toolchain=toolchain,rustc_commit=commit,exit_code=0,mode="unit-only",
+                scope_sha256=approved,run_id=run_id,invocation_id=label+"-id",argv=commands[label],
+                log_sha256=digest(evidence/(label+".log")))
+        nightly=identities["nightly"]
+        full=read_json(full_path)
+        nightly.update(coverage_tool=TOOL,coverage_binary_sha256=COV_BINARY_SHA,llvm=LLVM,branch=True,
+                       source_root=str(PurePosixPath(full["cargo_llvm_cov"]["manifest_path"]).parent))
+        for label,record in identities.items(): dump(evidence/(label+"-identity.json"),record)
+        dump(evidence/"coverage.json",full)
+        (evidence/"coverage.txt").write_text("synthetic text report\n")
+        (evidence/"html/index.html").write_text("synthetic HTML report\n")
+        driver={"run_id":run_id,"scope_sha256":approved,"checkout_commit":scope["commit"],
+                "invocations":{label:dict(id=label+"-id",argv=argv,exit_code=0,run_id=run_id,scope_sha256=approved)
+                               for label,argv in commands.items()}}
+        for label,name in (("raw","coverage.json"),("html","html/index.html"),("text","coverage.txt")):
+            driver["invocations"][label].update(instrumented_invocation_id="nightly-id",output_sha256=digest(evidence/name))
+        dump(evidence/"driver-log.json",driver)
+        manifest=dict(inputs,scope_sha256=approved,run_id=run_id,
+            files={p.relative_to(evidence).as_posix():digest(p) for p in evidence.rglob("*") if p.is_file()})
+        dump(evidence/"run-manifest.json",manifest);pin=digest(evidence/"run-manifest.json")
+        require(gate(scope_path,approved,root,evidence,pin)["result"]=="PASS","RT-T05-C16 valid gate")
+        results["RT-T05-C16_inventory_and_run"]="PASS"
+        def invalid(label, fn):
+            try: fn()
+            except (OSError,ValueError,KeyError,TypeError,IndexError,AttributeError):
+                results[label]="INVALID"
+            else: raise ValueError(f"{label}: invalid accepted")
+        def check(): return gate(scope_path,approved,root,evidence,pin)
+        def mutate_file(label,path,data):
+            old=path.read_bytes()
+            try:
+                path.write_bytes(data);invalid(label,check)
+            finally: path.write_bytes(old)
+        invalid("RT-T05-C11_scope_pin_missing",lambda:gate(scope_path,"",root,evidence,pin))
+        invalid("RT-T05-C11_scope_pin_wrong",lambda:gate(scope_path,"0"*64,root,evidence,pin))
+        mutate_file("RT-T05-C11_review_changed",root/"review.json",b"{}")
+        mutate_file("RT-T05-C11_exclusion_changed",root/"tests/probe.rs",b"modified")
+        mutate_file("RT-T05-C12_manifest_changed",root/"Cargo.toml",b"modified")
+        mutate_file("RT-T05-C12_lock_changed",root/"Cargo.lock",b"modified")
+        # Mutate individual evidence files, repin the independent synthetic
+        # manifest to exercise semantic checks rather than hash mismatch only.
+        def mutate_record(label,name,edit):
+            path=evidence/name;original=path.read_bytes();mp=evidence/"run-manifest.json";old=mp.read_bytes()
+            try:
+                record=read_json(path);edit(record);dump(path,record)
+                m=read_json(mp);m["files"][name]=digest(path);dump(mp,m)
+                invalid(label,lambda:gate(scope_path,approved,root,evidence,digest(mp)))
+            finally: path.write_bytes(original);mp.write_bytes(old)
+        mutate_record("RT-T05-C12_commit_mismatch","stable-identity.json",lambda r:r.update(commit="b"*40))
+        mutate_record("RT-T05-C12_features_mismatch","nightly-identity.json",lambda r:r.update(features=["other"]))
+        mutate_record("RT-T05-C12_command_mismatch","driver-log.json",lambda r:r["invocations"]["stable"].update(argv=["other"]))
+        mutate_file("RT-T05-C13_stable_log_changed",evidence/"stable.log",b"modified")
+        mutate_file("RT-T05-C13_nightly_log_changed",evidence/"nightly.log",b"modified")
+        mutate_file("RT-T05-C13_raw_changed",evidence/"coverage.json",b"{}")
+        mutate_record("RT-T05-C13_cross_run_report","driver-log.json",lambda r:r["invocations"]["raw"].update(instrumented_invocation_id="another-run"))
+        mutate_record("RT-T05-C13_cross_run_nightly","nightly-identity.json",lambda r:r.update(run_id="another-run"))
+        invalid("RT-T05-C13_manifest_pin_wrong",lambda:gate(scope_path,approved,root,evidence,"0"*64))
+        for label, selected in (("RT-T05-C14_omitted_added_case",[n for n in names if not n.startswith("rt_a06_014_")]),
+                ("RT-T05-C14_extra_unit",names+["rt_a99_001_extra"]),
+                ("RT-T05-C14_integration_mixed",names+["rt_i01_001_s1_normal"])):
+            changed=dict(scope,unit_cases=selected)
+            invalid(label,lambda:verify_runs(changed,identities["stable"],identities["nightly"],log,log))
+        (root/"build.rs").write_text("synthetic build script")
+        invalid("RT-T05-C15_build_script_omitted",check);(root/"build.rs").unlink()
+        (root/"other").mkdir();(root/"other/lib.rs").write_text("synthetic other crate")
+        invalid("RT-T05-C15_other_crate_omitted",check);(root/"other/lib.rs").unlink()
+        # Explicitly repin synthetic approvals to prove missing review details
+        # are rejected even when the approval digest is otherwise consistent.
+        for label,edit in (("RT-T05-C11_exclusion_reason_missing",lambda r:r["exclusions"]["tests/probe.rs"].update(reason="")),
+                           ("RT-T05-C15_unmeasured_unreviewed",lambda r:r.update(unmeasured_locations=["src/lib.rs:1"]))):
+            changed=copy.deepcopy(scope);edit(changed);dump(scope_path,changed)
+            invalid(label,lambda:gate(scope_path,digest(scope_path),root,evidence,pin))
+        dump(scope_path,scope)
+    return results
+
+
 def main():
     try:
         if len(sys.argv)==5 and sys.argv[1]=="controls":
             result=controls(Path(sys.argv[2]),Path(sys.argv[3]))
+            result["reinforcement_controls"]=strict_controls(Path(sys.argv[2]))
             Path(sys.argv[4]).write_text(json.dumps(result,indent=2)+"\n")
             print(json.dumps(result,indent=2));return 0
-        if len(sys.argv)==5 and sys.argv[1]=="gate":
-            result=gate(read_json(sys.argv[2]),Path(sys.argv[3]),Path(sys.argv[4]))
+        if len(sys.argv)==7 and sys.argv[1]=="gate":
+            result=gate(Path(sys.argv[2]),sys.argv[3],Path(sys.argv[4]),Path(sys.argv[5]),sys.argv[6])
             print(json.dumps(result,indent=2));return 0 if result["result"]=="PASS" else 1
-        raise ValueError("usage: gate SCOPE ROOT EVIDENCE | controls FULL PARTIAL OUTPUT")
+        raise ValueError("usage: gate SCOPE APPROVED_SCOPE_SHA ROOT EVIDENCE DRIVER_MANIFEST_SHA | controls FULL PARTIAL OUTPUT")
     except (OSError,ValueError,KeyError,TypeError,IndexError,AttributeError) as exc:
         print(f"INVALID MEASUREMENT: {exc}",file=sys.stderr);return 2
 

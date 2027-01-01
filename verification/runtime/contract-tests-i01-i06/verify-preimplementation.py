@@ -13,7 +13,8 @@ import sys
 
 MARKER = "RT_BINDING_UNAVAILABLE: product Runtime not implemented"
 HARNESS = ["rt_t04_h01_activity_fixture","rt_t04_h02_unix_get_fixture","rt_t04_h03_unix_split_fixture","rt_t04_h04_extra_request_fixture","rt_t04_h05_body_fixture","rt_t04_h06_interruption_fixture"]
-COUNTS = {"I01":6,"I02":23,"I03":19,"I04":6,"I05":12,"I06":5}
+REINFORCEMENT = ['rt_t04_h07_release_valid', 'rt_t04_h08_release_ready_before_proof', 'rt_t04_h09_release_socket_missing', 'rt_t04_h10_release_reservation_missing', 'rt_t04_h11_release_equal_deadline', 'rt_t04_h12_release_after_deadline', 'rt_t04_h13_release_late_stop_missing', 'rt_t04_h14_release_foreign_owner', 'rt_t04_h15_release_next_early', 'rt_t04_h16_release_live_child', 'rt_t04_h17_release_original_cause', 'rt_t04_h18_g_valid', 'rt_t04_h19_g_wrong_activity', 'rt_t04_h20_g_wrong_creator', 'rt_t04_h21_g_wrong_text', 'rt_t04_h22_g_lost', 'rt_t04_h23_g_re_registered', 'rt_t04_h24_g_replaced', 'rt_t04_h25_duplicate_valid', 'rt_t04_h26_duplicate_not_delivered', 'rt_t04_h27_duplicate_accepted', 'rt_t04_h28_duplicate_budget_changed', 'rt_t04_h29_response_wrong_expert_only', 'rt_t04_h30_response_unmutated', 'rt_t04_h31_outer_bound', 'rt_t04_h32_os_valid', 'rt_t04_h33_os_deadline_shifted', 'rt_t04_h34_os_pid_reused', 'rt_t04_h35_os_invocation_changed', 'rt_t04_h36_os_scope_changed', 'rt_t04_h37_duplicate_parent_woken_twice', 'rt_t04_h38_a_failure_b_delivered', 'rt_t04_h39_a_failure_b_budget', 'rt_t04_h40_wrong_cause_generic']
+COUNTS = {"I01":6,"I02":26,"I03":19,"I04":6,"I05":12,"I06":5}
 
 
 def require(ok, reason):
@@ -56,9 +57,9 @@ def check_listing(log, expected):
 def check_harness(log, exit_code):
     """Harness controls alone must execute and pass. Not a product test."""
     require(exit_code == 0, "fixture controls exited nonzero")
-    require(Counter(evidence_rows(log)) == Counter((n, "ok") for n in HARNESS),
+    require(Counter(evidence_rows(log)) == Counter((n, "ok") for n in HARNESS + REINFORCEMENT),
             "fixture control result rows differ")
-    require(f"{len(HARNESS)} passed; 0 failed; 0 ignored" in log, "fixture total mismatch")
+    require(f"{len(HARNESS)+len(REINFORCEMENT)} passed; 0 failed; 0 ignored" in log, "fixture total mismatch")
 
 
 def check_blocked(log, exit_code, expected):
@@ -114,7 +115,7 @@ def main():
     index_path, evidence = map(Path, sys.argv[1:])
     index = json.loads(index_path.read_text())
     expected = index_names(index)
-    check_listing((evidence / "list.log").read_text(), expected + HARNESS)
+    check_listing((evidence / "list.log").read_text(), expected + HARNESS + REINFORCEMENT)
     check_harness((evidence / "harness.log").read_text(),
                   int((evidence / "harness.exit").read_text()))
     check_blocked((evidence / "blocked.log").read_text(),
@@ -124,6 +125,7 @@ def main():
                 "status": "BLOCKED", "reason": "PRODUCT_BINDING_UNAVAILABLE"}
                for item in index]
     summary = {"test_code_collection": "PASS", "fixture_controls": len(HARNESS),
+               "reinforcement_controls": len(REINFORCEMENT),
                "gate_controls": controls, "product_tests": len(expected),
                "product_pass": 0, "product_blocked": len(expected),
                "product_assertions_run": 0, "product_coverage": None,

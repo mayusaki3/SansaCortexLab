@@ -145,6 +145,18 @@
 | RT-R11 実行記録・検証可能性 | U05,U16,U25～26,A01,A08,A22,P01～05,I06,V01～04,S01～03 |
 | RT-R12 検証経路・実行境界 | A05～06,A09,A19～23,I04～06,V01～04,S01～03、および後続外部経路の追加試験（未設計） |
 
+### RT-T05-04: I追加ケースと独立証跡条件
+
+2027-01-02 JST、利用者の承認により既存I01～06の条件を[補強計画](test-reinforcement-plan.md)に従い追補する。既存71番号の条件・意図を維持する。
+
+| 番号 | 刺激 | 合格条件 |
+| --- | --- | --- |
+| RT-I02-024 | AのINFER正常受理後UNLOAD失敗、解放確認済 | Gが受理後UNLOAD前に1回だけ登録され、同一Gのみ保持。B未配送、SKIPPED/NOT_EXECUTED、Eなし、FAILED/CONFIRMED、READY、原原因保持 |
+| RT-I02-025 | 024の解放未確認、次要求 | 同一Gのみ保持、B未配送・未実行、Eなし、UNKNOWN/UNKNOWN、QUARANTINED、原原因保持、次要求REJECTED/NOT_STARTED、Backend.beginなし |
+| RT-I02-026 | Bの応答expertのみ改変、その他正規 | RESPONSE_MISMATCH、同一Gのみ保持、Eなし、B追加実行なし、FAILED/CONFIRMED、READY |
+
+I01/I05はowner・operation・時刻／実順序・全終結証拠とREADY/報告/次処理の因果を独立観測、I02は実登録Gと生応答改変・配送・予算を確認する。I03は生通信と独立単調時計、I04は事前固定の実環境driver・PID起動時刻等を照合（前提不足はNOT_RUN）、I06は単体722名の完全一致・独立承認inventoryと同一run証拠hashを必須とする。詳細は[先行作成 §12](test-implementation.md)。実環境とカバレッジはこの工程では未実施。
+
 ## 9. 結果記録と次工程
 
 テスト番号（パラメータ別接尾番号含む）、対象commit、ビルドmanifest、入力fixture、期待・実測結果、判定（PASS/FAIL/NOT_RUN/BLOCKED）、時刻、証跡への参照を保持する。適用外と未実施を混同しない。秘密・不必要な内部推論情報を保持しない。外部公開用結果は別途契約。
