@@ -13,7 +13,53 @@ import sys
 
 MARKER = "RT_BINDING_UNAVAILABLE: product Runtime not implemented"
 HARNESS = ["rt_t03_h01_identity_fixture","rt_t03_h02_host_fixture","rt_t03_h03_wire_fixture","rt_t03_h04_recipe_fixture","rt_t03_h05_proof_fixture","rt_t03_h06_timing_measure_fixture"]
-COUNTS = {"A01":7,"A02":15,"A03":6,"A04":12,"A05":9,"A06":13,"A07":9,"A08":12,"A09":12,"A10":17,"A11":111,"A12":10,"A13":11,"A14":2,"A15":14,"A16":12,"A17":31,"A18":9,"A19":10,"A20":13,"A21":10,"A22":10,"A23":5}
+# Independent reinforcement controls, distinct from the six historical fixtures.
+REINFORCEMENT = [
+    "rt_t03_h07_c16_02_full_proof",
+    "rt_t03_h08_c01_01_early_ready",
+    "rt_t03_h09_c01_02_early_report",
+    "rt_t03_h10_c01_03_early_next",
+    "rt_t03_h11_c16_03_next_after_report",
+    "rt_t03_h12_c01_04_wrong_activity",
+    "rt_t03_h13_c01_05_wrong_operation",
+    "rt_t03_h14_c01_06_wrong_invocation",
+    "rt_t03_h15_c01_07_wrong_scope",
+    "rt_t03_h16_c01_08_wrong_report_cause",
+    "rt_t03_h17_c01_09_wrong_original_cause",
+    "rt_t03_h18_c01_10_inconsistent_operation_journal",
+    "rt_t03_h19_c02_01_missing_socket_confirmation",
+    "rt_t03_h20_c02_02_missing_reservation_confirmation",
+    "rt_t03_h21_c02_03_socket_before_request",
+    "rt_t03_h22_c02_04_reservation_before_request",
+    "rt_t03_h23_c02_05_partial_before_grace",
+    "rt_t03_h24_c02_06_unmatched_raw_proof",
+    "rt_t03_h25_c02_07_late_without_restopping",
+    "rt_t03_h26_c02_08_mistimed_proof",
+    "rt_t03_h27_c02_09_foreign_raw_scope",
+    "rt_t03_h28_c02_10_ambiguous_cgroup",
+    "rt_t03_h29_c03_01_at_grace",
+    "rt_t03_h30_c03_02_after_grace",
+    "rt_t03_h31_c16_04_unknown_at_grace",
+    "rt_t03_h32_c16_05_late_restop",
+    "rt_t03_h33_c07_01_extra_key",
+    "rt_t03_h34_c07_02_overwritten_key",
+    "rt_t03_h35_c07_03_duplicate_key",
+    "rt_t03_h36_c07_04_missing_key",
+    "rt_t03_h37_c07_05_credentials",
+    "rt_t03_h38_c07_06_proxy",
+    "rt_t03_h39_c16_06_exact_environment",
+    "rt_t03_h40_c08_01_model_generic_error",
+    "rt_t03_h41_c08_02_ram_generic_error",
+    "rt_t03_h42_c08_03_disk_generic_error",
+    "rt_t03_h43_c08_04_manifest_wrong_error",
+    "rt_t03_h44_c08_05_effect_despite_correct_error",
+    "rt_t03_h45_c08_06_false_success",
+    "rt_t03_h46_c16_07_exact_cause",
+    "rt_t03_h47_c16_08_limited_cause",
+    "rt_t03_h48_c01_11_early_report_time",
+    "rt_t03_h49_c02_11_snapshot_before_completion",
+]
+COUNTS = {"A01":7,"A02":15,"A03":6,"A04":12,"A05":9,"A06":15,"A07":9,"A08":12,"A09":12,"A10":17,"A11":111,"A12":10,"A13":11,"A14":2,"A15":14,"A16":12,"A17":31,"A18":9,"A19":10,"A20":13,"A21":10,"A22":10,"A23":5}
 
 
 def require(ok, reason):
@@ -56,9 +102,10 @@ def check_listing(log, expected):
 def check_harness(log, exit_code):
     """Harness controls alone must execute and pass. Not a product test."""
     require(exit_code == 0, "fixture controls exited nonzero")
-    require(Counter(evidence_rows(log)) == Counter((n, "ok") for n in HARNESS),
+    expected = HARNESS + REINFORCEMENT
+    require(Counter(evidence_rows(log)) == Counter((n, "ok") for n in expected),
             "fixture control result rows differ")
-    require(f"{len(HARNESS)} passed; 0 failed; 0 ignored" in log, "fixture total mismatch")
+    require(f"{len(expected)} passed; 0 failed; 0 ignored" in log, "fixture/control total mismatch")
 
 
 def check_blocked(log, exit_code, expected):
@@ -114,7 +161,7 @@ def main():
     index_path, evidence = map(Path, sys.argv[1:])
     index = json.loads(index_path.read_text())
     expected = index_names(index)
-    check_listing((evidence / "list.log").read_text(), expected + HARNESS)
+    check_listing((evidence / "list.log").read_text(), expected + HARNESS + REINFORCEMENT)
     check_harness((evidence / "harness.log").read_text(),
                   int((evidence / "harness.exit").read_text()))
     check_blocked((evidence / "blocked.log").read_text(),
@@ -124,6 +171,7 @@ def main():
                 "status": "BLOCKED", "reason": "PRODUCT_BINDING_UNAVAILABLE"}
                for item in index]
     summary = {"test_code_collection": "PASS", "fixture_controls": len(HARNESS),
+               "reinforcement_controls": len(REINFORCEMENT),
                "gate_controls": controls, "product_tests": len(expected),
                "product_pass": 0, "product_blocked": len(expected),
                "product_assertions_run": 0, "product_coverage": None,

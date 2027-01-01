@@ -23,7 +23,9 @@ pub fn host() -> Host {
 }
 pub fn start() -> StartInput {
     StartInput{host:host(),unit:s(UNIT),existing:UnitStatus::Absent,model:s(MODEL),socket:s(SOCKET),
-        external_text:s("production condition"),external_env:vec![],remaining_ms:900_000,
+        external_text:s("production condition"),external_env:vec![],
+        trusted_environment:vec![(s("LANG"),s("C.UTF-8")),(s("LC_ALL"),s("C.UTF-8"))],
+        remaining_ms:900_000,
         requested_supervisor_ms:900_000,memory_budget:4*GIB}
 }
 pub fn packet(status:u16,body:&str,at_ms:u64)->Packet { Packet{status,body:body.as_bytes().to_vec(),at_ms} }
@@ -92,13 +94,16 @@ pub fn timing(api:Api)->TimingInput {
         disconnected:false,stop_ack:true,proof:Some(proof())}
 }
 pub fn session()->SessionInput {
-    SessionInput{first:Session{model:s("m1"),unit:s(UNIT),socket:s(SOCKET),invocation:s(INVOCATION),pid:101},
+    SessionInput{first:Session{model:s("m1"),unit:s(UNIT),socket:s(SOCKET),invocation:s(INVOCATION),pid:101,
+        activity_id:1,operation_id:3,scope:s(SLICE)},
         next:Session{model:s("m1"),unit:s("scl-fixture-2.service"),socket:s("/work/activity-1/op-2.sock"),
-            invocation:s("fixture-invocation-2"),pid:102},
-        first_proof:Some(proof()),preexisting_pid:false,preexisting_socket:false,preexisting_invocation:false}
+            invocation:s("fixture-invocation-2"),pid:102,activity_id:1,operation_id:4,scope:s(SLICE)},
+        first_proof:Some(proof()),preexisting_pid:false,preexisting_socket:false,preexisting_invocation:false,
+        first_initiated_ms:0,first_grace_ms:60_000}
 }
 pub fn cleanup()->CleanupInput {
     CleanupInput{owned_unit:s(UNIT),owned_scope:s(SLICE),owned_socket:s(SOCKET),
+        activity_id:1,operation_id:3,invocation:s(INVOCATION),initial_cause:None,
         unrelated_unit:s("unrelated.service"),unrelated_scope:s("/other.slice"),unrelated_socket:s("/other.sock"),
         stop_ack:true,supervisor_failed:false,cli_waiting:false,http_waiting:false,
         proof_events:vec![proof()],initiated_ms:0,grace_ms:60_000,

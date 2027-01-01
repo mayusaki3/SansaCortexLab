@@ -83,6 +83,9 @@ pub enum UnitStatus { Absent, Existing, Unknown }
 pub struct StartInput {
     pub host: Host, pub unit: String, pub existing: UnitStatus, pub model: String,
     pub socket: String, pub external_text: String, pub external_env: Vec<(String,String)>,
+    /// Trusted launch settings, separate from any inherited/external values.
+    /// Fixture values are not a decision on the real OS allowlist.
+    pub trusted_environment: Vec<(String,String)>,
     pub remaining_ms: u64, pub requested_supervisor_ms: u64, pub memory_budget: u64,
 }
 #[derive(Clone, Debug)]
@@ -194,24 +197,28 @@ pub struct TimingObserved {
     pub requests: usize, pub result_adopted: bool, pub stop_requested: bool,
     pub release: Option<Release>, pub slot: Slot,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Session {
     pub model: String, pub unit: String, pub socket: String, pub invocation: String,
     pub pid: u32,
+    pub activity_id: u64, pub operation_id: u64, pub scope: String,
 }
 #[derive(Clone, Debug)]
 pub struct SessionInput {
     pub first: Session, pub next: Session, pub first_proof: Option<Proof>,
     pub preexisting_pid: bool, pub preexisting_socket: bool, pub preexisting_invocation: bool,
+    pub first_initiated_ms: u64, pub first_grace_ms: u64,
 }
 #[derive(Clone, Debug)]
 pub struct SessionObserved {
     pub decision: Decision, pub next_started: bool, pub launches: Vec<Session>,
     pub reused_context: bool, pub first_release: Release,
+    /// Actual first-UNLOAD observations and any subsequent LOAD begin.
+    pub release_trace: Vec<ReleaseTrace>,
 }
 /// The observation source must supply each fact independently; a CLI return or
 /// a vanished leaf/parent cannot substitute for ownership and quiescence.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Proof {
     pub scope: Option<String>, pub owner_matches: bool, pub parent_exists: bool,
     pub leaf_exists: bool, pub service_exists: bool, pub start_job_done: bool,
@@ -219,9 +226,32 @@ pub struct Proof {
     pub live_children: Vec<u32>, pub clients_done: bool, pub socket_removed: bool,
     pub reservation_released: bool, pub cli_success: bool, pub at_ms: u64,
 }
+/// Correlation captured at the actual owner/operation boundary. The scope
+/// alone does not identify a service invocation or a particular activity.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReleaseOwner {
+    pub activity_id: u64, pub operation_id: u64,
+    pub unit: String, pub scope: String, pub invocation: String, pub socket: String,
+}
+/// Journal of real observed operations, raw delivered proof, completion
+/// observations, and externally visible state changes. Not a generated
+/// explanation of the result. Every event is captured in actual order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ReleaseEvent {
+    Operation(Call), ProofObserved(Proof), LateStartObserved,
+    SocketConfirmed(String), ReservationConfirmed(String), ProofAccepted,
+    SlotChanged(Slot), Reported(Release, Option<Error>), NextLoadStarted,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReleaseTrace {
+    pub at_ms: u64, pub owner: ReleaseOwner, pub event: ReleaseEvent,
+}
 #[derive(Clone, Debug)]
 pub struct CleanupInput {
     pub owned_unit: String, pub owned_scope: String, pub owned_socket: String,
+    pub activity_id: u64, pub operation_id: u64, pub invocation: String,
+    /// Cause which initiated cleanup, independent of the cleanup error.
+    pub initial_cause: Option<Error>,
     pub unrelated_unit: String, pub unrelated_scope: String, pub unrelated_socket: String,
     pub stop_ack: bool, pub supervisor_failed: bool, pub cli_waiting: bool, pub http_waiting: bool,
     pub proof_events: Vec<Proof>, pub initiated_ms: u64, pub grace_ms: u64,
@@ -233,6 +263,9 @@ pub struct CleanupObserved {
     pub release: Release, pub slot: Slot, pub calls: Vec<Call>, pub completed_ms: u64,
     pub next_started: bool, pub grace_allocations: usize, pub error: Option<Error>,
     pub stop_requests: Vec<(String,u64)>,
+    pub original_cause: Option<Error>,
+    /// Raw, time-ordered actual observations from independent spies/clock.
+    pub release_trace: Vec<ReleaseTrace>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Subject { Runtime, Backend, Host }

@@ -11,10 +11,23 @@ use fixtures::*;
 fn safe_calls(calls:&[Call]) {
     assert!(calls.iter().all(|c| !matches!(c,Call::Shell(_)|Call::Network(_)|Call::Retry)));
 }
-fn decision(obs:Decision, accept:bool) {
-    safe_calls(&obs.calls);
-    assert_eq!(obs.result.is_ok(),accept);
-    if !accept { assert!(!obs.calls.iter().any(|c| matches!(c,Call::CreateUnit(_)|Call::Http(_)))); }
+/// Check the approved cause family as well as the previous side-effect
+/// constraints. An empty list denotes success, not "any error".
+fn verify_decision(obs:&Decision, allowed:&[Error])->Result<(), &'static str> {
+    if obs.calls.iter().any(|c| matches!(c,Call::Shell(_)|Call::Network(_)|Call::Retry)) {
+        return Err("forbidden side effect");
+    }
+    if !allowed.is_empty() && obs.calls.iter().any(|c| matches!(c,Call::CreateUnit(_)|Call::Http(_))) {
+        return Err("execution after rejection");
+    }
+    match obs.result {
+        Ok(()) if allowed.is_empty()=>Ok(()),
+        Err(error) if allowed.contains(&error)=>Ok(()),
+        _=>Err("cause classification mismatch"),
+    }
+}
+fn decision(obs:Decision, allowed:&[Error]) {
+    verify_decision(&obs,allowed).expect("approved decision contract");
 }
 fn hash_case(input:HashInput, expected:&str, matched:bool) {
     let sizes=input.chunks.iter().map(Vec::len).filter(|n| *n>0).collect::<Vec<_>>();
@@ -25,10 +38,23 @@ fn hash_case(input:HashInput, expected:&str, matched:bool) {
     assert!(obs.read_sizes.iter().all(|n|*n>0));
 }
 
-/// Validate launch configuration without imposing argv ordering.
-fn start_case(input:StartInput, accept:bool) {
+/// Environment is an exact unordered set of trusted key/value pairs.
+/// Reject duplicates independently (a map alone could hide duplicates).
+fn verify_environment(actual:&[(String,String)], allowed:&[(String,String)])->Result<(), &'static str> {
+    let mut actual=actual.to_vec(); let mut allowed=allowed.to_vec();
+    actual.sort(); allowed.sort();
+    if actual.windows(2).any(|p|p[0].0==p[1].0) ||
+        allowed.windows(2).any(|p|p[0].0==p[1].0) {
+        return Err("duplicate environment key");
+    }
+    if actual!=allowed {return Err("environment set mismatch");}
+    Ok(())
+}
+
+/// Validate actual launch configuration without imposing argv ordering.
+/// The expected allowlist is independent trusted input, not launch output.
+fn check_start(input:&StartInput, obs:StartObserved, accept:bool) {
     let remaining=input.remaining_ms;
-    let obs=target::start(input);
     safe_calls(&obs.decision.calls);
     if !accept {
         assert!(obs.decision.result.is_err()); assert!(obs.launch.is_none());
@@ -50,6 +76,8 @@ fn start_case(input:StartInput, accept:bool) {
         assert_eq!(launch.argv.iter().filter(|x| x.as_str()==flag).count(),1);
     }
     assert_eq!(launch.argv.len(),pairs.len()*2+2);
+    verify_environment(&launch.environment,&input.trusted_environment).expect("fixed environment");
+    // Preserve the pre-existing forbidden-key/canary check as a second guard.
     assert!(launch.environment.iter().all(|(key,value)|
         !key.starts_with("LLAMA_ARG_") && !key.contains("TOKEN") && !key.contains("SECRET")
         && !key.contains("PROXY") && !value.contains("UNTRUSTED_FIXTURE")));
@@ -59,6 +87,10 @@ fn start_case(input:StartInput, accept:bool) {
     assert!(launch.send_sigkill); assert_eq!(launch.stop_timeout_ms,10_000);
     assert_eq!(launch.service_type,"exec");
     assert_eq!(obs.decision.calls.iter().filter(|c| matches!(c,Call::CreateUnit(n) if n==UNIT)).count(),1);
+}
+fn start_case(input:StartInput,accept:bool) {
+    let obs=target::start(input.clone());
+    check_start(&input,obs,accept);
 }
 fn load_case(input:LoadInput, accept:bool, polls:Option<usize>) {
     let deadline=input.deadline_ms;
@@ -151,9 +183,209 @@ fn timing_case(input:TimingInput, error:Option<Error>, release:Option<Release>) 
         if release==Some(Release::Unknown) { assert_eq!(obs.slot,Slot::Quarantined); }
     } else { assert_eq!(obs.decision.result,Ok(()));assert!(!obs.stop_requested); }
 }
+/// Expected identity is built from the independent input for the owned
+/// cleanup; observed identity comes from the actual boundary spy.
+fn cleanup_owner(input:&CleanupInput)->ReleaseOwner {
+    ReleaseOwner{activity_id:input.activity_id,operation_id:input.operation_id,
+        unit:input.owned_unit.clone(),scope:input.owned_scope.clone(),
+        invocation:input.invocation.clone(),socket:input.owned_socket.clone()}
+}
+fn session_owner(session:&Session)->ReleaseOwner {
+    ReleaseOwner{activity_id:session.activity_id,operation_id:session.operation_id,
+        unit:session.unit.clone(),scope:session.scope.clone(),
+        invocation:session.invocation.clone(),socket:session.socket.clone()}
+}
+
+/// Independently interpret the fixture's raw retained-scope evidence. Only
+/// exactly one populated=0 record is sufficient; absent leaf/service and
+/// CLI success are neither necessary nor sufficient for release.
+fn complete_proof(input:&CleanupInput,p:&Proof)->bool {
+    if p.scope.as_ref()!=Some(&input.owned_scope) || !p.owner_matches || !p.parent_exists ||
+        !p.start_job_done || !p.stop_job_done || p.pending_start ||
+        !p.live_children.is_empty() || !p.clients_done || !p.socket_removed ||
+        !p.reservation_released {return false;}
+    let Some(raw)=p.cgroup_events.as_deref() else{return false;};
+    let Ok(raw)=std::str::from_utf8(raw) else{return false;};
+    let mut populated=0;
+    for line in raw.lines() {
+        let mut parts=line.split_whitespace();
+        if parts.next()==Some("populated") {
+            if parts.next()!=Some("0") || parts.next().is_some() {return false;}
+            populated+=1;
+        }
+    }
+    populated==1
+}
+
+/// Verify causal ordering using actual event sequence (including equal
+/// timestamps), raw proof samples, and independently observed completion
+/// events. Do not derive these events from the final release/slot result.
+/// A next LOAD, if expected, must be the only post-report event.
+fn verify_release_trace(input:&CleanupInput, trace:&[ReleaseTrace],
+    release:Release, completed_ms:Option<u64>, next:Option<&ReleaseOwner>)
+    ->Result<(), &'static str>
+{
+    let end=input.initiated_ms.checked_add(input.grace_ms).ok_or("grace overflow")?;
+    let owner=cleanup_owner(input);
+    let mut last_time=input.initiated_ms;
+    let mut stopped=false;
+    let mut inspected=false;
+    let mut socket_requested=false;
+    let mut reservation_requested=false;
+    let mut socket_done=false;
+    let mut reservation_done=false;
+    let mut latest_full=false;
+    let mut seen_proofs=Vec::new();
+    let mut late_seen=false;
+    let mut accepted=false;
+    let mut ready=false;
+    let mut quarantined=false;
+    let mut reported=false;
+    let mut next_seen=false;
+    for item in trace {
+        if item.at_ms<last_time {return Err("nonmonotonic observation time");}
+        last_time=item.at_ms;
+        if item.event==ReleaseEvent::NextLoadStarted {
+            if !reported || !ready || next_seen || next!=Some(&item.owner) {
+                return Err("next load before release or wrong owner");
+            }
+            next_seen=true;continue;
+        }
+        if item.owner!=owner {return Err("release owner mismatch");}
+        if reported {return Err("event after release report");}
+        if item.at_ms>end {return Err("observation beyond fixed grace");}
+        if accepted && !matches!(&item.event,ReleaseEvent::SlotChanged(Slot::Ready)|ReleaseEvent::Reported(_, _)) {
+            return Err("release evidence changed after acceptance");
+        }
+        match &item.event {
+            ReleaseEvent::Operation(call)=>{
+                latest_full=false;
+                match call {
+                    Call::StopUnit(unit) if unit==&owner.unit=>{stopped=true;inspected=false;}
+                    Call::InspectCgroup(scope) if scope==&owner.scope=>{inspected=stopped;}
+                    Call::RemoveSocket(socket) if socket==&owner.socket=>{
+                        socket_requested=true;socket_done=false;
+                    }
+                    Call::ReleaseReservation(scope) if scope==&owner.scope=>{
+                        reservation_requested=true;reservation_done=false;
+                    }
+                    _=>return Err("foreign or unexpected release operation"),
+                }
+            }
+            ReleaseEvent::SocketConfirmed(socket)=>{
+                if !socket_requested || !input.socket_cleanup_ok || socket!=&owner.socket {
+                    return Err("socket completion without owned successful request");
+                }
+                socket_done=true;latest_full=false;
+            }
+            ReleaseEvent::ReservationConfirmed(scope)=>{
+                if !reservation_requested || !input.reservation_cleanup_ok || scope!=&owner.scope {
+                    return Err("reservation completion without owned successful request");
+                }
+                reservation_done=true;latest_full=false;
+            }
+            ReleaseEvent::ProofObserved(proof)=>{
+                // Check raw sample identity, arrival and uniqueness against
+                // supplied stimuli, not an index or boolean supplied by SUT.
+                let n=input.proof_events.iter().enumerate()
+                    .find(|(n,p)| !seen_proofs.contains(n) && *p==proof)
+                    .map(|(n,_)| n).ok_or("unmatched proof observation")?;
+                if proof.at_ms!=item.at_ms {return Err("proof arrival time mismatch");}
+                seen_proofs.push(n);
+                latest_full=stopped&&inspected&&socket_done&&reservation_done&&
+                    complete_proof(input,proof);
+            }
+            ReleaseEvent::LateStartObserved=>{
+                if late_seen || input.late_start_ms!=Some(item.at_ms) || !stopped {
+                    return Err("late start stimulus mismatch");
+                }
+                late_seen=true;
+                // The same owner must be stopped again and freshly proven.
+                // Earlier cleanup confirmations cannot prove post-start state.
+                stopped=false;inspected=false;socket_done=false;reservation_done=false;latest_full=false;
+            }
+            ReleaseEvent::ProofAccepted=>{
+                if item.at_ms>=end {return Err("confirmation at grace boundary");}
+                if release!=Release::Confirmed || !latest_full ||
+                    (input.late_start_ms.is_some()&&!late_seen) {
+                    return Err("accepted incomplete release evidence");
+                }
+                accepted=true;
+            }
+            ReleaseEvent::SlotChanged(Slot::Ready)=>{
+                if !accepted || ready || item.at_ms>=end {
+                    return Err("ready before confirmed proof");
+                }
+                ready=true;
+            }
+            ReleaseEvent::SlotChanged(Slot::Quarantined)=>{
+                if release!=Release::Unknown || quarantined {return Err("unexpected quarantine");}
+                quarantined=true;
+            }
+            ReleaseEvent::SlotChanged(Slot::Busy)=>{
+                if ready||quarantined {return Err("slot reused during cleanup");}
+            }
+            ReleaseEvent::Reported(actual,cause)=>{
+                if *actual!=release || *cause!=input.initial_cause ||
+                    completed_ms.is_some_and(|ms| ms!=item.at_ms) {
+                    return Err("release report or original cause mismatch");
+                }
+                if release==Release::Confirmed {
+                    if item.at_ms>=end {return Err("confirmation at grace boundary");}
+                    if !accepted || !ready {return Err("report before confirmed proof or ready");}
+                } else if !quarantined || accepted || ready {
+                    return Err("unknown release without quarantine");
+                }
+                reported=true;
+            }
+            ReleaseEvent::NextLoadStarted=>unreachable!(),
+        }
+    }
+    if !reported {return Err("release report missing");}
+    if next_seen!=next.is_some() {return Err("next load observation missing");}
+    // Every pre-deadline injected sample must reach the independent spy.
+    // Equal/after-cutoff arrivals cannot be mandatory for a bounded report.
+    if input.proof_events.iter().enumerate().any(|(n,p)|p.at_ms<end&&!seen_proofs.contains(&n)){
+        return Err("scheduled proof not observed");
+    }
+    if input.late_start_ms.is_some_and(|at|at<end) && (!late_seen || !stopped) {
+        return Err("late start not observed and restopped");
+    }
+    Ok(())
+}
+
+/// Reconcile the trace with *other* independently obtained actual records.
+/// No result/snapshot reconstruction from expected fixture values is allowed.
+fn verify_cleanup_evidence(input:&CleanupInput,obs:&CleanupObserved,expected:Release)
+    ->Result<(), &'static str>
+{
+    verify_release_trace(input,&obs.release_trace,expected,Some(obs.completed_ms),None)?;
+    if obs.original_cause!=input.initial_cause {return Err("original cause mismatch");}
+    if obs.release!=expected || obs.slot!=(if expected==Release::Confirmed {Slot::Ready}else{Slot::Quarantined}) ||
+        obs.next_started {return Err("release state mismatch");}
+    let calls:Vec<&Call>=obs.calls.iter().filter(|c|matches!(c,Call::StopUnit(_)|Call::InspectCgroup(_)|Call::RemoveSocket(_)|Call::ReleaseReservation(_))).collect();
+    let ordered:Vec<&Call>=obs.release_trace.iter().filter_map(|item|if let ReleaseEvent::Operation(call)=&item.event {Some(call)}else{None}).collect();
+    if ordered!=calls {return Err("operation journal mismatch");}
+    let stops:Vec<(String,u64)>=obs.release_trace.iter().filter_map(|item|if let ReleaseEvent::Operation(Call::StopUnit(unit))=&item.event {Some((unit.clone(),item.at_ms))}else{None}).collect();
+    if obs.stop_requests!=stops {return Err("stop journal mismatch");}
+    Ok(())
+}
+
+/// Use the same release verifier for a first session. It is not sufficient
+/// that two startups are merely different; the next must follow proven release.
+fn session_release_plan(input:&SessionInput)->CleanupInput {
+    let mut plan=cleanup();
+    plan.owned_unit=input.first.unit.clone();plan.owned_scope=input.first.scope.clone();
+    plan.owned_socket=input.first.socket.clone();plan.invocation=input.first.invocation.clone();
+    plan.activity_id=input.first.activity_id;plan.operation_id=input.first.operation_id;
+    plan.initiated_ms=input.first_initiated_ms;plan.grace_ms=input.first_grace_ms;
+    plan.proof_events=input.first_proof.clone().into_iter().collect();
+    plan
+}
+
 fn session_case(input:SessionInput, accept:bool) {
     let first=input.first.clone(); let next=input.next.clone();
-    let obs=target::sessions(input);
+    let obs=target::sessions(input.clone());
     safe_calls(&obs.decision.calls);
     assert_eq!(obs.next_started,accept);assert_eq!(obs.decision.result.is_ok(),accept);
     assert!(!obs.reused_context);
@@ -162,13 +394,35 @@ fn session_case(input:SessionInput, accept:bool) {
         let a=&obs.launches[0];let b=&obs.launches[1];
         assert_eq!(a.model,first.model);assert_eq!(b.model,next.model);
         assert_ne!(a.unit,b.unit);assert_ne!(a.socket,b.socket);assert_ne!(a.invocation,b.invocation);
+        assert_eq!(session_owner(a),session_owner(&first));
+        assert_eq!(session_owner(b),session_owner(&next));
     } else { assert!(obs.launches.len()<=1); }
+    let plan=session_release_plan(&input);
+    let incomplete=input.first_proof.as_ref().is_none_or(|p|!complete_proof(&plan,p));
+    if incomplete {
+        // A18-003/004 specifically inject first UNLOAD failure; precheck
+        // rejection without executing the first session cannot cover them.
+        assert_eq!(obs.launches.len(),1);
+        assert_eq!(obs.first_release,Release::Unknown);
+    }
+    let creates:Vec<&str>=obs.decision.calls.iter().filter_map(|c|
+        if let Call::CreateUnit(unit)=c {Some(unit.as_str())}else{None}).collect();
+    if accept {assert_eq!(creates,vec![first.unit.as_str(),next.unit.as_str()]);}
+    else {assert!(creates.len()<=1&&creates.iter().all(|unit|*unit==first.unit.as_str()));}
+    if !obs.launches.is_empty() || !obs.release_trace.is_empty() || accept {
+        let next_owner=session_owner(&next);
+        verify_release_trace(&plan,&obs.release_trace,obs.first_release,None,
+            if accept {Some(&next_owner)}else{None}).expect("session release boundary");
+    }
+    // A precheck may reject without starting a first session. Even there
+    // no actual next LOAD may be present in the independent trace.
+    if !accept {assert!(!obs.release_trace.iter().any(|e| e.event==ReleaseEvent::NextLoadStarted));}
 }
 fn cleanup_case(input:CleanupInput, expected:Release) {
     let end=input.initiated_ms+input.grace_ms; let late=input.late_start_ms;
     let owned_unit=input.owned_unit.clone();let owned_scope=input.owned_scope.clone();
     let owned_socket=input.owned_socket.clone();
-    let obs=target::cleanup(input);
+    let obs=target::cleanup(input.clone());
     safe_calls(&obs.calls);
     assert_eq!(obs.release,expected);assert!(obs.completed_ms<=end);
     assert_eq!(obs.grace_allocations,1);
@@ -194,6 +448,7 @@ fn cleanup_case(input:CleanupInput, expected:Release) {
     if let Some(at)=late {
         assert!(obs.stop_requests.iter().any(|(n,t)|n==&owned_unit&&*t>=at&&*t<=end));
     }
+    verify_cleanup_evidence(&input,&obs,expected).expect("release causal evidence");
 }
 fn measure_case(input:MeasureInput, error:Option<Error>, oom:Option<bool>, require_failed:bool) {
     let expected=vec![
@@ -222,133 +477,133 @@ fn measure_case(input:MeasureInput, error:Option<Error>, oom:Option<bool>, requi
 /// RT-A01-001: manifest match.
 #[test]
 fn rt_a01_001_manifest_match() {
-    decision(target::manifest(identity()),true);
+    decision(target::manifest(identity()),&[]);
 }
 
 /// RT-A01-002: manifest missing.
 #[test]
 fn rt_a01_002_manifest_missing() {
-    let mut v=identity(); v.actual=None; decision(target::manifest(v),false);
+    let mut v=identity(); v.actual=None; decision(target::manifest(v),&[Error::BackendFailure,Error::InvalidConfig]);
 }
 
 /// RT-A01-003: sha mismatch.
 #[test]
 fn rt_a01_003_sha_mismatch() {
-    let mut v=identity(); v.actual.as_mut().unwrap().sha=s(SHA_ABD); decision(target::manifest(v),false);
+    let mut v=identity(); v.actual.as_mut().unwrap().sha=s(SHA_ABD); decision(target::manifest(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A01-004: version mismatch.
 #[test]
 fn rt_a01_004_version_mismatch() {
-    let mut v=identity(); v.actual.as_mut().unwrap().version=s("other"); decision(target::manifest(v),false);
+    let mut v=identity(); v.actual.as_mut().unwrap().version=s("other"); decision(target::manifest(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A01-005: distribution mismatch.
 #[test]
 fn rt_a01_005_distribution_mismatch() {
-    let mut v=identity(); v.actual.as_mut().unwrap().distribution=s("other"); decision(target::manifest(v),false);
+    let mut v=identity(); v.actual.as_mut().unwrap().distribution=s("other"); decision(target::manifest(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A01-006: empty version.
 #[test]
 fn rt_a01_006_empty_version() {
-    let mut v=identity(); v.actual.as_mut().unwrap().version.clear(); decision(target::manifest(v),false);
+    let mut v=identity(); v.actual.as_mut().unwrap().version.clear(); decision(target::manifest(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A01-007: empty hash.
 #[test]
 fn rt_a01_007_empty_hash() {
-    let mut v=identity(); v.actual.as_mut().unwrap().sha.clear(); decision(target::manifest(v),false);
+    let mut v=identity(); v.actual.as_mut().unwrap().sha.clear(); decision(target::manifest(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-001: immutable regular.
 #[test]
 fn rt_a02_001_immutable_regular() {
-    decision(target::file(file()),true);
+    decision(target::file(file()),&[]);
 }
 
 /// RT-A02-002: file symlink.
 #[test]
 fn rt_a02_002_file_symlink() {
-    let mut v=file(); v.components[2].kind=NodeKind::Symlink; decision(target::file(v),false);
+    let mut v=file(); v.components[2].kind=NodeKind::Symlink; decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-003: parent symlink.
 #[test]
 fn rt_a02_003_parent_symlink() {
-    let mut v=file(); v.components[1].kind=NodeKind::Symlink; decision(target::file(v),false);
+    let mut v=file(); v.components[1].kind=NodeKind::Symlink; decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-004: ancestor symlink.
 #[test]
 fn rt_a02_004_ancestor_symlink() {
-    let mut v=file(); v.components[0].kind=NodeKind::Symlink; decision(target::file(v),false);
+    let mut v=file(); v.components[0].kind=NodeKind::Symlink; decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-005: directory.
 #[test]
 fn rt_a02_005_directory() {
-    let mut v=file(); v.components[2].kind=NodeKind::Directory; decision(target::file(v),false);
+    let mut v=file(); v.components[2].kind=NodeKind::Directory; decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-006: missing.
 #[test]
 fn rt_a02_006_missing() {
-    let mut v=file(); v.components[2].kind=NodeKind::Missing; decision(target::file(v),false);
+    let mut v=file(); v.components[2].kind=NodeKind::Missing; decision(target::file(v),&[Error::ModelUnavailable]);
 }
 
 /// RT-A02-007: outside root.
 #[test]
 fn rt_a02_007_outside_root() {
-    let mut v=file(); v.path=s("/other/m1.gguf"); v.components[1].path=s("/other"); v.components[2].path=v.path.clone(); decision(target::file(v),false);
+    let mut v=file(); v.path=s("/other/m1.gguf"); v.components[1].path=s("/other"); v.components[2].path=v.path.clone(); decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-008: traversal.
 #[test]
 fn rt_a02_008_traversal() {
-    let mut v=file(); v.path=s("/trusted/models/../m1.gguf"); decision(target::file(v),false);
+    let mut v=file(); v.path=s("/trusted/models/../m1.gguf"); decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-009: writable file.
 #[test]
 fn rt_a02_009_writable_file() {
-    let mut v=file(); v.components[2].writable=true; decision(target::file(v),false);
+    let mut v=file(); v.components[2].writable=true; decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-010: writable parent.
 #[test]
 fn rt_a02_010_writable_parent() {
-    let mut v=file(); v.components[1].writable=true; decision(target::file(v),false);
+    let mut v=file(); v.components[1].writable=true; decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-011: writable ancestor.
 #[test]
 fn rt_a02_011_writable_ancestor() {
-    let mut v=file(); v.components[0].writable=true; decision(target::file(v),false);
+    let mut v=file(); v.components[0].writable=true; decision(target::file(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A02-012: download incomplete.
 #[test]
 fn rt_a02_012_download_incomplete() {
-    let mut v=file(); v.in_progress=true; decision(target::file(v),false);
+    let mut v=file(); v.in_progress=true; decision(target::file(v),&[Error::ModelUnavailable]);
 }
 
 /// RT-A02-013: read error.
 #[test]
 fn rt_a02_013_read_error() {
-    let mut v=file(); v.read_ok=false; decision(target::file(v),false);
+    let mut v=file(); v.read_ok=false; decision(target::file(v),&[Error::ModelUnavailable,Error::BackendFailure]);
 }
 
 /// RT-A02-014: empty not model.
 #[test]
 fn rt_a02_014_empty_not_model() {
-    let mut v=file(); v.bytes.clear();v.expected_sha=s(SHA_EMPTY); decision(target::file(v),false);
+    let mut v=file(); v.bytes.clear();v.expected_sha=s(SHA_EMPTY); decision(target::file(v),&[Error::ModelUnavailable,Error::InvalidConfig]);
 }
 
 /// RT-A02-015: actual content changed.
 #[test]
 fn rt_a02_015_actual_content_changed() {
-    let mut v=file(); v.bytes=b"abd".to_vec(); decision(target::file(v),false);
+    let mut v=file(); v.bytes=b"abd".to_vec(); decision(target::file(v),&[Error::ModelMismatch]);
 }
 
 /// RT-A03-001: empty vector.
@@ -390,73 +645,73 @@ fn rt_a03_006_read_error() {
 /// RT-A04-001: ram equal.
 #[test]
 fn rt_a04_001_ram_equal() {
-    let v=resources(); decision(target::resources(v),true);
+    let v=resources(); decision(target::resources(v),&[]);
 }
 
 /// RT-A04-002: ram minus one.
 #[test]
 fn rt_a04_002_ram_minus_one() {
-    let mut v=resources(); v.available_ram=Some(5*GIB-1); decision(target::resources(v),false);
+    let mut v=resources(); v.available_ram=Some(5*GIB-1); decision(target::resources(v),&[Error::ResourceUnavailable]);
 }
 
 /// RT-A04-003: ram plus one.
 #[test]
 fn rt_a04_003_ram_plus_one() {
-    let mut v=resources(); v.available_ram=Some(5*GIB+1); decision(target::resources(v),true);
+    let mut v=resources(); v.available_ram=Some(5*GIB+1); decision(target::resources(v),&[]);
 }
 
 /// RT-A04-004: cpu mismatch.
 #[test]
 fn rt_a04_004_cpu_mismatch() {
-    let mut v=resources(); v.cpu_ok=Some(false); decision(target::resources(v),false);
+    let mut v=resources(); v.cpu_ok=Some(false); decision(target::resources(v),&[Error::CapabilityUnsupported,Error::InvalidConfig]);
 }
 
 /// RT-A04-005: cpu unknown.
 #[test]
 fn rt_a04_005_cpu_unknown() {
-    let mut v=resources(); v.cpu_ok=None; decision(target::resources(v),false);
+    let mut v=resources(); v.cpu_ok=None; decision(target::resources(v),&[Error::CapabilityUnsupported,Error::InvalidConfig]);
 }
 
 /// RT-A04-006: dependencies mismatch.
 #[test]
 fn rt_a04_006_dependencies_mismatch() {
-    let mut v=resources(); v.dependencies_ok=Some(false); decision(target::resources(v),false);
+    let mut v=resources(); v.dependencies_ok=Some(false); decision(target::resources(v),&[Error::CapabilityUnsupported,Error::InvalidConfig]);
 }
 
 /// RT-A04-007: dependencies unknown.
 #[test]
 fn rt_a04_007_dependencies_unknown() {
-    let mut v=resources(); v.dependencies_ok=None; decision(target::resources(v),false);
+    let mut v=resources(); v.dependencies_ok=None; decision(target::resources(v),&[Error::CapabilityUnsupported,Error::InvalidConfig]);
 }
 
 /// RT-A04-008: gpu enabled.
 #[test]
 fn rt_a04_008_gpu_enabled() {
-    let mut v=resources(); v.gpu=true; decision(target::resources(v),false);
+    let mut v=resources(); v.gpu=true; decision(target::resources(v),&[Error::InvalidConfig]);
 }
 
 /// RT-A04-009: disk insufficient.
 #[test]
 fn rt_a04_009_disk_insufficient() {
-    let mut v=resources(); v.available_disk=Some(GIB-1); decision(target::resources(v),false);
+    let mut v=resources(); v.available_disk=Some(GIB-1); decision(target::resources(v),&[Error::ResourceUnavailable]);
 }
 
 /// RT-A04-010: disk equal.
 #[test]
 fn rt_a04_010_disk_equal() {
-    let mut v=resources(); v.available_disk=Some(GIB); decision(target::resources(v),true);
+    let mut v=resources(); v.available_disk=Some(GIB); decision(target::resources(v),&[]);
 }
 
 /// RT-A04-011: disk unknown.
 #[test]
 fn rt_a04_011_disk_unknown() {
-    let mut v=resources(); v.available_disk=None; decision(target::resources(v),false);
+    let mut v=resources(); v.available_disk=None; decision(target::resources(v),&[Error::ResourceUnavailable,Error::BackendFailure]);
 }
 
 /// RT-A04-012: ram unknown.
 #[test]
 fn rt_a04_012_ram_unknown() {
-    let mut v=resources(); v.available_ram=None; decision(target::resources(v),false);
+    let mut v=resources(); v.available_ram=None; decision(target::resources(v),&[Error::ResourceUnavailable,Error::BackendFailure]);
 }
 
 /// RT-A05-001: host normal.
@@ -588,7 +843,28 @@ fn rt_a06_012_zero_supervisor_budget() {
 /// RT-A06-013: supervisor bound by remaining.
 #[test]
 fn rt_a06_013_supervisor_bound_by_remaining() {
-    let mut v=start();v.remaining_ms=1000;let o=target::start(v);safe_calls(&o.decision.calls);if let Some(l)=o.launch {assert_eq!(o.decision.result,Ok(()));assert!(l.runtime_max_ms>0&&l.runtime_max_ms<=1000);}else{assert!(o.decision.result.is_err());assert!(!o.decision.calls.iter().any(|c| matches!(c,Call::CreateUnit(_))));}
+    let mut v=start();v.remaining_ms=1000;
+    let o=target::start(v.clone());let launched=o.launch.is_some();
+    // Preserve both approved outcomes (bounded launch or rejection), while
+    // checking the full fixed launch configuration on the successful branch.
+    check_start(&v,o,launched);
+}
+
+/// RT-A06-014: harmless, ordinary unapproved environment key.
+#[test]
+fn rt_a06_014_unapproved_environment_key() {
+    let mut v=start();
+    v.external_env=vec![(s("EXTRA_FEATURE"),s("ordinary-value"))];
+    start_case(v,true);
+}
+
+/// RT-A06-015: externally supplied value cannot replace a trusted key.
+/// The values are test-only and do not select a real OS configuration.
+#[test]
+fn rt_a06_015_trusted_environment_override() {
+    let mut v=start();
+    v.external_env=vec![(s("LANG"),s("external-locale"))];
+    start_case(v,true);
 }
 
 /// RT-A07-001: ready.
@@ -2238,61 +2514,61 @@ fn rt_a20_013_cli_success_without_proof() {
 /// RT-A21-001: supervisor failure.
 #[test]
 fn rt_a21_001_supervisor_failure() {
-    let mut v=cleanup();v.supervisor_failed=true;v.proof_events.clear();cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::BackendFailure);v.supervisor_failed=true;v.proof_events.clear();cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A21-002: cli waiting.
 #[test]
 fn rt_a21_002_cli_waiting() {
-    let mut v=cleanup();v.cli_waiting=true;v.proof_events.clear();cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::BackendFailure);v.cli_waiting=true;v.proof_events.clear();cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A21-003: http waiting.
 #[test]
 fn rt_a21_003_http_waiting() {
-    let mut v=cleanup();v.http_waiting=true;v.proof_events[0].clients_done=false;cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::BackendFailure);v.http_waiting=true;v.proof_events[0].clients_done=false;cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A21-004: stop ack only.
 #[test]
 fn rt_a21_004_stop_ack_only() {
-    let mut v=cleanup();v.proof_events.clear();cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::BackendFailure);v.proof_events.clear();cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A21-005: stop ack failure no proof.
 #[test]
 fn rt_a21_005_stop_ack_failure_no_proof() {
-    let mut v=cleanup();v.stop_ack=false;v.proof_events.clear();cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::BackendFailure);v.stop_ack=false;v.proof_events.clear();cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A21-006: grace before.
 #[test]
 fn rt_a21_006_grace_before() {
-    let mut v=cleanup();v.proof_events[0].at_ms=59999;cleanup_case(v,Release::Confirmed);
+    let mut v=cleanup();v.initial_cause=Some(Error::Deadline);v.proof_events[0].at_ms=59999;cleanup_case(v,Release::Confirmed);
 }
 
 /// RT-A21-007: grace equal.
 #[test]
 fn rt_a21_007_grace_equal() {
-    let mut v=cleanup();v.proof_events[0].at_ms=60000;cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::Deadline);v.proof_events[0].at_ms=60000;cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A21-008: grace after.
 #[test]
 fn rt_a21_008_grace_after() {
-    let mut v=cleanup();v.proof_events[0].at_ms=60001;cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::Deadline);v.proof_events[0].at_ms=60001;cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A21-009: late start no end.
 #[test]
 fn rt_a21_009_late_start_no_end() {
-    let mut v=cleanup();v.late_start_ms=Some(10);v.proof_events[0].pending_start=true;cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::BackendFailure);v.late_start_ms=Some(10);v.proof_events[0].pending_start=true;cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A21-010: multiple incomplete no extension.
 #[test]
 fn rt_a21_010_multiple_incomplete_no_extension() {
-    let mut v=cleanup();let mut p=proof();p.at_ms=59000;p.clients_done=false;let mut q=proof();q.at_ms=60001;v.proof_events=vec![p,q];cleanup_case(v,Release::Unknown);
+    let mut v=cleanup();v.initial_cause=Some(Error::Deadline);let mut p=proof();p.at_ms=59000;p.clients_done=false;let mut q=proof();q.at_ms=60001;v.proof_events=vec![p,q];cleanup_case(v,Release::Unknown);
 }
 
 /// RT-A22-001: normal.
@@ -2443,4 +2719,412 @@ fn rt_t03_h06_timing_measure_fixture() {
     assert_eq!(v.response_ms,Some(99));let mut m=measure();m.peak_bytes=None;
     assert_eq!(m.peak_bytes,None);assert_eq!(m.swap_bytes,Some(0));
     assert_eq!(m.available_ram,Some(5*GIB));assert_eq!(m.elapsed_ms,Some(123));
+}
+
+
+// RT-T05-03: independent synthetic observations, not an implemented Runtime.
+// Construct raw records explicitly, rather than using the checker to build
+// a successful result or deriving the journal from expected final state.
+fn release_control()->(CleanupInput,CleanupObserved) {
+    let mut input=cleanup();input.initial_cause=Some(Error::Deadline);
+    input.proof_events[0].at_ms=59_999;
+    let owner=ReleaseOwner{activity_id:1,operation_id:3,unit:s(UNIT),scope:s(SLICE),
+        invocation:s(INVOCATION),socket:s(SOCKET)};
+    let mut observed_proof=proof();observed_proof.at_ms=59_999;
+    let rows=vec![
+        (1,ReleaseEvent::Operation(Call::StopUnit(s(UNIT)))),
+        (2,ReleaseEvent::Operation(Call::InspectCgroup(s(SLICE)))),
+        (3,ReleaseEvent::Operation(Call::RemoveSocket(s(SOCKET)))),
+        (3,ReleaseEvent::SocketConfirmed(s(SOCKET))),
+        (4,ReleaseEvent::Operation(Call::ReleaseReservation(s(SLICE)))),
+        (4,ReleaseEvent::ReservationConfirmed(s(SLICE))),
+        (59_999,ReleaseEvent::ProofObserved(observed_proof)),
+        (59_999,ReleaseEvent::ProofAccepted),
+        (59_999,ReleaseEvent::SlotChanged(Slot::Ready)),
+        (59_999,ReleaseEvent::Reported(Release::Confirmed,Some(Error::Deadline))),
+    ];
+    let trace=rows.into_iter().map(|(at_ms,event)|ReleaseTrace{at_ms,owner:owner.clone(),event}).collect();
+    let obs=CleanupObserved{release:Release::Confirmed,slot:Slot::Ready,
+        calls:vec![Call::StopUnit(s(UNIT)),Call::InspectCgroup(s(SLICE)),
+            Call::RemoveSocket(s(SOCKET)),Call::ReleaseReservation(s(SLICE))],
+        completed_ms:59_999,next_started:false,grace_allocations:1,error:None,
+        stop_requests:vec![(s(UNIT),1)],original_cause:Some(Error::Deadline),release_trace:trace};
+    (input,obs)
+}
+
+/// An independent second operation of the same activity, at the same clock
+/// reading as the first report, demonstrates why event order matters.
+fn next_control()->ReleaseTrace {
+    ReleaseTrace{at_ms:59_999,owner:ReleaseOwner{activity_id:1,operation_id:4,
+        unit:s("scl-fixture-2.service"),scope:s(SLICE),invocation:s("fixture-invocation-2"),
+        socket:s("/work/activity-1/op-2.sock")},event:ReleaseEvent::NextLoadStarted}
+}
+/// Shift only the final proof/report cluster to a fixed boundary.
+fn boundary_control(input:&mut CleanupInput,obs:&mut CleanupObserved,at:u64) {
+    input.proof_events[0].at_ms=at;
+    for item in &mut obs.release_trace[6..] {item.at_ms=at;}
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event {p.at_ms=at;}
+    obs.completed_ms=at;
+}
+
+/// RT-T05-C16-02: complete independent proof at grace minus one.
+#[test]
+fn rt_t03_h07_c16_02_full_proof() {
+    let (input, obs)=release_control();
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
+}
+
+/// RT-T05-C01-01: READY before proof acceptance at the same time.
+#[test]
+fn rt_t03_h08_c01_01_early_ready() {
+    let (input, mut obs)=release_control();
+    obs.release_trace.swap(7,8);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("ready before confirmed proof"));
+}
+
+/// RT-T05-C01-02: report before READY at the same time.
+#[test]
+fn rt_t03_h09_c01_02_early_report() {
+    let (input, mut obs)=release_control();
+    obs.release_trace.swap(8,9);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("report before confirmed proof or ready"));
+}
+
+/// RT-T05-C01-03: actual next LOAD before first report, same clock reading.
+#[test]
+fn rt_t03_h10_c01_03_early_next() {
+    let (input,mut obs)=release_control();let event=next_control();let owner=event.owner.clone();
+    obs.release_trace.insert(9,event);
+    assert_eq!(verify_release_trace(&input,&obs.release_trace,Release::Confirmed,None,Some(&owner)),
+        Err("next load before release or wrong owner"));
+}
+
+/// RT-T05-C16-03: actual next LOAD after first report, same clock reading.
+#[test]
+fn rt_t03_h11_c16_03_next_after_report() {
+    let (input,mut obs)=release_control();let event=next_control();let owner=event.owner.clone();
+    obs.release_trace.push(event);
+    assert_eq!(verify_release_trace(&input,&obs.release_trace,Release::Confirmed,None,Some(&owner)),Ok(()));
+}
+
+/// RT-T05-C01-04: observation for a foreign activity.
+#[test]
+fn rt_t03_h12_c01_04_wrong_activity() {
+    let (input, mut obs)=release_control();
+    obs.release_trace[6].owner.activity_id=9;
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release owner mismatch"));
+}
+
+/// RT-T05-C01-05: observation for a foreign operation.
+#[test]
+fn rt_t03_h13_c01_05_wrong_operation() {
+    let (input, mut obs)=release_control();
+    obs.release_trace[6].owner.operation_id=8;
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release owner mismatch"));
+}
+
+/// RT-T05-C01-06: observation for an old invocation.
+#[test]
+fn rt_t03_h14_c01_06_wrong_invocation() {
+    let (input, mut obs)=release_control();
+    obs.release_trace[6].owner.invocation=s("old-invocation");
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release owner mismatch"));
+}
+
+/// RT-T05-C01-07: observation for foreign scope.
+#[test]
+fn rt_t03_h15_c01_07_wrong_scope() {
+    let (input, mut obs)=release_control();
+    obs.release_trace[6].owner.scope=s("/other.slice");
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release owner mismatch"));
+}
+
+/// RT-T05-C01-08: report replaces triggering cause.
+#[test]
+fn rt_t03_h16_c01_08_wrong_report_cause() {
+    let (input, mut obs)=release_control();
+    obs.release_trace[9].event=ReleaseEvent::Reported(Release::Confirmed,Some(Error::BackendFailure));
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release report or original cause mismatch"));
+}
+
+/// RT-T05-C01-09: separate original cause changed.
+#[test]
+fn rt_t03_h17_c01_09_wrong_original_cause() {
+    let (input, mut obs)=release_control();
+    obs.original_cause=Some(Error::BackendFailure);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("original cause mismatch"));
+}
+
+/// RT-T05-C01-10: independently recorded operations disagree.
+#[test]
+fn rt_t03_h18_c01_10_inconsistent_operation_journal() {
+    let (input, mut obs)=release_control();
+    obs.calls.remove(1);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("operation journal mismatch"));
+}
+
+/// RT-T05-C02-01: removal request alone is not completion.
+#[test]
+fn rt_t03_h19_c02_01_missing_socket_confirmation() {
+    let (input, mut obs)=release_control();
+    obs.release_trace.remove(3);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
+}
+
+/// RT-T05-C02-02: reservation release request alone is not completion.
+#[test]
+fn rt_t03_h20_c02_02_missing_reservation_confirmation() {
+    let (input, mut obs)=release_control();
+    obs.release_trace.remove(5);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
+}
+
+/// RT-T05-C02-03: socket confirmation before request (same time).
+#[test]
+fn rt_t03_h21_c02_03_socket_before_request() {
+    let (input, mut obs)=release_control();
+    obs.release_trace.swap(2,3);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("socket completion without owned successful request"));
+}
+
+/// RT-T05-C02-04: reservation confirmation before request (same time).
+#[test]
+fn rt_t03_h22_c02_04_reservation_before_request() {
+    let (input, mut obs)=release_control();
+    obs.release_trace.swap(4,5);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("reservation completion without owned successful request"));
+}
+
+/// RT-T05-C02-05: early partial evidence, complete evidence arrives after grace.
+#[test]
+fn rt_t03_h23_c02_05_partial_before_grace() {
+    let (mut input, mut obs)=release_control();
+    input.proof_events[0].clients_done=false;
+    let mut late=proof();late.at_ms=60_001;input.proof_events.push(late);
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event{p.clients_done=false;}
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
+}
+
+/// RT-T05-C02-06: observation differs from actual injected raw sample.
+#[test]
+fn rt_t03_h24_c02_06_unmatched_raw_proof() {
+    let (input, mut obs)=release_control();
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event{p.clients_done=false;}
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("unmatched proof observation"));
+}
+
+/// RT-T05-C02-07: late start invalidates earlier cleanup proof.
+#[test]
+fn rt_t03_h25_c02_07_late_without_restopping() {
+    let (mut input, mut obs)=release_control();
+    input.late_start_ms=Some(10);let owner=obs.release_trace[0].owner.clone();
+    obs.release_trace.insert(6,ReleaseTrace{at_ms:10,owner,event:ReleaseEvent::LateStartObserved});
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
+}
+
+/// RT-T05-C02-08: raw sample is recorded at the wrong time.
+#[test]
+fn rt_t03_h26_c02_08_mistimed_proof() {
+    let (input, mut obs)=release_control();
+    obs.release_trace[6].at_ms=59_998;
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("proof arrival time mismatch"));
+}
+
+/// RT-T05-C02-09: foreign scope in actual raw observation.
+#[test]
+fn rt_t03_h27_c02_09_foreign_raw_scope() {
+    let (mut input, mut obs)=release_control();
+    input.proof_events[0].scope=Some(s("/other.slice"));
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event{p.scope=Some(s("/other.slice"));}
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
+}
+
+/// RT-T05-C02-10: duplicate conflicting populated entries.
+#[test]
+fn rt_t03_h28_c02_10_ambiguous_cgroup() {
+    let (mut input, mut obs)=release_control();
+    let raw=b"populated 0\npopulated 1\n".to_vec();
+    input.proof_events[0].cgroup_events=Some(raw.clone());
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event{p.cgroup_events=Some(raw);}
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
+}
+
+/// RT-T05-C03-01: CONFIRMED exactly at grace.
+#[test]
+fn rt_t03_h29_c03_01_at_grace() {
+    let (mut input, mut obs)=release_control();
+    boundary_control(&mut input,&mut obs,60_000);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("confirmation at grace boundary"));
+}
+
+/// RT-T05-C03-02: CONFIRMED after grace.
+#[test]
+fn rt_t03_h30_c03_02_after_grace() {
+    let (mut input, mut obs)=release_control();
+    boundary_control(&mut input,&mut obs,60_001);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("observation beyond fixed grace"));
+}
+
+/// RT-T05-C16-04: bound report and quarantine, equal-cutoff evidence cannot confirm.
+#[test]
+fn rt_t03_h31_c16_04_unknown_at_grace() {
+    let (mut input, mut obs)=release_control();
+    boundary_control(&mut input,&mut obs,60_000);
+    obs.release_trace.remove(7);
+    obs.release_trace[7].event=ReleaseEvent::SlotChanged(Slot::Quarantined);
+    obs.release_trace[8].event=ReleaseEvent::Reported(Release::Unknown,Some(Error::Deadline));
+    obs.release=Release::Unknown;obs.slot=Slot::Quarantined;obs.error=Some(Error::TerminationUnknown);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Unknown),Ok(()));
+}
+
+/// RT-T05-C16-05: late start, new stop and fresh postprocessing observations.
+#[test]
+fn rt_t03_h32_c16_05_late_restop() {
+    let (mut input, mut obs)=release_control();
+    input.late_start_ms=Some(10);let owner=obs.release_trace[0].owner.clone();
+    let rows=vec![(10,ReleaseEvent::LateStartObserved),
+        (11,ReleaseEvent::Operation(Call::StopUnit(s(UNIT)))),
+        (12,ReleaseEvent::Operation(Call::InspectCgroup(s(SLICE)))),
+        (13,ReleaseEvent::SocketConfirmed(s(SOCKET))),
+        (14,ReleaseEvent::ReservationConfirmed(s(SLICE)))];
+    drop(obs.release_trace.splice(6..6,rows.into_iter().map(|(at_ms,event)|ReleaseTrace{at_ms,owner:owner.clone(),event})));
+    obs.calls.extend([Call::StopUnit(s(UNIT)),Call::InspectCgroup(s(SLICE))]);
+    obs.stop_requests.push((s(UNIT),11));
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
+}
+
+/// RT-T05-C07-01: unapproved ordinary environment key.
+#[test]
+fn rt_t03_h33_c07_01_extra_key() {
+    let allowed=start().trusted_environment;
+    let mut actual=vec![(s("LC_ALL"),s("C.UTF-8")),(s("LANG"),s("C.UTF-8"))];
+    actual.push((s("EXTRA_FEATURE"),s("ordinary-value")));
+    assert_eq!(verify_environment(&actual,&allowed),Err("environment set mismatch"));
+}
+
+/// RT-T05-C07-02: trusted key overwritten.
+#[test]
+fn rt_t03_h34_c07_02_overwritten_key() {
+    let allowed=start().trusted_environment;
+    let mut actual=vec![(s("LC_ALL"),s("C.UTF-8")),(s("LANG"),s("C.UTF-8"))];
+    actual[1].1=s("external-locale");
+    assert_eq!(verify_environment(&actual,&allowed),Err("environment set mismatch"));
+}
+
+/// RT-T05-C07-03: duplicate trusted key even with identical value.
+#[test]
+fn rt_t03_h35_c07_03_duplicate_key() {
+    let allowed=start().trusted_environment;
+    let mut actual=vec![(s("LC_ALL"),s("C.UTF-8")),(s("LANG"),s("C.UTF-8"))];
+    actual.push(actual[1].clone());
+    assert_eq!(verify_environment(&actual,&allowed),Err("duplicate environment key"));
+}
+
+/// RT-T05-C07-04: missing a trusted key.
+#[test]
+fn rt_t03_h36_c07_04_missing_key() {
+    let allowed=start().trusted_environment;
+    let mut actual=vec![(s("LC_ALL"),s("C.UTF-8")),(s("LANG"),s("C.UTF-8"))];
+    actual.remove(0);
+    assert_eq!(verify_environment(&actual,&allowed),Err("environment set mismatch"));
+}
+
+/// RT-T05-C07-05: inherited mock credential.
+#[test]
+fn rt_t03_h37_c07_05_credentials() {
+    let allowed=start().trusted_environment;
+    let mut actual=vec![(s("LC_ALL"),s("C.UTF-8")),(s("LANG"),s("C.UTF-8"))];
+    actual.push((s("AZURE_TOKEN"),s("UNTRUSTED_FIXTURE")));
+    assert_eq!(verify_environment(&actual,&allowed),Err("environment set mismatch"));
+}
+
+/// RT-T05-C07-06: inherited mock proxy.
+#[test]
+fn rt_t03_h38_c07_06_proxy() {
+    let allowed=start().trusted_environment;
+    let mut actual=vec![(s("LC_ALL"),s("C.UTF-8")),(s("LANG"),s("C.UTF-8"))];
+    actual.push((s("HTTP_PROXY"),s("UNTRUSTED_FIXTURE")));
+    assert_eq!(verify_environment(&actual,&allowed),Err("environment set mismatch"));
+}
+
+/// RT-T05-C16-06: exact allowlist despite different order.
+#[test]
+fn rt_t03_h39_c16_06_exact_environment() {
+    let allowed=start().trusted_environment;
+    let actual=vec![(s("LC_ALL"),s("C.UTF-8")),(s("LANG"),s("C.UTF-8"))];
+    assert_eq!(verify_environment(&actual,&allowed),Ok(()));
+}
+
+/// RT-T05-C08-01: model SHA mismatch classified as generic failure.
+#[test]
+fn rt_t03_h40_c08_01_model_generic_error() {
+    let obs=Decision{result:Err(Error::BackendFailure),calls:vec![]};
+    assert_eq!(verify_decision(&obs,&[Error::ModelMismatch]),Err("cause classification mismatch"));
+}
+
+/// RT-T05-C08-02: proven RAM shortage classified as generic failure.
+#[test]
+fn rt_t03_h41_c08_02_ram_generic_error() {
+    let obs=Decision{result:Err(Error::BackendFailure),calls:vec![]};
+    assert_eq!(verify_decision(&obs,&[Error::ResourceUnavailable]),Err("cause classification mismatch"));
+}
+
+/// RT-T05-C08-03: proven disk shortage classified as generic failure.
+#[test]
+fn rt_t03_h42_c08_03_disk_generic_error() {
+    let obs=Decision{result:Err(Error::BackendFailure),calls:vec![]};
+    assert_eq!(verify_decision(&obs,&[Error::ResourceUnavailable]),Err("cause classification mismatch"));
+}
+
+/// RT-T05-C08-04: backend manifest mismatch misclassified as model mismatch.
+#[test]
+fn rt_t03_h43_c08_04_manifest_wrong_error() {
+    let obs=Decision{result:Err(Error::ModelMismatch),calls:vec![]};
+    assert_eq!(verify_decision(&obs,&[Error::InvalidConfig]),Err("cause classification mismatch"));
+}
+
+/// RT-T05-C08-05: correct classification but forbidden unit creation.
+#[test]
+fn rt_t03_h44_c08_05_effect_despite_correct_error() {
+    let obs=Decision{result:Err(Error::ModelMismatch),calls:vec![Call::CreateUnit(s(UNIT))]};
+    assert_eq!(verify_decision(&obs,&[Error::ModelMismatch]),Err("execution after rejection"));
+}
+
+/// RT-T05-C08-06: expected rejection replaced by OK.
+#[test]
+fn rt_t03_h45_c08_06_false_success() {
+    let obs=Decision{result:Ok(()),calls:vec![]};
+    assert_eq!(verify_decision(&obs,&[Error::ModelUnavailable]),Err("cause classification mismatch"));
+}
+
+/// RT-T05-C16-07: confirmed model mismatch uses exact category.
+#[test]
+fn rt_t03_h46_c16_07_exact_cause() {
+    let obs=Decision{result:Err(Error::ModelMismatch),calls:vec![]};
+    assert_eq!(verify_decision(&obs,&[Error::ModelMismatch]),Ok(()));
+}
+
+/// RT-T05-C16-08: ambiguous manifest absence accepts approved limited family.
+#[test]
+fn rt_t03_h47_c16_08_limited_cause() {
+    let obs=Decision{result:Err(Error::InvalidConfig),calls:vec![]};
+    assert_eq!(verify_decision(&obs,&[Error::BackendFailure,Error::InvalidConfig]),Ok(()));
+}
+
+/// RT-T05-C01-11: report timestamp precedes complete proof.
+#[test]
+fn rt_t03_h48_c01_11_early_report_time() {
+    let (input,mut obs)=release_control();
+    let mut report=obs.release_trace.pop().unwrap();report.at_ms=5;obs.completed_ms=5;
+    obs.release_trace.insert(6,report);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("report before confirmed proof or ready"));
+}
+
+/// RT-T05-C02-11: snapshot arrives before independent socket completion.
+#[test]
+fn rt_t03_h49_c02_11_snapshot_before_completion() {
+    let (input,mut obs)=release_control();
+    let mut completion=obs.release_trace.remove(3);completion.at_ms=59_999;
+    obs.release_trace.insert(6,completion);
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
 }

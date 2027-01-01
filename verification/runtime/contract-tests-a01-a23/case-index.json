@@ -310,6 +310,16 @@
     "name": "rt_a06_013_supervisor_bound_by_remaining"
   },
   {
+    "id": "RT-A06-014",
+    "family": "A06",
+    "name": "rt_a06_014_unapproved_environment_key"
+  },
+  {
+    "id": "RT-A06-015",
+    "family": "A06",
+    "name": "rt_a06_015_trusted_environment_override"
+  },
+  {
     "id": "RT-A07-001",
     "family": "A07",
     "name": "rt_a07_001_ready"
