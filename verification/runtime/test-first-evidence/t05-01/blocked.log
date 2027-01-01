@@ -1,0 +1,1066 @@
+warning: unused variable: `raw`
+   --> tests/runtime_u01_u08.rs:473:17
+    |
+473 |     model_case(|raw| {}, &[]);
+    |                 ^^^ help: if this is intentional, prefix it with an underscore: `_raw`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `InvalidInput`, `Busy`, and `TerminationUnknown` are never constructed
+   --> tests/support/mod.rs:125:5
+    |
+124 | pub enum Fault {
+    |          ----- variants in this enum
+125 |     InvalidInput, InvalidConfig, NotFound, ModelUnavailable, CapabilityUnsupported,
+    |     ^^^^^^^^^^^^
+126 |     LimitExceeded, InvalidOutput, Busy, TerminationUnknown,
+    |                                   ^^^^  ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `Fault` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Unknown` is never constructed
+   --> tests/support/mod.rs:130:47
+    |
+130 | pub enum Outcome { Success, Failed, Rejected, Unknown }
+    |          ------- variant in this enum         ^^^^^^^
+    |
+    = note: `Outcome` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variant `Unknown` is never constructed
+   --> tests/support/mod.rs:132:43
+    |
+132 | pub enum Release { Confirmed, NotStarted, Unknown }
+    |          ------- variant in this enum     ^^^^^^^
+    |
+    = note: `Release` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `scope`, `kind`, and `last` are never read
+   --> tests/support/mod.rs:177:12
+    |
+177 |     Seed { scope: Scope, kind: IdKind, last: u64 },
+    |     ----   ^^^^^         ^^^^          ^^^^
+    |     |
+    |     fields in this variant
+    |
+    = note: `Allocate` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `scope` and `kind` are never read
+   --> tests/support/mod.rs:178:12
+    |
+178 |     Next { scope: Scope, kind: IdKind },
+    |     ----   ^^^^^         ^^^^
+    |     |
+    |     fields in this variant
+    |
+    = note: `Allocate` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `scl-runtime-contract-tests` (test "runtime_u01_u08") generated 6 warnings (run `cargo fix --test "runtime_u01_u08" -p scl-runtime-contract-tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/runtime_u01_u08.rs (/home/runner/work/_temp/scl-t01-target/debug/build/scl-runtime-contract-tests/7d326f60736cebf5/out/runtime_u01_u08-7d326f60736cebf5)
+
+running 142 tests
+test rt_u01_001_expert_length_1 ... FAILED
+test rt_u01_002_expert_length_64 ... FAILED
+test rt_u01_003_expert_empty ... FAILED
+test rt_u01_004_expert_length_65 ... FAILED
+test rt_u01_005_expert_space ... FAILED
+test rt_u01_006_expert_tab ... FAILED
+test rt_u01_007_expert_invalid_symbol ... FAILED
+test rt_u01_008_expert_non_ascii ... FAILED
+test rt_u01_009_expert_valid_punctuation ... FAILED
+test rt_u01_010_expert_duplicates ... FAILED
+test rt_u01_011_expert_case_sensitive ... FAILED
+test rt_u01_012_model_length_1 ... FAILED
+test rt_u01_013_model_length_64 ... FAILED
+test rt_u01_014_model_empty ... FAILED
+test rt_u01_015_model_length_65 ... FAILED
+test rt_u01_016_model_space ... FAILED
+test rt_u01_017_model_tab ... FAILED
+test rt_u01_018_model_invalid_symbol ... FAILED
+test rt_u01_019_model_non_ascii ... FAILED
+test rt_u01_020_model_valid_punctuation ... FAILED
+test rt_u01_021_model_duplicates ... FAILED
+test rt_u01_022_model_case_sensitive ... FAILED
+test rt_u01_023_backend_length_1 ... FAILED
+test rt_u01_024_backend_length_64 ... FAILED
+test rt_u01_025_backend_empty ... FAILED
+test rt_u01_026_backend_length_65 ... FAILED
+test rt_u01_027_backend_space ... FAILED
+test rt_u01_028_backend_tab ... FAILED
+test rt_u01_029_backend_invalid_symbol ... FAILED
+test rt_u01_030_backend_non_ascii ... FAILED
+test rt_u01_031_backend_valid_punctuation ... FAILED
+test rt_u01_032_backend_duplicates ... FAILED
+test rt_u01_033_backend_case_sensitive ... FAILED
+test rt_u02_001_generate ... FAILED
+test rt_u02_002_evaluate ... FAILED
+test rt_u02_003_both ... FAILED
+test rt_u02_004_empty ... FAILED
+test rt_u02_005_unknown ... FAILED
+test rt_u02_006_known_and_unknown ... FAILED
+test rt_u02_007_unregistered_model ... FAILED
+test rt_u03_001_valid ... FAILED
+test rt_u03_002_missing_model ... FAILED
+test rt_u03_003_invalid_model_id ... FAILED
+test rt_u03_004_unavailable ... FAILED
+test rt_u03_005_forbidden ... FAILED
+test rt_u03_006_unknown_backend ... FAILED
+test rt_u03_007_no_text_capability ... FAILED
+test rt_u03_008_no_isolation_capability ... FAILED
+test rt_u03_009_no_version ... FAILED
+test rt_u04_001_s1_valid ... FAILED
+test rt_u04_002_s2_valid ... FAILED
+test rt_u04_003_s3_valid ... FAILED
+test rt_u04_004_s2_different_id ... FAILED
+test rt_u04_005_s3_same_model_id ... FAILED
+test rt_u04_006_s3_same_physical_fingerprint ... FAILED
+test rt_u04_007_same_expert_id ... FAILED
+test rt_u04_008_missing_route ... FAILED
+test rt_u04_009_reverse_route ... FAILED
+test rt_u04_010_wrong_route_kind ... FAILED
+test rt_u04_011_missing_reviewer ... FAILED
+test rt_u05_001_activity_starts_at_one_and_increments ... FAILED
+test rt_u05_002_activity_maximum_and_exhaustion ... FAILED
+test rt_u05_003_activity_separate_execution ... FAILED
+test rt_u05_004_request_starts_at_one_and_increments ... FAILED
+test rt_u05_005_request_maximum_and_exhaustion ... FAILED
+test rt_u05_006_request_separate_execution ... FAILED
+test rt_u05_007_request_separate_activity ... FAILED
+test rt_u05_008_artifact_starts_at_one_and_increments ... FAILED
+test rt_u05_009_artifact_maximum_and_exhaustion ... FAILED
+test rt_u05_010_artifact_separate_execution ... FAILED
+test rt_u05_011_artifact_separate_activity ... FAILED
+test rt_u05_012_operationid_starts_at_one_and_increments ... FAILED
+test rt_u05_013_operationid_maximum_and_exhaustion ... FAILED
+test rt_u05_014_operationid_separate_execution ... FAILED
+test rt_u05_015_operationid_separate_activity ... FAILED
+test rt_u05_016_child_namespaces_independent ... FAILED
+test rt_u06_001_instruction_mutation ... FAILED
+test rt_u06_002_model_mutation ... FAILED
+test rt_u06_003_concurrent_activity ... FAILED
+test rt_u06_004_busy_slot ... FAILED
+test rt_u06_005_quarantined_slot ... FAILED
+test rt_u07_001_shared_ascii_4095 ... FAILED
+test rt_u07_002_shared_ascii_4096 ... FAILED
+test rt_u07_003_shared_ascii_4097 ... FAILED
+test rt_u07_004_shared_utf8_4095 ... FAILED
+test rt_u07_005_shared_utf8_4096 ... FAILED
+test rt_u07_006_shared_utf8_4097 ... FAILED
+test rt_u07_007_shared_empty ... FAILED
+test rt_u07_008_shared_ascii_whitespace ... FAILED
+test rt_u07_009_shared_unicode_whitespace ... FAILED
+test rt_u07_010_shared_invalid_utf8_4095 ... FAILED
+test rt_u07_011_shared_invalid_utf8_4096 ... FAILED
+test rt_u07_012_creatorinstruction_ascii_4095 ... FAILED
+test rt_u07_013_creatorinstruction_ascii_4096 ... FAILED
+test rt_u07_014_creatorinstruction_ascii_4097 ... FAILED
+test rt_u07_015_creatorinstruction_utf8_4095 ... FAILED
+test rt_u07_016_creatorinstruction_utf8_4096 ... FAILED
+test rt_u07_017_creatorinstruction_utf8_4097 ... FAILED
+test rt_u07_018_creatorinstruction_empty ... FAILED
+test rt_u07_019_creatorinstruction_ascii_whitespace ... FAILED
+test rt_u07_020_creatorinstruction_unicode_whitespace ... FAILED
+test rt_u07_021_creatorinstruction_invalid_utf8_4095 ... FAILED
+test rt_u07_022_creatorinstruction_invalid_utf8_4096 ... FAILED
+test rt_u07_023_reviewerinstruction_ascii_4095 ... FAILED
+test rt_u07_024_reviewerinstruction_ascii_4096 ... FAILED
+test rt_u07_025_reviewerinstruction_ascii_4097 ... FAILED
+test rt_u07_026_reviewerinstruction_utf8_4095 ... FAILED
+test rt_u07_027_reviewerinstruction_utf8_4096 ... FAILED
+test rt_u07_028_reviewerinstruction_utf8_4097 ... FAILED
+test rt_u07_029_reviewerinstruction_empty ... FAILED
+test rt_u07_030_reviewerinstruction_ascii_whitespace ... FAILED
+test rt_u07_031_reviewerinstruction_unicode_whitespace ... FAILED
+test rt_u07_032_reviewerinstruction_invalid_utf8_4095 ... FAILED
+test rt_u07_033_reviewerinstruction_invalid_utf8_4096 ... FAILED
+test rt_u08_001_generation_ascii_8191 ... FAILED
+test rt_u08_002_generation_ascii_8192 ... FAILED
+test rt_u08_003_generation_ascii_8193 ... FAILED
+test rt_u08_004_generation_utf8_8191 ... FAILED
+test rt_u08_005_generation_utf8_8192 ... FAILED
+test rt_u08_006_generation_utf8_8193 ... FAILED
+test rt_u08_007_generation_empty ... FAILED
+test rt_u08_008_generation_ascii_whitespace ... FAILED
+test rt_u08_009_generation_unicode_whitespace ... FAILED
+test rt_u08_010_generation_invalid_utf8_8191 ... FAILED
+test rt_u08_011_generation_invalid_utf8_8192 ... FAILED
+test rt_u08_012_evaluation_ascii_8191 ... FAILED
+test rt_u08_013_evaluation_ascii_8192 ... FAILED
+test rt_u08_014_evaluation_ascii_8193 ... FAILED
+test rt_u08_015_evaluation_utf8_8191 ... FAILED
+test rt_u08_016_evaluation_utf8_8192 ... FAILED
+test rt_u08_017_evaluation_utf8_8193 ... FAILED
+test rt_u08_018_evaluation_empty ... FAILED
+test rt_u08_019_evaluation_ascii_whitespace ... FAILED
+test rt_u08_020_evaluation_unicode_whitespace ... FAILED
+test rt_u08_021_evaluation_invalid_utf8_8191 ... FAILED
+test rt_u08_022_evaluation_invalid_utf8_8192 ... FAILED
+test rt_u08_023_composite_ascii_32767 ... FAILED
+test rt_u08_024_composite_ascii_32768 ... FAILED
+test rt_u08_025_composite_ascii_32769 ... FAILED
+test rt_u08_026_composite_utf8_32767 ... FAILED
+test rt_u08_027_composite_utf8_32768 ... FAILED
+test rt_u08_028_composite_utf8_32769 ... FAILED
+
+failures:
+
+---- rt_u01_001_expert_length_1 stdout ----
+
+thread 'rt_u01_001_expert_length_1' (2645) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rt_u01_002_expert_length_64 stdout ----
+
+thread 'rt_u01_002_expert_length_64' (2646) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_003_expert_empty stdout ----
+
+thread 'rt_u01_003_expert_empty' (2647) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_004_expert_length_65 stdout ----
+
+thread 'rt_u01_004_expert_length_65' (2648) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_005_expert_space stdout ----
+
+thread 'rt_u01_005_expert_space' (2649) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_006_expert_tab stdout ----
+
+thread 'rt_u01_006_expert_tab' (2650) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_007_expert_invalid_symbol stdout ----
+
+thread 'rt_u01_007_expert_invalid_symbol' (2651) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_008_expert_non_ascii stdout ----
+
+thread 'rt_u01_008_expert_non_ascii' (2652) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_009_expert_valid_punctuation stdout ----
+
+thread 'rt_u01_009_expert_valid_punctuation' (2653) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_010_expert_duplicates stdout ----
+
+thread 'rt_u01_010_expert_duplicates' (2654) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_011_expert_case_sensitive stdout ----
+
+thread 'rt_u01_011_expert_case_sensitive' (2655) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_012_model_length_1 stdout ----
+
+thread 'rt_u01_012_model_length_1' (2656) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_013_model_length_64 stdout ----
+
+thread 'rt_u01_013_model_length_64' (2657) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_014_model_empty stdout ----
+
+thread 'rt_u01_014_model_empty' (2658) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_015_model_length_65 stdout ----
+
+thread 'rt_u01_015_model_length_65' (2659) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_016_model_space stdout ----
+
+thread 'rt_u01_016_model_space' (2660) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_017_model_tab stdout ----
+
+thread 'rt_u01_017_model_tab' (2661) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_018_model_invalid_symbol stdout ----
+
+thread 'rt_u01_018_model_invalid_symbol' (2662) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_019_model_non_ascii stdout ----
+
+thread 'rt_u01_019_model_non_ascii' (2663) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_020_model_valid_punctuation stdout ----
+
+thread 'rt_u01_020_model_valid_punctuation' (2664) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_021_model_duplicates stdout ----
+
+thread 'rt_u01_021_model_duplicates' (2665) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_022_model_case_sensitive stdout ----
+
+thread 'rt_u01_022_model_case_sensitive' (2666) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_023_backend_length_1 stdout ----
+
+thread 'rt_u01_023_backend_length_1' (2667) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_024_backend_length_64 stdout ----
+
+thread 'rt_u01_024_backend_length_64' (2668) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_025_backend_empty stdout ----
+
+thread 'rt_u01_025_backend_empty' (2669) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_026_backend_length_65 stdout ----
+
+thread 'rt_u01_026_backend_length_65' (2670) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_027_backend_space stdout ----
+
+thread 'rt_u01_027_backend_space' (2671) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_028_backend_tab stdout ----
+
+thread 'rt_u01_028_backend_tab' (2672) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_029_backend_invalid_symbol stdout ----
+
+thread 'rt_u01_029_backend_invalid_symbol' (2673) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_030_backend_non_ascii stdout ----
+
+thread 'rt_u01_030_backend_non_ascii' (2674) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_031_backend_valid_punctuation stdout ----
+
+thread 'rt_u01_031_backend_valid_punctuation' (2675) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_032_backend_duplicates stdout ----
+
+thread 'rt_u01_032_backend_duplicates' (2676) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u01_033_backend_case_sensitive stdout ----
+
+thread 'rt_u01_033_backend_case_sensitive' (2677) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u02_001_generate stdout ----
+
+thread 'rt_u02_001_generate' (2678) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u02_002_evaluate stdout ----
+
+thread 'rt_u02_002_evaluate' (2679) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u02_003_both stdout ----
+
+thread 'rt_u02_003_both' (2680) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u02_004_empty stdout ----
+
+thread 'rt_u02_004_empty' (2681) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u02_005_unknown stdout ----
+
+thread 'rt_u02_005_unknown' (2682) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u02_006_known_and_unknown stdout ----
+
+thread 'rt_u02_006_known_and_unknown' (2683) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u02_007_unregistered_model stdout ----
+
+thread 'rt_u02_007_unregistered_model' (2684) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_001_valid stdout ----
+
+thread 'rt_u03_001_valid' (2685) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_002_missing_model stdout ----
+
+thread 'rt_u03_002_missing_model' (2686) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_003_invalid_model_id stdout ----
+
+thread 'rt_u03_003_invalid_model_id' (2687) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_004_unavailable stdout ----
+
+thread 'rt_u03_004_unavailable' (2688) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_005_forbidden stdout ----
+
+thread 'rt_u03_005_forbidden' (2689) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_006_unknown_backend stdout ----
+
+thread 'rt_u03_006_unknown_backend' (2690) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_007_no_text_capability stdout ----
+
+thread 'rt_u03_007_no_text_capability' (2691) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_008_no_isolation_capability stdout ----
+
+thread 'rt_u03_008_no_isolation_capability' (2692) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u03_009_no_version stdout ----
+
+thread 'rt_u03_009_no_version' (2693) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_001_s1_valid stdout ----
+
+thread 'rt_u04_001_s1_valid' (2694) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_002_s2_valid stdout ----
+
+thread 'rt_u04_002_s2_valid' (2695) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_003_s3_valid stdout ----
+
+thread 'rt_u04_003_s3_valid' (2696) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_004_s2_different_id stdout ----
+
+thread 'rt_u04_004_s2_different_id' (2697) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_005_s3_same_model_id stdout ----
+
+thread 'rt_u04_005_s3_same_model_id' (2698) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_006_s3_same_physical_fingerprint stdout ----
+
+thread 'rt_u04_006_s3_same_physical_fingerprint' (2699) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_007_same_expert_id stdout ----
+
+thread 'rt_u04_007_same_expert_id' (2700) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_008_missing_route stdout ----
+
+thread 'rt_u04_008_missing_route' (2701) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_009_reverse_route stdout ----
+
+thread 'rt_u04_009_reverse_route' (2702) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_010_wrong_route_kind stdout ----
+
+thread 'rt_u04_010_wrong_route_kind' (2703) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u04_011_missing_reviewer stdout ----
+
+thread 'rt_u04_011_missing_reviewer' (2704) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_001_activity_starts_at_one_and_increments stdout ----
+
+thread 'rt_u05_001_activity_starts_at_one_and_increments' (2705) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_002_activity_maximum_and_exhaustion stdout ----
+
+thread 'rt_u05_002_activity_maximum_and_exhaustion' (2706) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_003_activity_separate_execution stdout ----
+
+thread 'rt_u05_003_activity_separate_execution' (2707) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_004_request_starts_at_one_and_increments stdout ----
+
+thread 'rt_u05_004_request_starts_at_one_and_increments' (2708) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_005_request_maximum_and_exhaustion stdout ----
+
+thread 'rt_u05_005_request_maximum_and_exhaustion' (2709) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_006_request_separate_execution stdout ----
+
+thread 'rt_u05_006_request_separate_execution' (2710) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_007_request_separate_activity stdout ----
+
+thread 'rt_u05_007_request_separate_activity' (2711) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_008_artifact_starts_at_one_and_increments stdout ----
+
+thread 'rt_u05_008_artifact_starts_at_one_and_increments' (2712) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_009_artifact_maximum_and_exhaustion stdout ----
+
+thread 'rt_u05_009_artifact_maximum_and_exhaustion' (2713) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_010_artifact_separate_execution stdout ----
+
+thread 'rt_u05_010_artifact_separate_execution' (2714) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_011_artifact_separate_activity stdout ----
+
+thread 'rt_u05_011_artifact_separate_activity' (2715) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_012_operationid_starts_at_one_and_increments stdout ----
+
+thread 'rt_u05_012_operationid_starts_at_one_and_increments' (2716) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_013_operationid_maximum_and_exhaustion stdout ----
+
+thread 'rt_u05_013_operationid_maximum_and_exhaustion' (2717) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_014_operationid_separate_execution stdout ----
+
+thread 'rt_u05_014_operationid_separate_execution' (2718) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_015_operationid_separate_activity stdout ----
+
+thread 'rt_u05_015_operationid_separate_activity' (2719) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u05_016_child_namespaces_independent stdout ----
+
+thread 'rt_u05_016_child_namespaces_independent' (2720) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u06_001_instruction_mutation stdout ----
+
+thread 'rt_u06_001_instruction_mutation' (2721) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u06_002_model_mutation stdout ----
+
+thread 'rt_u06_002_model_mutation' (2722) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u06_003_concurrent_activity stdout ----
+
+thread 'rt_u06_003_concurrent_activity' (2723) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u06_004_busy_slot stdout ----
+
+thread 'rt_u06_004_busy_slot' (2724) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u06_005_quarantined_slot stdout ----
+
+thread 'rt_u06_005_quarantined_slot' (2725) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_001_shared_ascii_4095 stdout ----
+
+thread 'rt_u07_001_shared_ascii_4095' (2726) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_002_shared_ascii_4096 stdout ----
+
+thread 'rt_u07_002_shared_ascii_4096' (2727) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_003_shared_ascii_4097 stdout ----
+
+thread 'rt_u07_003_shared_ascii_4097' (2728) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_004_shared_utf8_4095 stdout ----
+
+thread 'rt_u07_004_shared_utf8_4095' (2729) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_005_shared_utf8_4096 stdout ----
+
+thread 'rt_u07_005_shared_utf8_4096' (2730) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_006_shared_utf8_4097 stdout ----
+
+thread 'rt_u07_006_shared_utf8_4097' (2731) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_007_shared_empty stdout ----
+
+thread 'rt_u07_007_shared_empty' (2732) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_008_shared_ascii_whitespace stdout ----
+
+thread 'rt_u07_008_shared_ascii_whitespace' (2733) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_009_shared_unicode_whitespace stdout ----
+
+thread 'rt_u07_009_shared_unicode_whitespace' (2734) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_010_shared_invalid_utf8_4095 stdout ----
+
+thread 'rt_u07_010_shared_invalid_utf8_4095' (2735) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_011_shared_invalid_utf8_4096 stdout ----
+
+thread 'rt_u07_011_shared_invalid_utf8_4096' (2736) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_012_creatorinstruction_ascii_4095 stdout ----
+
+thread 'rt_u07_012_creatorinstruction_ascii_4095' (2737) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_013_creatorinstruction_ascii_4096 stdout ----
+
+thread 'rt_u07_013_creatorinstruction_ascii_4096' (2738) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_014_creatorinstruction_ascii_4097 stdout ----
+
+thread 'rt_u07_014_creatorinstruction_ascii_4097' (2739) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_015_creatorinstruction_utf8_4095 stdout ----
+
+thread 'rt_u07_015_creatorinstruction_utf8_4095' (2740) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_016_creatorinstruction_utf8_4096 stdout ----
+
+thread 'rt_u07_016_creatorinstruction_utf8_4096' (2741) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_017_creatorinstruction_utf8_4097 stdout ----
+
+thread 'rt_u07_017_creatorinstruction_utf8_4097' (2742) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_018_creatorinstruction_empty stdout ----
+
+thread 'rt_u07_018_creatorinstruction_empty' (2743) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_019_creatorinstruction_ascii_whitespace stdout ----
+
+thread 'rt_u07_019_creatorinstruction_ascii_whitespace' (2744) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_020_creatorinstruction_unicode_whitespace stdout ----
+
+thread 'rt_u07_020_creatorinstruction_unicode_whitespace' (2745) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_021_creatorinstruction_invalid_utf8_4095 stdout ----
+
+thread 'rt_u07_021_creatorinstruction_invalid_utf8_4095' (2746) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_022_creatorinstruction_invalid_utf8_4096 stdout ----
+
+thread 'rt_u07_022_creatorinstruction_invalid_utf8_4096' (2747) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_023_reviewerinstruction_ascii_4095 stdout ----
+
+thread 'rt_u07_023_reviewerinstruction_ascii_4095' (2748) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_024_reviewerinstruction_ascii_4096 stdout ----
+
+thread 'rt_u07_024_reviewerinstruction_ascii_4096' (2749) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_025_reviewerinstruction_ascii_4097 stdout ----
+
+thread 'rt_u07_025_reviewerinstruction_ascii_4097' (2750) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_026_reviewerinstruction_utf8_4095 stdout ----
+
+thread 'rt_u07_026_reviewerinstruction_utf8_4095' (2751) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_027_reviewerinstruction_utf8_4096 stdout ----
+
+thread 'rt_u07_027_reviewerinstruction_utf8_4096' (2752) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_028_reviewerinstruction_utf8_4097 stdout ----
+
+thread 'rt_u07_028_reviewerinstruction_utf8_4097' (2753) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_029_reviewerinstruction_empty stdout ----
+
+thread 'rt_u07_029_reviewerinstruction_empty' (2754) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_030_reviewerinstruction_ascii_whitespace stdout ----
+
+thread 'rt_u07_030_reviewerinstruction_ascii_whitespace' (2755) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_031_reviewerinstruction_unicode_whitespace stdout ----
+
+thread 'rt_u07_031_reviewerinstruction_unicode_whitespace' (2756) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_032_reviewerinstruction_invalid_utf8_4095 stdout ----
+
+thread 'rt_u07_032_reviewerinstruction_invalid_utf8_4095' (2757) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u07_033_reviewerinstruction_invalid_utf8_4096 stdout ----
+
+thread 'rt_u07_033_reviewerinstruction_invalid_utf8_4096' (2758) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_001_generation_ascii_8191 stdout ----
+
+thread 'rt_u08_001_generation_ascii_8191' (2759) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_002_generation_ascii_8192 stdout ----
+
+thread 'rt_u08_002_generation_ascii_8192' (2760) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_003_generation_ascii_8193 stdout ----
+
+thread 'rt_u08_003_generation_ascii_8193' (2761) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_004_generation_utf8_8191 stdout ----
+
+thread 'rt_u08_004_generation_utf8_8191' (2762) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_005_generation_utf8_8192 stdout ----
+
+thread 'rt_u08_005_generation_utf8_8192' (2763) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_006_generation_utf8_8193 stdout ----
+
+thread 'rt_u08_006_generation_utf8_8193' (2764) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_007_generation_empty stdout ----
+
+thread 'rt_u08_007_generation_empty' (2765) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_008_generation_ascii_whitespace stdout ----
+
+thread 'rt_u08_008_generation_ascii_whitespace' (2766) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_009_generation_unicode_whitespace stdout ----
+
+thread 'rt_u08_009_generation_unicode_whitespace' (2767) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_010_generation_invalid_utf8_8191 stdout ----
+
+thread 'rt_u08_010_generation_invalid_utf8_8191' (2768) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_011_generation_invalid_utf8_8192 stdout ----
+
+thread 'rt_u08_011_generation_invalid_utf8_8192' (2769) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_012_evaluation_ascii_8191 stdout ----
+
+thread 'rt_u08_012_evaluation_ascii_8191' (2770) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_013_evaluation_ascii_8192 stdout ----
+
+thread 'rt_u08_013_evaluation_ascii_8192' (2771) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_014_evaluation_ascii_8193 stdout ----
+
+thread 'rt_u08_014_evaluation_ascii_8193' (2772) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_015_evaluation_utf8_8191 stdout ----
+
+thread 'rt_u08_015_evaluation_utf8_8191' (2773) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_016_evaluation_utf8_8192 stdout ----
+
+thread 'rt_u08_016_evaluation_utf8_8192' (2774) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_017_evaluation_utf8_8193 stdout ----
+
+thread 'rt_u08_017_evaluation_utf8_8193' (2775) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_018_evaluation_empty stdout ----
+
+thread 'rt_u08_018_evaluation_empty' (2776) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_019_evaluation_ascii_whitespace stdout ----
+
+thread 'rt_u08_019_evaluation_ascii_whitespace' (2777) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_020_evaluation_unicode_whitespace stdout ----
+
+thread 'rt_u08_020_evaluation_unicode_whitespace' (2778) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_021_evaluation_invalid_utf8_8191 stdout ----
+
+thread 'rt_u08_021_evaluation_invalid_utf8_8191' (2779) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_022_evaluation_invalid_utf8_8192 stdout ----
+
+thread 'rt_u08_022_evaluation_invalid_utf8_8192' (2780) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_023_composite_ascii_32767 stdout ----
+
+thread 'rt_u08_023_composite_ascii_32767' (2781) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_024_composite_ascii_32768 stdout ----
+
+thread 'rt_u08_024_composite_ascii_32768' (2782) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_025_composite_ascii_32769 stdout ----
+
+thread 'rt_u08_025_composite_ascii_32769' (2783) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_026_composite_utf8_32767 stdout ----
+
+thread 'rt_u08_026_composite_utf8_32767' (2784) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_027_composite_utf8_32768 stdout ----
+
+thread 'rt_u08_027_composite_utf8_32768' (2785) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u08_028_composite_utf8_32769 stdout ----
+
+thread 'rt_u08_028_composite_utf8_32769' (2786) panicked at tests/support/target.rs:10:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+
+failures:
+    rt_u01_001_expert_length_1
+    rt_u01_002_expert_length_64
+    rt_u01_003_expert_empty
+    rt_u01_004_expert_length_65
+    rt_u01_005_expert_space
+    rt_u01_006_expert_tab
+    rt_u01_007_expert_invalid_symbol
+    rt_u01_008_expert_non_ascii
+    rt_u01_009_expert_valid_punctuation
+    rt_u01_010_expert_duplicates
+    rt_u01_011_expert_case_sensitive
+    rt_u01_012_model_length_1
+    rt_u01_013_model_length_64
+    rt_u01_014_model_empty
+    rt_u01_015_model_length_65
+    rt_u01_016_model_space
+    rt_u01_017_model_tab
+    rt_u01_018_model_invalid_symbol
+    rt_u01_019_model_non_ascii
+    rt_u01_020_model_valid_punctuation
+    rt_u01_021_model_duplicates
+    rt_u01_022_model_case_sensitive
+    rt_u01_023_backend_length_1
+    rt_u01_024_backend_length_64
+    rt_u01_025_backend_empty
+    rt_u01_026_backend_length_65
+    rt_u01_027_backend_space
+    rt_u01_028_backend_tab
+    rt_u01_029_backend_invalid_symbol
+    rt_u01_030_backend_non_ascii
+    rt_u01_031_backend_valid_punctuation
+    rt_u01_032_backend_duplicates
+    rt_u01_033_backend_case_sensitive
+    rt_u02_001_generate
+    rt_u02_002_evaluate
+    rt_u02_003_both
+    rt_u02_004_empty
+    rt_u02_005_unknown
+    rt_u02_006_known_and_unknown
+    rt_u02_007_unregistered_model
+    rt_u03_001_valid
+    rt_u03_002_missing_model
+    rt_u03_003_invalid_model_id
+    rt_u03_004_unavailable
+    rt_u03_005_forbidden
+    rt_u03_006_unknown_backend
+    rt_u03_007_no_text_capability
+    rt_u03_008_no_isolation_capability
+    rt_u03_009_no_version
+    rt_u04_001_s1_valid
+    rt_u04_002_s2_valid
+    rt_u04_003_s3_valid
+    rt_u04_004_s2_different_id
+    rt_u04_005_s3_same_model_id
+    rt_u04_006_s3_same_physical_fingerprint
+    rt_u04_007_same_expert_id
+    rt_u04_008_missing_route
+    rt_u04_009_reverse_route
+    rt_u04_010_wrong_route_kind
+    rt_u04_011_missing_reviewer
+    rt_u05_001_activity_starts_at_one_and_increments
+    rt_u05_002_activity_maximum_and_exhaustion
+    rt_u05_003_activity_separate_execution
+    rt_u05_004_request_starts_at_one_and_increments
+    rt_u05_005_request_maximum_and_exhaustion
+    rt_u05_006_request_separate_execution
+    rt_u05_007_request_separate_activity
+    rt_u05_008_artifact_starts_at_one_and_increments
+    rt_u05_009_artifact_maximum_and_exhaustion
+    rt_u05_010_artifact_separate_execution
+    rt_u05_011_artifact_separate_activity
+    rt_u05_012_operationid_starts_at_one_and_increments
+    rt_u05_013_operationid_maximum_and_exhaustion
+    rt_u05_014_operationid_separate_execution
+    rt_u05_015_operationid_separate_activity
+    rt_u05_016_child_namespaces_independent
+    rt_u06_001_instruction_mutation
+    rt_u06_002_model_mutation
+    rt_u06_003_concurrent_activity
+    rt_u06_004_busy_slot
+    rt_u06_005_quarantined_slot
+    rt_u07_001_shared_ascii_4095
+    rt_u07_002_shared_ascii_4096
+    rt_u07_003_shared_ascii_4097
+    rt_u07_004_shared_utf8_4095
+    rt_u07_005_shared_utf8_4096
+    rt_u07_006_shared_utf8_4097
+    rt_u07_007_shared_empty
+    rt_u07_008_shared_ascii_whitespace
+    rt_u07_009_shared_unicode_whitespace
+    rt_u07_010_shared_invalid_utf8_4095
+    rt_u07_011_shared_invalid_utf8_4096
+    rt_u07_012_creatorinstruction_ascii_4095
+    rt_u07_013_creatorinstruction_ascii_4096
+    rt_u07_014_creatorinstruction_ascii_4097
+    rt_u07_015_creatorinstruction_utf8_4095
+    rt_u07_016_creatorinstruction_utf8_4096
+    rt_u07_017_creatorinstruction_utf8_4097
+    rt_u07_018_creatorinstruction_empty
+    rt_u07_019_creatorinstruction_ascii_whitespace
+    rt_u07_020_creatorinstruction_unicode_whitespace
+    rt_u07_021_creatorinstruction_invalid_utf8_4095
+    rt_u07_022_creatorinstruction_invalid_utf8_4096
+    rt_u07_023_reviewerinstruction_ascii_4095
+    rt_u07_024_reviewerinstruction_ascii_4096
+    rt_u07_025_reviewerinstruction_ascii_4097
+    rt_u07_026_reviewerinstruction_utf8_4095
+    rt_u07_027_reviewerinstruction_utf8_4096
+    rt_u07_028_reviewerinstruction_utf8_4097
+    rt_u07_029_reviewerinstruction_empty
+    rt_u07_030_reviewerinstruction_ascii_whitespace
+    rt_u07_031_reviewerinstruction_unicode_whitespace
+    rt_u07_032_reviewerinstruction_invalid_utf8_4095
+    rt_u07_033_reviewerinstruction_invalid_utf8_4096
+    rt_u08_001_generation_ascii_8191
+    rt_u08_002_generation_ascii_8192
+    rt_u08_003_generation_ascii_8193
+    rt_u08_004_generation_utf8_8191
+    rt_u08_005_generation_utf8_8192
+    rt_u08_006_generation_utf8_8193
+    rt_u08_007_generation_empty
+    rt_u08_008_generation_ascii_whitespace
+    rt_u08_009_generation_unicode_whitespace
+    rt_u08_010_generation_invalid_utf8_8191
+    rt_u08_011_generation_invalid_utf8_8192
+    rt_u08_012_evaluation_ascii_8191
+    rt_u08_013_evaluation_ascii_8192
+    rt_u08_014_evaluation_ascii_8193
+    rt_u08_015_evaluation_utf8_8191
+    rt_u08_016_evaluation_utf8_8192
+    rt_u08_017_evaluation_utf8_8193
+    rt_u08_018_evaluation_empty
+    rt_u08_019_evaluation_ascii_whitespace
+    rt_u08_020_evaluation_unicode_whitespace
+    rt_u08_021_evaluation_invalid_utf8_8191
+    rt_u08_022_evaluation_invalid_utf8_8192
+    rt_u08_023_composite_ascii_32767
+    rt_u08_024_composite_ascii_32768
+    rt_u08_025_composite_ascii_32769
+    rt_u08_026_composite_utf8_32767
+    rt_u08_027_composite_utf8_32768
+    rt_u08_028_composite_utf8_32769
+
+test result: FAILED. 0 passed; 142 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test runtime_u01_u08`

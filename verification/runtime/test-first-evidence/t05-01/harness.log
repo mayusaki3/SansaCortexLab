@@ -1,0 +1,70 @@
+warning: unused variable: `raw`
+   --> tests/runtime_u01_u08.rs:473:17
+    |
+473 |     model_case(|raw| {}, &[]);
+    |                 ^^^ help: if this is intentional, prefix it with an underscore: `_raw`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `InvalidInput`, `Busy`, and `TerminationUnknown` are never constructed
+   --> tests/support/mod.rs:125:5
+    |
+124 | pub enum Fault {
+    |          ----- variants in this enum
+125 |     InvalidInput, InvalidConfig, NotFound, ModelUnavailable, CapabilityUnsupported,
+    |     ^^^^^^^^^^^^
+126 |     LimitExceeded, InvalidOutput, Busy, TerminationUnknown,
+    |                                   ^^^^  ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `Fault` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Unknown` is never constructed
+   --> tests/support/mod.rs:130:47
+    |
+130 | pub enum Outcome { Success, Failed, Rejected, Unknown }
+    |          ------- variant in this enum         ^^^^^^^
+    |
+    = note: `Outcome` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variant `Unknown` is never constructed
+   --> tests/support/mod.rs:132:43
+    |
+132 | pub enum Release { Confirmed, NotStarted, Unknown }
+    |          ------- variant in this enum     ^^^^^^^
+    |
+    = note: `Release` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `scope`, `kind`, and `last` are never read
+   --> tests/support/mod.rs:177:12
+    |
+177 |     Seed { scope: Scope, kind: IdKind, last: u64 },
+    |     ----   ^^^^^         ^^^^          ^^^^
+    |     |
+    |     fields in this variant
+    |
+    = note: `Allocate` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `scope` and `kind` are never read
+   --> tests/support/mod.rs:178:12
+    |
+178 |     Next { scope: Scope, kind: IdKind },
+    |     ----   ^^^^^         ^^^^
+    |     |
+    |     fields in this variant
+    |
+    = note: `Allocate` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `scl-runtime-contract-tests` (test "runtime_u01_u08") generated 6 warnings (run `cargo fix --test "runtime_u01_u08" -p scl-runtime-contract-tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/runtime_u01_u08.rs (/home/runner/work/_temp/scl-t01-target/debug/build/scl-runtime-contract-tests/7d326f60736cebf5/out/runtime_u01_u08-7d326f60736cebf5)
+
+running 5 tests
+test rt_t01_h01_exact_utf8_fixture_sizes ... ok
+test rt_t01_h02_invalid_utf8_fixture_sizes ... ok
+test rt_t01_h03_raw_identifier_fixture ... ok
+test rt_t01_h04_scenario_fixture_consistency ... ok
+test rt_t01_h05_composition_fixture ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 142 filtered out; finished in 0.00s
+
