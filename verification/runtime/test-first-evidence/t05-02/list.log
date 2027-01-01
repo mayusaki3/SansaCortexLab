@@ -1,0 +1,386 @@
+warning: variants `Accepted` and `Rejected` are never constructed
+  --> tests/contract.rs:22:22
+   |
+22 | pub enum TaskState { Accepted, Executing, WaitingChild, Terminal, Rejected, Skipped }
+   |          ---------   ^^^^^^^^                                     ^^^^^^^^
+   |          |
+   |          variants in this enum
+   |
+   = note: `TaskState` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Busy` is never constructed
+  --> tests/contract.rs:28:24
+   |
+28 | pub enum Slot { Ready, Busy, Quarantined }
+   |          ----          ^^^^
+   |          |
+   |          variant in this enum
+   |
+   = note: `Slot` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `InvalidConfig`, `ResponseMismatch`, and `TerminationUnknown` are never constructed
+  --> tests/contract.rs:31:19
+   |
+30 | pub enum Error {
+   |          ----- variants in this enum
+31 |     InvalidInput, InvalidConfig, Busy, NotFound, RoleDenied, RouteDenied, InvalidReference,
+   |                   ^^^^^^^^^^^^^
+32 |     ResponseMismatch, CycleDenied, LimitExceeded, ModelUnavailable, CapabilityUnsupported,
+   |     ^^^^^^^^^^^^^^^^
+33 |     ModelMismatch, ResourceUnavailable, BackendFailure, InvalidOutput, Deadline,
+34 |     Cancelled, TerminationUnknown,
+   |                ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `Error` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+  --> tests/contract.rs:84:35
+   |
+83 | pub struct Dispatch {
+   |            -------- field in this struct
+84 |     pub config: ActivitySpec, pub scope: Ref, pub active: bool, pub now: u64,
+   |                                   ^^^^^
+   |
+   = note: `Dispatch` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+   --> tests/contract.rs:146:9
+    |
+145 | pub struct Respond {
+    |            ------- field in this struct
+146 |     pub scope: Ref, pub actor: Actor, pub candidate: Response,
+    |         ^^^^^
+    |
+    = note: `Respond` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Limit`, `Abnormal`, and `Unknown` are never constructed
+   --> tests/contract.rs:182:27
+    |
+182 | pub enum Ending { Normal, Limit, Abnormal, Unknown }
+    |          ------           ^^^^^  ^^^^^^^^  ^^^^^^^
+    |          |
+    |          variants in this enum
+    |
+    = note: `Ending` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `person`, `stage`, `mode`, `proof`, and `cause` are never read
+   --> tests/contract.rs:200:9
+    |
+199 | pub struct InjectFailure {
+    |            ------------- fields in this struct
+200 |     pub person: Person, pub stage: Stage, pub mode: BeginFault, pub proof: Proof,
+    |         ^^^^^^              ^^^^^             ^^^^                  ^^^^^
+201 |     pub cause: Error,
+    |         ^^^^^
+    |
+    = note: `InjectFailure` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `point`, `at_ms`, and `cancel` are never read
+   --> tests/contract.rs:204:25
+    |
+204 | pub struct Signal { pub point: Point, pub at_ms: u64, pub cancel: bool }
+    |            ------       ^^^^^             ^^^^^           ^^^^^^
+    |            |
+    |            fields in this struct
+    |
+    = note: `Signal` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `grace_ms` is never read
+   --> tests/contract.rs:212:80
+    |
+208 | pub struct Run {
+    |            --- field in this struct
+...
+212 |     pub signals: Vec<Signal>, pub activity_ms: u64, pub operation_ms: u64, pub grace_ms: u64,
+    |                                                                                ^^^^^^^^
+    |
+    = note: `Run` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+   --> tests/contract.rs:217:9
+    |
+216 | pub struct Previous {
+    |            -------- field in this struct
+217 |     pub scope: Ref, pub a_work: Vec<String>, pub b_work: Vec<String>, pub artifact: Artifact,
+    |         ^^^^^
+    |
+    = note: `Previous` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `SlotChanged` and `StopRequested` are never constructed
+   --> tests/contract.rs:242:68
+    |
+241 | pub enum Event {
+    |          ----- variants in this enum
+242 |     RequestAccepted(Ref), TaskChanged(Ref, TaskState), Call(Call), SlotChanged(Slot),
+    |                                                                    ^^^^^^^^^^^
+...
+249 |     StopRequested(Ref), SignalObserved(Point, u64), ActivityReported,
+    |     ^^^^^^^^^^^^^
+    |
+    = note: `Event` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `metrics`, `allowed_text`, `private_context`, `secret`, `raw_error`, and `reasoning` are never read
+   --> tests/contract.rs:333:9
+    |
+332 | pub struct PublicInput {
+    |            ----------- fields in this struct
+333 |     pub metrics: Vec<Metric>, pub allowed_text: String,
+    |         ^^^^^^^                   ^^^^^^^^^^^^
+334 |     pub private_context: String, pub secret: String, pub raw_error: String, pub reasoning: String,
+    |         ^^^^^^^^^^^^^^^              ^^^^^^              ^^^^^^^^^              ^^^^^^^^^
+    |
+    = note: `PublicInput` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: `scl-runtime-control-contract-tests` (test "runtime_u09_u27") generated 12 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/runtime_u09_u27.rs (/home/runner/work/_temp/scl-t02-target/debug/build/scl-runtime-control-contract-tests/0addfd16343eee56/out/runtime_u09_u27-0addfd16343eee56)
+rt_t02_h01_router_fixture: test
+rt_t02_h02_cycle_fixture: test
+rt_t02_h03_response_fixture: test
+rt_t02_h04_scenario_fixture: test
+rt_t02_h05_clock_fixture: test
+rt_t02_h06_alternate_fixture: test
+rt_t02_h07_c16_01_valid_registration: test
+rt_t02_h08_c04_01_wrong_execution: test
+rt_t02_h09_c04_02_wrong_activity: test
+rt_t02_h10_c04_03_wrong_artifact_id: test
+rt_t02_h11_c04_04_wrong_request: test
+rt_t02_h12_c04_05_wrong_creator: test
+rt_t02_h13_c04_06_wrong_kind: test
+rt_t02_h14_c04_07_wrong_text: test
+rt_t02_h15_c04_08_wrong_target: test
+rt_t02_h16_c06_01_lost_g: test
+rt_t02_h17_c06_02_changed_g: test
+rt_t02_h18_c06_03_reregistered_g: test
+rt_t02_h19_c06_04_b_delivered: test
+rt_t02_h20_c06_05_late_registration: test
+rt_t02_h21_c06_06_missing_acceptance: test
+rt_t02_h22_c06_07_early_registration: test
+rt_t02_h23_c06_08_missing_snapshot: test
+rt_t02_h24_c06_09_wrong_accept_operation: test
+rt_t02_h25_c06_10_mutation: test
+rt_t02_h26_c06_11_removal: test
+rt_t02_h27_c06_12_b_accepted: test
+rt_t02_h28_c06_13_b_not_skipped: test
+rt_t02_h29_c06_14_duplicate_id_event: test
+rt_u09_001_s1_root: test
+rt_u09_002_s2_root: test
+rt_u09_003_s3_root: test
+rt_u09_004_s2_child: test
+rt_u09_005_s3_child: test
+rt_u09_006_wrong_current_sender: test
+rt_u09_007_unknown_sender: test
+rt_u09_008_spoofed_sender: test
+rt_u09_009_unknown_recipient: test
+rt_u09_010_wrong_recipient: test
+rt_u09_011_wrong_role: test
+rt_u09_012_wrong_kind: test
+rt_u09_013_route_not_registered: test
+rt_u09_014_root_spoof: test
+rt_u09_015_root_wrong_recipient: test
+rt_u09_016_root_wrong_kind: test
+rt_u09_017_inactive_activity: test
+rt_u09_018_cancelled_activity: test
+rt_u09_019_expired_activity: test
+rt_u10_001_authorized_generation: test
+rt_u10_002_missing_target: test
+rt_u10_003_unknown_target: test
+rt_u10_004_other_activity: test
+rt_u10_005_other_execution: test
+rt_u10_006_evaluation_target: test
+rt_u10_007_wrong_owner: test
+rt_u10_008_not_shared: test
+rt_u10_009_wrong_share_recipient: test
+rt_u10_010_generate_with_target: test
+rt_u11_001_root_without_parent: test
+rt_u11_002_child_legitimate_parent: test
+rt_u11_003_root_with_parent: test
+rt_u11_004_forged_parent: test
+rt_u11_005_unknown_active_parent: test
+rt_u11_006_no_active_parent: test
+rt_u11_007_cross_activity_parent: test
+rt_u11_008_cross_execution_parent: test
+rt_u11_009_terminal_parent: test
+rt_u11_010_ancestor_cycle: test
+rt_u12_001_s1_root_budget: test
+rt_u12_002_s2_root_budget: test
+rt_u12_003_s3_root_budget: test
+rt_u12_004_s2_both_limits_exact: test
+rt_u12_005_s3_both_limits_exact: test
+rt_u12_006_total_exact_depth_spare: test
+rt_u12_007_depth_exact_total_spare: test
+rt_u12_008_total_over_depth_spare: test
+rt_u12_009_depth_over_total_spare: test
+rt_u12_010_response_retains_budget: test
+rt_u13_001_valid_response: test
+rt_u13_002_unknown_request: test
+rt_u13_003_duplicate_response: test
+rt_u13_004_other_execution: test
+rt_u13_005_other_activity: test
+rt_u13_006_reverse_direction: test
+rt_u13_007_wrong_artifact: test
+rt_u13_008_missing_artifact: test
+rt_u13_009_unknown_artifact: test
+rt_u13_010_foreign_artifact: test
+rt_u13_011_terminal_request: test
+rt_u13_012_wrong_actual_actor: test
+rt_u13_013_wrong_claimed_sender: test
+rt_u13_014_wrong_recipient: test
+rt_u14_001_s2_context_separation: test
+rt_u14_002_s3_context_separation: test
+rt_u14_003_s2_previous_activity_context: test
+rt_u14_004_s3_previous_activity_context: test
+rt_u15_001_g_command_like: test
+rt_u15_002_g_route_like: test
+rt_u15_003_g_id_like: test
+rt_u15_004_g_model_path_like: test
+rt_u15_005_e_command_like: test
+rt_u15_006_e_route_like: test
+rt_u15_007_e_id_like: test
+rt_u15_008_e_model_path_like: test
+rt_u16_001_distinct_g_e: test
+rt_u16_002_foreign_id: test
+rt_u16_003_rewrite_instruction: test
+rt_u16_004_negative_review: test
+rt_u17_001_s1_normal: test
+rt_u18_001_s2_normal_sequential: test
+rt_u18_002_s3_normal_sequential: test
+rt_u19_001_a_inspect_refused_confirmed: test
+rt_u19_002_a_load_refused_confirmed: test
+rt_u19_003_a_load_possiblystarted_confirmed: test
+rt_u19_004_a_load_possiblystarted_missing: test
+rt_u19_005_a_load_terminalerror_confirmed: test
+rt_u19_006_a_infer_refused_confirmed: test
+rt_u19_007_a_infer_possiblystarted_confirmed: test
+rt_u19_008_a_infer_possiblystarted_missing: test
+rt_u19_009_a_infer_terminalerror_confirmed: test
+rt_u19_010_a_unload_refused_confirmed: test
+rt_u19_011_a_unload_possiblystarted_confirmed: test
+rt_u19_012_a_unload_possiblystarted_missing: test
+rt_u19_013_a_unload_terminalerror_confirmed: test
+rt_u19_014_b_inspect_refused_confirmed: test
+rt_u19_015_b_load_refused_confirmed: test
+rt_u19_016_b_load_possiblystarted_confirmed: test
+rt_u19_017_b_load_possiblystarted_missing: test
+rt_u19_018_b_load_terminalerror_confirmed: test
+rt_u19_019_b_infer_refused_confirmed: test
+rt_u19_020_b_infer_possiblystarted_confirmed: test
+rt_u19_021_b_infer_possiblystarted_missing: test
+rt_u19_022_b_infer_terminalerror_confirmed: test
+rt_u19_023_b_unload_refused_confirmed: test
+rt_u19_024_b_unload_possiblystarted_confirmed: test
+rt_u19_025_b_unload_possiblystarted_missing: test
+rt_u19_026_b_unload_terminalerror_confirmed: test
+rt_u19_027_a_modelunavailable: test
+rt_u19_028_b_capabilityunsupported: test
+rt_u19_029_a_resourceunavailable: test
+rt_u19_030_b_modelmismatch: test
+rt_u19_031_a_invalidoutput: test
+rt_u20_001_cancel_at_entry: test
+rt_u20_002_accepted_before_operation: test
+rt_u20_003_waiting_child: test
+rt_u20_004_before_report: test
+rt_u20_005_a_load_cancel: test
+rt_u20_006_a_infer_cancel: test
+rt_u20_007_a_unload_cancel: test
+rt_u20_008_b_load_cancel: test
+rt_u20_009_b_infer_cancel: test
+rt_u20_010_b_unload_cancel: test
+rt_u20_011_after_report_immutable: test
+rt_u21_001_activity_before: test
+rt_u21_002_activity_equal: test
+rt_u21_003_activity_after: test
+rt_u21_004_accept_a_result_before: test
+rt_u21_005_accept_a_result_equal: test
+rt_u21_006_accept_a_result_after: test
+rt_u21_007_accept_b_result_before: test
+rt_u21_008_accept_b_result_equal: test
+rt_u21_009_accept_b_result_after: test
+rt_u21_010_report_before: test
+rt_u21_011_report_equal: test
+rt_u21_012_report_after: test
+rt_u21_013_a_inspect_operation_before: test
+rt_u21_014_a_inspect_operation_equal: test
+rt_u21_015_a_inspect_operation_after: test
+rt_u21_016_a_load_operation_before: test
+rt_u21_017_a_load_operation_equal: test
+rt_u21_018_a_load_operation_after: test
+rt_u21_019_a_infer_operation_before: test
+rt_u21_020_a_infer_operation_equal: test
+rt_u21_021_a_infer_operation_after: test
+rt_u21_022_a_unload_operation_before: test
+rt_u21_023_a_unload_operation_equal: test
+rt_u21_024_a_unload_operation_after: test
+rt_u21_025_b_inspect_operation_before: test
+rt_u21_026_b_inspect_operation_equal: test
+rt_u21_027_b_inspect_operation_after: test
+rt_u21_028_b_load_operation_before: test
+rt_u21_029_b_load_operation_equal: test
+rt_u21_030_b_load_operation_after: test
+rt_u21_031_b_infer_operation_before: test
+rt_u21_032_b_infer_operation_equal: test
+rt_u21_033_b_infer_operation_after: test
+rt_u21_034_b_unload_operation_before: test
+rt_u21_035_b_unload_operation_equal: test
+rt_u21_036_b_unload_operation_after: test
+rt_u21_037_simultaneous_cancel_result: test
+rt_u21_038_simultaneous_cancel_report: test
+rt_u22_001_activity_ms_1: test
+rt_u22_002_activity_ms_3600000: test
+rt_u22_003_activity_ms_0: test
+rt_u22_004_activity_ms_3600001: test
+rt_u22_005_operation_ms_1: test
+rt_u22_006_operation_ms_3600000: test
+rt_u22_007_operation_ms_0: test
+rt_u22_008_operation_ms_3600001: test
+rt_u22_009_grace_ms_1: test
+rt_u22_010_grace_ms_300000: test
+rt_u22_011_grace_ms_0: test
+rt_u22_012_grace_ms_300001: test
+rt_u22_013_operation_clamped_to_remaining: test
+rt_u22_014_operation_exact_remaining: test
+rt_u22_015_expired_activity_no_start: test
+rt_u22_016_activity_deadline_overflow: test
+rt_u22_017_operation_addition_near_max_clamped: test
+rt_u23_001_poll_pending_stop_and_proof: test
+rt_u23_002_stop_receipt_only: test
+rt_u23_003_stop_failure_no_proof: test
+rt_u23_004_late_start_stopped: test
+rt_u23_005_late_start_no_proof: test
+rt_u23_006_proof_before_grace: test
+rt_u23_007_proof_at_grace: test
+rt_u23_008_proof_after_grace: test
+rt_u23_009_stop_failure_but_independent_proof: test
+rt_u23_010_no_pending_poll_but_unknown_resources: test
+rt_u24_001_quarantined_next_activity: test
+rt_u24_002_restart_is_not_proof: test
+rt_u24_003_incomplete_recovery: test
+rt_u25_001_all_success_confirmed: test
+rt_u25_002_child_failed: test
+rt_u25_003_child_skipped: test
+rt_u25_004_missing_generation: test
+rt_u25_005_missing_evaluation: test
+rt_u25_006_wrong_target: test
+rt_u25_007_foreign_artifact: test
+rt_u25_008_wrong_creator_request: test
+rt_u25_009_wrong_response: test
+rt_u25_010_missing_response: test
+rt_u25_011_unknown_release: test
+rt_u25_012_unknown_prior_failure: test
+rt_u25_013_unknown_prior_deadline: test
+rt_u25_014_unknown_prior_cancel: test
+rt_u25_015_confirmed_deadline: test
+rt_u25_016_confirmed_cancel: test
+rt_u26_001_duration_ms: test
+rt_u26_002_backend_memory_bytes: test
+rt_u26_003_host_storage_bytes: test
+rt_u26_004_zero_vs_missing: test
+rt_u26_005_public_redaction_only: test
+rt_u27_001_s2_alternate_backend: test
+rt_u27_002_s3_alternate_backend: test
+rt_u27_003_alternate_backend_error: test
+rt_u27_004_alternate_backend_unknown_stop: test
+rt_u27_005_alternate_backend_cancel: test
+
+247 tests, 0 benchmarks

@@ -333,11 +333,11 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - U01～08の142件＋fixture5件を全収集。製品アサーション0、全142 BLOCKED、fixture5/5、gate7/7、製品coverage未測定。旧収集一覧・各ケース判定・集計はバイト一致。既存コンパイラ警告6件は維持。
 - Artifact 18401259972、14152 byte、ZIP SHA-256 25ccc03a0b2a71cbb1c87a7f1031365a3b760aadb77947fddcfddf4b6d941074。内部13hash・入力9hash・gate独立再実行一致。全14証跡を旧T01とは別に保全。[詳細](../../verification/runtime/test-first-evidence/t05-01-result.md)。テストコード・Workflow・製品・main・Azure・Studio AIは未変更。RT-T05-02の確認待ち。
 
-## RT-T05-02 U09～27補強（2027-01-02 JST、進行承認・再検証要求）
+## RT-T05-02 U09～27補強（2027-01-02 JST、準備PASS）
 
 - 利用者の「OK」によりRT-T05-02を開始。既存218名、case-index、依存、Workflow、未接続targetを維持。U19-010～013のA UNLOAD異常（本文canaryを個別化）を中心にGの全項目、登録snapshot、A INFER実受理とUNLOAD開始の順序、更新・削除・再登録なし、Bの実配送／受理／実行なしとSKIPPEDを検査。早期A失敗・B失敗・正常Gの共通検査も補強。
 - テスト専用共有観測型を加法的に拡張。既存Iの参照と既存Event型の互換性は静的確認、Iのコンパイル・再収集はRT-T05-04。正規観測1・C04の8異常・C06の14異常（H07～29）を独立対照とし、旧H01～06・gate7と製品218名から分離する。詳細は[先行作成 §6](../../docs/runtime/test-implementation.md)。
-- RT-T02-002で固定runner再検証を要求。準備結果・証跡は未確定。製品コード、main、Azure、Studio AI、A/Iのソースと命名、旧証跡を変更しない。
+- RT-T02-002、要求commit 56d8e68720bd263c9b329ffe3e932e39959e9d70、[run 53166806318](https://github.com/mayusaki3/SansaCortexLab/actions/runs/53166806318)、job 164639598010、attempt 1、success。固定runner image 20261129.29.1／Rust1.101.0、入力11hash一致（旧から4入力変更、7不変）。218製品名・個別判定は旧と一致、全BLOCKED・製品PASS/実assertion 0、coverage未測定。fixture6/6、補強対照23/23（正規1、異常22）、gate7/7。コンパイラ警告12件は旧同数。Artifact 18411624272、21907 byte、ZIP SHA-256 b51bb85aff84e66856adfbe14cc6ad06d70b2c7199738cb9d49a5add15a851ca、内部13hash・入力11hash・gate独立再実行一致。全14証跡を旧T02とは別に保全。[詳細](../../verification/runtime/test-first-evidence/t05-02-result.md)。製品コード、main、Azure、Studio AI、A/Iのソースと命名、旧証跡を変更しない。
 
 ## 未確定事項
 - 生成系・評価系の構成はRT-02 C案確定。初期の割当・権限制御はRT-05承認済み。知的評価方法等は未確定。
@@ -351,11 +351,11 @@ AI基盤の基本設計・Azure検証環境整備。AZ-05-03/04承認済み、AZ
 - HLDocS: https://github.com/mayusaki3/HLDocS/tree/main/docs/ja-JP/仕様
 
 ## 最新検証結果
-RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）、RT-P03固定依存API実ビルドPASS（初回）。RT-P04カバレッジ較正PASS（再検証）。RT-P05上流CPU固定ビルドPASS（再検証）。RT-T01準備PASS（U01～U08テストコード142件、全BLOCKED、fixture5/5）。RT-T02準備PASS（U09～U27テストコード218件、全BLOCKED、fixture6/6、gate7/7）。U全27番号計360件。RT-T03準備PASS（A01～A23最終360ケース、全BLOCKED、fixture6/6、gate7/7、警告0）。U/A全50番号計720ケース。RT-T04準備PASS（I01～I06 71ケース全BLOCKED、fixture6/6、未接続判定gate7/7、coverage対照19/19、警告0）。U/A/I全56親番号・791ケース。RT-T05-01の基準142件再検証準備PASS（全BLOCKED、fixture5/5、gate7/7、旧結果一致）。モデルの技術検証、製品coverageは未実施。Azure検証環境の進捗は上記参照。
+RT-P01独立ビルド環境・RT-P02依存取得／照合PASS（各再検証）、RT-P03固定依存API実ビルドPASS（初回）。RT-P04カバレッジ較正PASS（再検証）。RT-P05上流CPU固定ビルドPASS（再検証）。RT-T01準備PASS（U01～U08テストコード142件、全BLOCKED、fixture5/5）。RT-T02準備PASS（U09～U27テストコード218件、全BLOCKED、fixture6/6、gate7/7）。U全27番号計360件。RT-T03準備PASS（A01～A23最終360ケース、全BLOCKED、fixture6/6、gate7/7、警告0）。U/A全50番号計720ケース。RT-T04準備PASS（I01～I06 71ケース全BLOCKED、fixture6/6、未接続判定gate7/7、coverage対照19/19、警告0）。U/A/I全56親番号・791ケース。RT-T05-01の基準142件再検証準備PASS（全BLOCKED、fixture5/5、gate7/7、旧結果一致）。RT-T05-02の218件補強・再検証準備PASS（全BLOCKED、fixture6/6、補強対照23/23、gate7/7、旧製品番号・判定一致）。モデルの技術検証、製品coverageは未実施。Azure検証環境の進捗は上記参照。
 
 ## 次工程
 AZ-05-07実機ライフサイクルと結果回収PASS、RESULTで解放確認済み。カスタムSummary本文の直接確認は未実施。今後の実機要求は別途承認を得る。
-RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P05 PASS。RT-T01（U01～U08）、RT-T02（U09～U27）、RT-T03（A01～A23）、RT-T04（I01～I06）準備PASS。全791テストコードの統合レビュー実施済み（要補強・実装移行保留）。R03の仕様B案を承認・文書化済み。RT-T05テスト補強計画承認済み。RT-T05-01で基準142件を条件不変で再確認し準備PASS。RT-T05-02（U09～27の218件、U19のG完全一致・登録順序補強）は承認済み、再検証要求発行。各段階の確認後に関連テストコード・case-index・検査器を補強、固定runnerで再検証・統合再レビューする。レビュー完了・承認前に製品実装を始めない。記憶の保持期間、共有範囲、更新権限は保留中。
+RT-01、RT-02ともC案承認済み。RT-03要件・RT-04基本設計・RT-05内部契約・RT-06 B案承認済み。RT-07バックエンド詳細設計承認済み。RT-08ビルド／依存関係準備計画・番号付きテスト仕様承認済み。独立runnerでRT-P01～P05 PASS。RT-T01（U01～U08）、RT-T02（U09～U27）、RT-T03（A01～A23）、RT-T04（I01～I06）準備PASS。全791テストコードの統合レビュー実施済み（要補強・実装移行保留）。R03の仕様B案を承認・文書化済み。RT-T05テスト補強計画承認済み。RT-T05-01で基準142件を条件不変で再確認し準備PASS。RT-T05-02（U09～27の218件、U19のG完全一致・登録順序補強）は準備PASS。RT-T05-03（A01～23、362件予定、R01/R04/R05対照）への進行確認待ち。各段階の確認後に関連テストコード・case-index・検査器を補強、固定runnerで再検証・統合再レビューする。レビュー完了・承認前に製品実装を始めない。記憶の保持期間、共有範囲、更新権限は保留中。
 
 ## 次成果物
-RT-T05-01の再検証記録（準備PASS、全142 BLOCKED）を保全済み。RT-T05-02の補強・再検証結果を保全予定。後続は各段階の確認後。実結線計画案は統合レビューに記録済み。
+RT-T05-01の再検証記録（準備PASS、全142 BLOCKED）を保全済み。RT-T05-02の補強・再検証結果を保全済み（準備PASS、全218 BLOCKED、補強対照23/23）。RT-T05-03以降は各段階の確認後。実結線計画案は統合レビューに記録済み。

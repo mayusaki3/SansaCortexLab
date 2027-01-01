@@ -1,0 +1,1675 @@
+warning: variants `Accepted` and `Rejected` are never constructed
+  --> tests/contract.rs:22:22
+   |
+22 | pub enum TaskState { Accepted, Executing, WaitingChild, Terminal, Rejected, Skipped }
+   |          ---------   ^^^^^^^^                                     ^^^^^^^^
+   |          |
+   |          variants in this enum
+   |
+   = note: `TaskState` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Busy` is never constructed
+  --> tests/contract.rs:28:24
+   |
+28 | pub enum Slot { Ready, Busy, Quarantined }
+   |          ----          ^^^^
+   |          |
+   |          variant in this enum
+   |
+   = note: `Slot` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `InvalidConfig`, `ResponseMismatch`, and `TerminationUnknown` are never constructed
+  --> tests/contract.rs:31:19
+   |
+30 | pub enum Error {
+   |          ----- variants in this enum
+31 |     InvalidInput, InvalidConfig, Busy, NotFound, RoleDenied, RouteDenied, InvalidReference,
+   |                   ^^^^^^^^^^^^^
+32 |     ResponseMismatch, CycleDenied, LimitExceeded, ModelUnavailable, CapabilityUnsupported,
+   |     ^^^^^^^^^^^^^^^^
+33 |     ModelMismatch, ResourceUnavailable, BackendFailure, InvalidOutput, Deadline,
+34 |     Cancelled, TerminationUnknown,
+   |                ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `Error` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+  --> tests/contract.rs:84:35
+   |
+83 | pub struct Dispatch {
+   |            -------- field in this struct
+84 |     pub config: ActivitySpec, pub scope: Ref, pub active: bool, pub now: u64,
+   |                                   ^^^^^
+   |
+   = note: `Dispatch` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+   --> tests/contract.rs:146:9
+    |
+145 | pub struct Respond {
+    |            ------- field in this struct
+146 |     pub scope: Ref, pub actor: Actor, pub candidate: Response,
+    |         ^^^^^
+    |
+    = note: `Respond` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Limit`, `Abnormal`, and `Unknown` are never constructed
+   --> tests/contract.rs:182:27
+    |
+182 | pub enum Ending { Normal, Limit, Abnormal, Unknown }
+    |          ------           ^^^^^  ^^^^^^^^  ^^^^^^^
+    |          |
+    |          variants in this enum
+    |
+    = note: `Ending` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `person`, `stage`, `mode`, `proof`, and `cause` are never read
+   --> tests/contract.rs:200:9
+    |
+199 | pub struct InjectFailure {
+    |            ------------- fields in this struct
+200 |     pub person: Person, pub stage: Stage, pub mode: BeginFault, pub proof: Proof,
+    |         ^^^^^^              ^^^^^             ^^^^                  ^^^^^
+201 |     pub cause: Error,
+    |         ^^^^^
+    |
+    = note: `InjectFailure` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `point`, `at_ms`, and `cancel` are never read
+   --> tests/contract.rs:204:25
+    |
+204 | pub struct Signal { pub point: Point, pub at_ms: u64, pub cancel: bool }
+    |            ------       ^^^^^             ^^^^^           ^^^^^^
+    |            |
+    |            fields in this struct
+    |
+    = note: `Signal` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `grace_ms` is never read
+   --> tests/contract.rs:212:80
+    |
+208 | pub struct Run {
+    |            --- field in this struct
+...
+212 |     pub signals: Vec<Signal>, pub activity_ms: u64, pub operation_ms: u64, pub grace_ms: u64,
+    |                                                                                ^^^^^^^^
+    |
+    = note: `Run` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+   --> tests/contract.rs:217:9
+    |
+216 | pub struct Previous {
+    |            -------- field in this struct
+217 |     pub scope: Ref, pub a_work: Vec<String>, pub b_work: Vec<String>, pub artifact: Artifact,
+    |         ^^^^^
+    |
+    = note: `Previous` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `SlotChanged` and `StopRequested` are never constructed
+   --> tests/contract.rs:242:68
+    |
+241 | pub enum Event {
+    |          ----- variants in this enum
+242 |     RequestAccepted(Ref), TaskChanged(Ref, TaskState), Call(Call), SlotChanged(Slot),
+    |                                                                    ^^^^^^^^^^^
+...
+249 |     StopRequested(Ref), SignalObserved(Point, u64), ActivityReported,
+    |     ^^^^^^^^^^^^^
+    |
+    = note: `Event` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `metrics`, `allowed_text`, `private_context`, `secret`, `raw_error`, and `reasoning` are never read
+   --> tests/contract.rs:333:9
+    |
+332 | pub struct PublicInput {
+    |            ----------- fields in this struct
+333 |     pub metrics: Vec<Metric>, pub allowed_text: String,
+    |         ^^^^^^^                   ^^^^^^^^^^^^
+334 |     pub private_context: String, pub secret: String, pub raw_error: String, pub reasoning: String,
+    |         ^^^^^^^^^^^^^^^              ^^^^^^              ^^^^^^^^^              ^^^^^^^^^
+    |
+    = note: `PublicInput` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: `scl-runtime-control-contract-tests` (test "runtime_u09_u27") generated 12 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/runtime_u09_u27.rs (/home/runner/work/_temp/scl-t02-target/debug/build/scl-runtime-control-contract-tests/0addfd16343eee56/out/runtime_u09_u27-0addfd16343eee56)
+
+running 218 tests
+test rt_u09_001_s1_root ... FAILED
+test rt_u09_002_s2_root ... FAILED
+test rt_u09_003_s3_root ... FAILED
+test rt_u09_004_s2_child ... FAILED
+test rt_u09_005_s3_child ... FAILED
+test rt_u09_006_wrong_current_sender ... FAILED
+test rt_u09_007_unknown_sender ... FAILED
+test rt_u09_008_spoofed_sender ... FAILED
+test rt_u09_009_unknown_recipient ... FAILED
+test rt_u09_010_wrong_recipient ... FAILED
+test rt_u09_011_wrong_role ... FAILED
+test rt_u09_012_wrong_kind ... FAILED
+test rt_u09_013_route_not_registered ... FAILED
+test rt_u09_014_root_spoof ... FAILED
+test rt_u09_015_root_wrong_recipient ... FAILED
+test rt_u09_016_root_wrong_kind ... FAILED
+test rt_u09_017_inactive_activity ... FAILED
+test rt_u09_018_cancelled_activity ... FAILED
+test rt_u09_019_expired_activity ... FAILED
+test rt_u10_001_authorized_generation ... FAILED
+test rt_u10_002_missing_target ... FAILED
+test rt_u10_003_unknown_target ... FAILED
+test rt_u10_004_other_activity ... FAILED
+test rt_u10_005_other_execution ... FAILED
+test rt_u10_006_evaluation_target ... FAILED
+test rt_u10_007_wrong_owner ... FAILED
+test rt_u10_008_not_shared ... FAILED
+test rt_u10_009_wrong_share_recipient ... FAILED
+test rt_u10_010_generate_with_target ... FAILED
+test rt_u11_001_root_without_parent ... FAILED
+test rt_u11_002_child_legitimate_parent ... FAILED
+test rt_u11_003_root_with_parent ... FAILED
+test rt_u11_004_forged_parent ... FAILED
+test rt_u11_005_unknown_active_parent ... FAILED
+test rt_u11_006_no_active_parent ... FAILED
+test rt_u11_007_cross_activity_parent ... FAILED
+test rt_u11_008_cross_execution_parent ... FAILED
+test rt_u11_009_terminal_parent ... FAILED
+test rt_u11_010_ancestor_cycle ... FAILED
+test rt_u12_001_s1_root_budget ... FAILED
+test rt_u12_002_s2_root_budget ... FAILED
+test rt_u12_003_s3_root_budget ... FAILED
+test rt_u12_004_s2_both_limits_exact ... FAILED
+test rt_u12_005_s3_both_limits_exact ... FAILED
+test rt_u12_006_total_exact_depth_spare ... FAILED
+test rt_u12_007_depth_exact_total_spare ... FAILED
+test rt_u12_008_total_over_depth_spare ... FAILED
+test rt_u12_009_depth_over_total_spare ... FAILED
+test rt_u12_010_response_retains_budget ... FAILED
+test rt_u13_001_valid_response ... FAILED
+test rt_u13_002_unknown_request ... FAILED
+test rt_u13_003_duplicate_response ... FAILED
+test rt_u13_004_other_execution ... FAILED
+test rt_u13_005_other_activity ... FAILED
+test rt_u13_006_reverse_direction ... FAILED
+test rt_u13_007_wrong_artifact ... FAILED
+test rt_u13_008_missing_artifact ... FAILED
+test rt_u13_009_unknown_artifact ... FAILED
+test rt_u13_010_foreign_artifact ... FAILED
+test rt_u13_011_terminal_request ... FAILED
+test rt_u13_012_wrong_actual_actor ... FAILED
+test rt_u13_013_wrong_claimed_sender ... FAILED
+test rt_u13_014_wrong_recipient ... FAILED
+test rt_u14_001_s2_context_separation ... FAILED
+test rt_u14_002_s3_context_separation ... FAILED
+test rt_u14_003_s2_previous_activity_context ... FAILED
+test rt_u14_004_s3_previous_activity_context ... FAILED
+test rt_u15_001_g_command_like ... FAILED
+test rt_u15_002_g_route_like ... FAILED
+test rt_u15_003_g_id_like ... FAILED
+test rt_u15_004_g_model_path_like ... FAILED
+test rt_u15_005_e_command_like ... FAILED
+test rt_u15_006_e_route_like ... FAILED
+test rt_u15_007_e_id_like ... FAILED
+test rt_u15_008_e_model_path_like ... FAILED
+test rt_u16_001_distinct_g_e ... FAILED
+test rt_u16_002_foreign_id ... FAILED
+test rt_u16_003_rewrite_instruction ... FAILED
+test rt_u16_004_negative_review ... FAILED
+test rt_u17_001_s1_normal ... FAILED
+test rt_u18_001_s2_normal_sequential ... FAILED
+test rt_u18_002_s3_normal_sequential ... FAILED
+test rt_u19_001_a_inspect_refused_confirmed ... FAILED
+test rt_u19_002_a_load_refused_confirmed ... FAILED
+test rt_u19_003_a_load_possiblystarted_confirmed ... FAILED
+test rt_u19_004_a_load_possiblystarted_missing ... FAILED
+test rt_u19_005_a_load_terminalerror_confirmed ... FAILED
+test rt_u19_006_a_infer_refused_confirmed ... FAILED
+test rt_u19_007_a_infer_possiblystarted_confirmed ... FAILED
+test rt_u19_008_a_infer_possiblystarted_missing ... FAILED
+test rt_u19_009_a_infer_terminalerror_confirmed ... FAILED
+test rt_u19_010_a_unload_refused_confirmed ... FAILED
+test rt_u19_011_a_unload_possiblystarted_confirmed ... FAILED
+test rt_u19_012_a_unload_possiblystarted_missing ... FAILED
+test rt_u19_013_a_unload_terminalerror_confirmed ... FAILED
+test rt_u19_014_b_inspect_refused_confirmed ... FAILED
+test rt_u19_015_b_load_refused_confirmed ... FAILED
+test rt_u19_016_b_load_possiblystarted_confirmed ... FAILED
+test rt_u19_017_b_load_possiblystarted_missing ... FAILED
+test rt_u19_018_b_load_terminalerror_confirmed ... FAILED
+test rt_u19_019_b_infer_refused_confirmed ... FAILED
+test rt_u19_020_b_infer_possiblystarted_confirmed ... FAILED
+test rt_u19_021_b_infer_possiblystarted_missing ... FAILED
+test rt_u19_022_b_infer_terminalerror_confirmed ... FAILED
+test rt_u19_023_b_unload_refused_confirmed ... FAILED
+test rt_u19_024_b_unload_possiblystarted_confirmed ... FAILED
+test rt_u19_025_b_unload_possiblystarted_missing ... FAILED
+test rt_u19_026_b_unload_terminalerror_confirmed ... FAILED
+test rt_u19_027_a_modelunavailable ... FAILED
+test rt_u19_028_b_capabilityunsupported ... FAILED
+test rt_u19_029_a_resourceunavailable ... FAILED
+test rt_u19_030_b_modelmismatch ... FAILED
+test rt_u19_031_a_invalidoutput ... FAILED
+test rt_u20_001_cancel_at_entry ... FAILED
+test rt_u20_002_accepted_before_operation ... FAILED
+test rt_u20_003_waiting_child ... FAILED
+test rt_u20_004_before_report ... FAILED
+test rt_u20_005_a_load_cancel ... FAILED
+test rt_u20_006_a_infer_cancel ... FAILED
+test rt_u20_007_a_unload_cancel ... FAILED
+test rt_u20_008_b_load_cancel ... FAILED
+test rt_u20_009_b_infer_cancel ... FAILED
+test rt_u20_010_b_unload_cancel ... FAILED
+test rt_u20_011_after_report_immutable ... FAILED
+test rt_u21_001_activity_before ... FAILED
+test rt_u21_002_activity_equal ... FAILED
+test rt_u21_003_activity_after ... FAILED
+test rt_u21_004_accept_a_result_before ... FAILED
+test rt_u21_005_accept_a_result_equal ... FAILED
+test rt_u21_006_accept_a_result_after ... FAILED
+test rt_u21_007_accept_b_result_before ... FAILED
+test rt_u21_008_accept_b_result_equal ... FAILED
+test rt_u21_009_accept_b_result_after ... FAILED
+test rt_u21_010_report_before ... FAILED
+test rt_u21_011_report_equal ... FAILED
+test rt_u21_012_report_after ... FAILED
+test rt_u21_013_a_inspect_operation_before ... FAILED
+test rt_u21_014_a_inspect_operation_equal ... FAILED
+test rt_u21_015_a_inspect_operation_after ... FAILED
+test rt_u21_016_a_load_operation_before ... FAILED
+test rt_u21_017_a_load_operation_equal ... FAILED
+test rt_u21_018_a_load_operation_after ... FAILED
+test rt_u21_019_a_infer_operation_before ... FAILED
+test rt_u21_020_a_infer_operation_equal ... FAILED
+test rt_u21_021_a_infer_operation_after ... FAILED
+test rt_u21_022_a_unload_operation_before ... FAILED
+test rt_u21_023_a_unload_operation_equal ... FAILED
+test rt_u21_024_a_unload_operation_after ... FAILED
+test rt_u21_025_b_inspect_operation_before ... FAILED
+test rt_u21_026_b_inspect_operation_equal ... FAILED
+test rt_u21_027_b_inspect_operation_after ... FAILED
+test rt_u21_028_b_load_operation_before ... FAILED
+test rt_u21_029_b_load_operation_equal ... FAILED
+test rt_u21_030_b_load_operation_after ... FAILED
+test rt_u21_031_b_infer_operation_before ... FAILED
+test rt_u21_032_b_infer_operation_equal ... FAILED
+test rt_u21_033_b_infer_operation_after ... FAILED
+test rt_u21_034_b_unload_operation_before ... FAILED
+test rt_u21_035_b_unload_operation_equal ... FAILED
+test rt_u21_036_b_unload_operation_after ... FAILED
+test rt_u21_037_simultaneous_cancel_result ... FAILED
+test rt_u21_038_simultaneous_cancel_report ... FAILED
+test rt_u22_001_activity_ms_1 ... FAILED
+test rt_u22_002_activity_ms_3600000 ... FAILED
+test rt_u22_003_activity_ms_0 ... FAILED
+test rt_u22_004_activity_ms_3600001 ... FAILED
+test rt_u22_005_operation_ms_1 ... FAILED
+test rt_u22_006_operation_ms_3600000 ... FAILED
+test rt_u22_007_operation_ms_0 ... FAILED
+test rt_u22_008_operation_ms_3600001 ... FAILED
+test rt_u22_009_grace_ms_1 ... FAILED
+test rt_u22_010_grace_ms_300000 ... FAILED
+test rt_u22_011_grace_ms_0 ... FAILED
+test rt_u22_012_grace_ms_300001 ... FAILED
+test rt_u22_013_operation_clamped_to_remaining ... FAILED
+test rt_u22_014_operation_exact_remaining ... FAILED
+test rt_u22_015_expired_activity_no_start ... FAILED
+test rt_u22_016_activity_deadline_overflow ... FAILED
+test rt_u22_017_operation_addition_near_max_clamped ... FAILED
+test rt_u23_001_poll_pending_stop_and_proof ... FAILED
+test rt_u23_002_stop_receipt_only ... FAILED
+test rt_u23_003_stop_failure_no_proof ... FAILED
+test rt_u23_004_late_start_stopped ... FAILED
+test rt_u23_005_late_start_no_proof ... FAILED
+test rt_u23_006_proof_before_grace ... FAILED
+test rt_u23_007_proof_at_grace ... FAILED
+test rt_u23_008_proof_after_grace ... FAILED
+test rt_u23_009_stop_failure_but_independent_proof ... FAILED
+test rt_u23_010_no_pending_poll_but_unknown_resources ... FAILED
+test rt_u24_001_quarantined_next_activity ... FAILED
+test rt_u24_002_restart_is_not_proof ... FAILED
+test rt_u24_003_incomplete_recovery ... FAILED
+test rt_u25_001_all_success_confirmed ... FAILED
+test rt_u25_002_child_failed ... FAILED
+test rt_u25_003_child_skipped ... FAILED
+test rt_u25_004_missing_generation ... FAILED
+test rt_u25_005_missing_evaluation ... FAILED
+test rt_u25_006_wrong_target ... FAILED
+test rt_u25_007_foreign_artifact ... FAILED
+test rt_u25_008_wrong_creator_request ... FAILED
+test rt_u25_009_wrong_response ... FAILED
+test rt_u25_010_missing_response ... FAILED
+test rt_u25_011_unknown_release ... FAILED
+test rt_u25_012_unknown_prior_failure ... FAILED
+test rt_u25_013_unknown_prior_deadline ... FAILED
+test rt_u25_014_unknown_prior_cancel ... FAILED
+test rt_u25_015_confirmed_deadline ... FAILED
+test rt_u25_016_confirmed_cancel ... FAILED
+test rt_u26_001_duration_ms ... FAILED
+test rt_u26_002_backend_memory_bytes ... FAILED
+test rt_u26_003_host_storage_bytes ... FAILED
+test rt_u26_004_zero_vs_missing ... FAILED
+test rt_u26_005_public_redaction_only ... FAILED
+test rt_u27_001_s2_alternate_backend ... FAILED
+test rt_u27_002_s3_alternate_backend ... FAILED
+test rt_u27_003_alternate_backend_error ... FAILED
+test rt_u27_004_alternate_backend_unknown_stop ... FAILED
+test rt_u27_005_alternate_backend_cancel ... FAILED
+
+failures:
+
+---- rt_u09_001_s1_root stdout ----
+
+thread 'rt_u09_001_s1_root' (2323) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rt_u09_002_s2_root stdout ----
+
+thread 'rt_u09_002_s2_root' (2324) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_003_s3_root stdout ----
+
+thread 'rt_u09_003_s3_root' (2325) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_004_s2_child stdout ----
+
+thread 'rt_u09_004_s2_child' (2326) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_005_s3_child stdout ----
+
+thread 'rt_u09_005_s3_child' (2327) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_006_wrong_current_sender stdout ----
+
+thread 'rt_u09_006_wrong_current_sender' (2328) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_007_unknown_sender stdout ----
+
+thread 'rt_u09_007_unknown_sender' (2329) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_008_spoofed_sender stdout ----
+
+thread 'rt_u09_008_spoofed_sender' (2330) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_009_unknown_recipient stdout ----
+
+thread 'rt_u09_009_unknown_recipient' (2331) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_010_wrong_recipient stdout ----
+
+thread 'rt_u09_010_wrong_recipient' (2332) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_011_wrong_role stdout ----
+
+thread 'rt_u09_011_wrong_role' (2333) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_012_wrong_kind stdout ----
+
+thread 'rt_u09_012_wrong_kind' (2334) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_013_route_not_registered stdout ----
+
+thread 'rt_u09_013_route_not_registered' (2335) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_014_root_spoof stdout ----
+
+thread 'rt_u09_014_root_spoof' (2336) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_015_root_wrong_recipient stdout ----
+
+thread 'rt_u09_015_root_wrong_recipient' (2337) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_016_root_wrong_kind stdout ----
+
+thread 'rt_u09_016_root_wrong_kind' (2338) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_017_inactive_activity stdout ----
+
+thread 'rt_u09_017_inactive_activity' (2339) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_018_cancelled_activity stdout ----
+
+thread 'rt_u09_018_cancelled_activity' (2340) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u09_019_expired_activity stdout ----
+
+thread 'rt_u09_019_expired_activity' (2341) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_001_authorized_generation stdout ----
+
+thread 'rt_u10_001_authorized_generation' (2342) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_002_missing_target stdout ----
+
+thread 'rt_u10_002_missing_target' (2343) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_003_unknown_target stdout ----
+
+thread 'rt_u10_003_unknown_target' (2344) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_004_other_activity stdout ----
+
+thread 'rt_u10_004_other_activity' (2345) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_005_other_execution stdout ----
+
+thread 'rt_u10_005_other_execution' (2346) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_006_evaluation_target stdout ----
+
+thread 'rt_u10_006_evaluation_target' (2347) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_007_wrong_owner stdout ----
+
+thread 'rt_u10_007_wrong_owner' (2348) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_008_not_shared stdout ----
+
+thread 'rt_u10_008_not_shared' (2349) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_009_wrong_share_recipient stdout ----
+
+thread 'rt_u10_009_wrong_share_recipient' (2350) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u10_010_generate_with_target stdout ----
+
+thread 'rt_u10_010_generate_with_target' (2351) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_001_root_without_parent stdout ----
+
+thread 'rt_u11_001_root_without_parent' (2352) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_002_child_legitimate_parent stdout ----
+
+thread 'rt_u11_002_child_legitimate_parent' (2353) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_003_root_with_parent stdout ----
+
+thread 'rt_u11_003_root_with_parent' (2354) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_004_forged_parent stdout ----
+
+thread 'rt_u11_004_forged_parent' (2355) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_005_unknown_active_parent stdout ----
+
+thread 'rt_u11_005_unknown_active_parent' (2356) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_006_no_active_parent stdout ----
+
+thread 'rt_u11_006_no_active_parent' (2357) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_007_cross_activity_parent stdout ----
+
+thread 'rt_u11_007_cross_activity_parent' (2358) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_008_cross_execution_parent stdout ----
+
+thread 'rt_u11_008_cross_execution_parent' (2359) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_009_terminal_parent stdout ----
+
+thread 'rt_u11_009_terminal_parent' (2360) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u11_010_ancestor_cycle stdout ----
+
+thread 'rt_u11_010_ancestor_cycle' (2361) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_001_s1_root_budget stdout ----
+
+thread 'rt_u12_001_s1_root_budget' (2362) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_002_s2_root_budget stdout ----
+
+thread 'rt_u12_002_s2_root_budget' (2363) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_003_s3_root_budget stdout ----
+
+thread 'rt_u12_003_s3_root_budget' (2364) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_004_s2_both_limits_exact stdout ----
+
+thread 'rt_u12_004_s2_both_limits_exact' (2365) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_005_s3_both_limits_exact stdout ----
+
+thread 'rt_u12_005_s3_both_limits_exact' (2366) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_006_total_exact_depth_spare stdout ----
+
+thread 'rt_u12_006_total_exact_depth_spare' (2367) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_007_depth_exact_total_spare stdout ----
+
+thread 'rt_u12_007_depth_exact_total_spare' (2368) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_008_total_over_depth_spare stdout ----
+
+thread 'rt_u12_008_total_over_depth_spare' (2369) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_009_depth_over_total_spare stdout ----
+
+thread 'rt_u12_009_depth_over_total_spare' (2370) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u12_010_response_retains_budget stdout ----
+
+thread 'rt_u12_010_response_retains_budget' (2371) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_001_valid_response stdout ----
+
+thread 'rt_u13_001_valid_response' (2372) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_002_unknown_request stdout ----
+
+thread 'rt_u13_002_unknown_request' (2373) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_003_duplicate_response stdout ----
+
+thread 'rt_u13_003_duplicate_response' (2374) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_004_other_execution stdout ----
+
+thread 'rt_u13_004_other_execution' (2375) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_005_other_activity stdout ----
+
+thread 'rt_u13_005_other_activity' (2376) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_006_reverse_direction stdout ----
+
+thread 'rt_u13_006_reverse_direction' (2377) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_007_wrong_artifact stdout ----
+
+thread 'rt_u13_007_wrong_artifact' (2378) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_008_missing_artifact stdout ----
+
+thread 'rt_u13_008_missing_artifact' (2379) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_009_unknown_artifact stdout ----
+
+thread 'rt_u13_009_unknown_artifact' (2380) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_010_foreign_artifact stdout ----
+
+thread 'rt_u13_010_foreign_artifact' (2381) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_011_terminal_request stdout ----
+
+thread 'rt_u13_011_terminal_request' (2382) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_012_wrong_actual_actor stdout ----
+
+thread 'rt_u13_012_wrong_actual_actor' (2383) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_013_wrong_claimed_sender stdout ----
+
+thread 'rt_u13_013_wrong_claimed_sender' (2384) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u13_014_wrong_recipient stdout ----
+
+thread 'rt_u13_014_wrong_recipient' (2385) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u14_001_s2_context_separation stdout ----
+
+thread 'rt_u14_001_s2_context_separation' (2386) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u14_002_s3_context_separation stdout ----
+
+thread 'rt_u14_002_s3_context_separation' (2387) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u14_003_s2_previous_activity_context stdout ----
+
+thread 'rt_u14_003_s2_previous_activity_context' (2388) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u14_004_s3_previous_activity_context stdout ----
+
+thread 'rt_u14_004_s3_previous_activity_context' (2389) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u15_001_g_command_like stdout ----
+
+thread 'rt_u15_001_g_command_like' (2390) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u15_002_g_route_like stdout ----
+
+thread 'rt_u15_002_g_route_like' (2391) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u15_003_g_id_like stdout ----
+
+thread 'rt_u15_003_g_id_like' (2392) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u15_004_g_model_path_like stdout ----
+
+thread 'rt_u15_004_g_model_path_like' (2393) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u15_005_e_command_like stdout ----
+
+thread 'rt_u15_005_e_command_like' (2394) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u15_006_e_route_like stdout ----
+
+thread 'rt_u15_006_e_route_like' (2395) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u15_007_e_id_like stdout ----
+
+thread 'rt_u15_007_e_id_like' (2396) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u15_008_e_model_path_like stdout ----
+
+thread 'rt_u15_008_e_model_path_like' (2397) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u16_001_distinct_g_e stdout ----
+
+thread 'rt_u16_001_distinct_g_e' (2398) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u16_002_foreign_id stdout ----
+
+thread 'rt_u16_002_foreign_id' (2399) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u16_003_rewrite_instruction stdout ----
+
+thread 'rt_u16_003_rewrite_instruction' (2400) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u16_004_negative_review stdout ----
+
+thread 'rt_u16_004_negative_review' (2401) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u17_001_s1_normal stdout ----
+
+thread 'rt_u17_001_s1_normal' (2402) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u18_001_s2_normal_sequential stdout ----
+
+thread 'rt_u18_001_s2_normal_sequential' (2403) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u18_002_s3_normal_sequential stdout ----
+
+thread 'rt_u18_002_s3_normal_sequential' (2404) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_001_a_inspect_refused_confirmed stdout ----
+
+thread 'rt_u19_001_a_inspect_refused_confirmed' (2405) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_002_a_load_refused_confirmed stdout ----
+
+thread 'rt_u19_002_a_load_refused_confirmed' (2406) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_003_a_load_possiblystarted_confirmed stdout ----
+
+thread 'rt_u19_003_a_load_possiblystarted_confirmed' (2407) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_004_a_load_possiblystarted_missing stdout ----
+
+thread 'rt_u19_004_a_load_possiblystarted_missing' (2408) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_005_a_load_terminalerror_confirmed stdout ----
+
+thread 'rt_u19_005_a_load_terminalerror_confirmed' (2409) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_006_a_infer_refused_confirmed stdout ----
+
+thread 'rt_u19_006_a_infer_refused_confirmed' (2410) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_007_a_infer_possiblystarted_confirmed stdout ----
+
+thread 'rt_u19_007_a_infer_possiblystarted_confirmed' (2411) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_008_a_infer_possiblystarted_missing stdout ----
+
+thread 'rt_u19_008_a_infer_possiblystarted_missing' (2412) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_009_a_infer_terminalerror_confirmed stdout ----
+
+thread 'rt_u19_009_a_infer_terminalerror_confirmed' (2413) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_010_a_unload_refused_confirmed stdout ----
+
+thread 'rt_u19_010_a_unload_refused_confirmed' (2414) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_011_a_unload_possiblystarted_confirmed stdout ----
+
+thread 'rt_u19_011_a_unload_possiblystarted_confirmed' (2415) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_012_a_unload_possiblystarted_missing stdout ----
+
+thread 'rt_u19_012_a_unload_possiblystarted_missing' (2416) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_013_a_unload_terminalerror_confirmed stdout ----
+
+thread 'rt_u19_013_a_unload_terminalerror_confirmed' (2417) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_014_b_inspect_refused_confirmed stdout ----
+
+thread 'rt_u19_014_b_inspect_refused_confirmed' (2418) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_015_b_load_refused_confirmed stdout ----
+
+thread 'rt_u19_015_b_load_refused_confirmed' (2419) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_016_b_load_possiblystarted_confirmed stdout ----
+
+thread 'rt_u19_016_b_load_possiblystarted_confirmed' (2420) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_017_b_load_possiblystarted_missing stdout ----
+
+thread 'rt_u19_017_b_load_possiblystarted_missing' (2421) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_018_b_load_terminalerror_confirmed stdout ----
+
+thread 'rt_u19_018_b_load_terminalerror_confirmed' (2422) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_019_b_infer_refused_confirmed stdout ----
+
+thread 'rt_u19_019_b_infer_refused_confirmed' (2423) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_020_b_infer_possiblystarted_confirmed stdout ----
+
+thread 'rt_u19_020_b_infer_possiblystarted_confirmed' (2424) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_021_b_infer_possiblystarted_missing stdout ----
+
+thread 'rt_u19_021_b_infer_possiblystarted_missing' (2425) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_022_b_infer_terminalerror_confirmed stdout ----
+
+thread 'rt_u19_022_b_infer_terminalerror_confirmed' (2426) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_023_b_unload_refused_confirmed stdout ----
+
+thread 'rt_u19_023_b_unload_refused_confirmed' (2427) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_024_b_unload_possiblystarted_confirmed stdout ----
+
+thread 'rt_u19_024_b_unload_possiblystarted_confirmed' (2428) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_025_b_unload_possiblystarted_missing stdout ----
+
+thread 'rt_u19_025_b_unload_possiblystarted_missing' (2429) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_026_b_unload_terminalerror_confirmed stdout ----
+
+thread 'rt_u19_026_b_unload_terminalerror_confirmed' (2430) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_027_a_modelunavailable stdout ----
+
+thread 'rt_u19_027_a_modelunavailable' (2431) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_028_b_capabilityunsupported stdout ----
+
+thread 'rt_u19_028_b_capabilityunsupported' (2432) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_029_a_resourceunavailable stdout ----
+
+thread 'rt_u19_029_a_resourceunavailable' (2433) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_030_b_modelmismatch stdout ----
+
+thread 'rt_u19_030_b_modelmismatch' (2434) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u19_031_a_invalidoutput stdout ----
+
+thread 'rt_u19_031_a_invalidoutput' (2435) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_001_cancel_at_entry stdout ----
+
+thread 'rt_u20_001_cancel_at_entry' (2436) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_002_accepted_before_operation stdout ----
+
+thread 'rt_u20_002_accepted_before_operation' (2437) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_003_waiting_child stdout ----
+
+thread 'rt_u20_003_waiting_child' (2438) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_004_before_report stdout ----
+
+thread 'rt_u20_004_before_report' (2439) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_005_a_load_cancel stdout ----
+
+thread 'rt_u20_005_a_load_cancel' (2440) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_006_a_infer_cancel stdout ----
+
+thread 'rt_u20_006_a_infer_cancel' (2441) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_007_a_unload_cancel stdout ----
+
+thread 'rt_u20_007_a_unload_cancel' (2442) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_008_b_load_cancel stdout ----
+
+thread 'rt_u20_008_b_load_cancel' (2443) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_009_b_infer_cancel stdout ----
+
+thread 'rt_u20_009_b_infer_cancel' (2444) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_010_b_unload_cancel stdout ----
+
+thread 'rt_u20_010_b_unload_cancel' (2445) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u20_011_after_report_immutable stdout ----
+
+thread 'rt_u20_011_after_report_immutable' (2446) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_001_activity_before stdout ----
+
+thread 'rt_u21_001_activity_before' (2447) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_002_activity_equal stdout ----
+
+thread 'rt_u21_002_activity_equal' (2448) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_003_activity_after stdout ----
+
+thread 'rt_u21_003_activity_after' (2449) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_004_accept_a_result_before stdout ----
+
+thread 'rt_u21_004_accept_a_result_before' (2450) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_005_accept_a_result_equal stdout ----
+
+thread 'rt_u21_005_accept_a_result_equal' (2451) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_006_accept_a_result_after stdout ----
+
+thread 'rt_u21_006_accept_a_result_after' (2452) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_007_accept_b_result_before stdout ----
+
+thread 'rt_u21_007_accept_b_result_before' (2453) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_008_accept_b_result_equal stdout ----
+
+thread 'rt_u21_008_accept_b_result_equal' (2454) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_009_accept_b_result_after stdout ----
+
+thread 'rt_u21_009_accept_b_result_after' (2455) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_010_report_before stdout ----
+
+thread 'rt_u21_010_report_before' (2456) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_011_report_equal stdout ----
+
+thread 'rt_u21_011_report_equal' (2457) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_012_report_after stdout ----
+
+thread 'rt_u21_012_report_after' (2458) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_013_a_inspect_operation_before stdout ----
+
+thread 'rt_u21_013_a_inspect_operation_before' (2459) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_014_a_inspect_operation_equal stdout ----
+
+thread 'rt_u21_014_a_inspect_operation_equal' (2460) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_015_a_inspect_operation_after stdout ----
+
+thread 'rt_u21_015_a_inspect_operation_after' (2461) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_016_a_load_operation_before stdout ----
+
+thread 'rt_u21_016_a_load_operation_before' (2462) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_017_a_load_operation_equal stdout ----
+
+thread 'rt_u21_017_a_load_operation_equal' (2463) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_018_a_load_operation_after stdout ----
+
+thread 'rt_u21_018_a_load_operation_after' (2464) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_019_a_infer_operation_before stdout ----
+
+thread 'rt_u21_019_a_infer_operation_before' (2465) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_020_a_infer_operation_equal stdout ----
+
+thread 'rt_u21_020_a_infer_operation_equal' (2466) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_021_a_infer_operation_after stdout ----
+
+thread 'rt_u21_021_a_infer_operation_after' (2467) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_022_a_unload_operation_before stdout ----
+
+thread 'rt_u21_022_a_unload_operation_before' (2468) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_023_a_unload_operation_equal stdout ----
+
+thread 'rt_u21_023_a_unload_operation_equal' (2469) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_024_a_unload_operation_after stdout ----
+
+thread 'rt_u21_024_a_unload_operation_after' (2470) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_025_b_inspect_operation_before stdout ----
+
+thread 'rt_u21_025_b_inspect_operation_before' (2471) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_026_b_inspect_operation_equal stdout ----
+
+thread 'rt_u21_026_b_inspect_operation_equal' (2472) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_027_b_inspect_operation_after stdout ----
+
+thread 'rt_u21_027_b_inspect_operation_after' (2473) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_028_b_load_operation_before stdout ----
+
+thread 'rt_u21_028_b_load_operation_before' (2474) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_029_b_load_operation_equal stdout ----
+
+thread 'rt_u21_029_b_load_operation_equal' (2475) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_030_b_load_operation_after stdout ----
+
+thread 'rt_u21_030_b_load_operation_after' (2476) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_031_b_infer_operation_before stdout ----
+
+thread 'rt_u21_031_b_infer_operation_before' (2477) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_032_b_infer_operation_equal stdout ----
+
+thread 'rt_u21_032_b_infer_operation_equal' (2478) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_033_b_infer_operation_after stdout ----
+
+thread 'rt_u21_033_b_infer_operation_after' (2479) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_034_b_unload_operation_before stdout ----
+
+thread 'rt_u21_034_b_unload_operation_before' (2480) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_035_b_unload_operation_equal stdout ----
+
+thread 'rt_u21_035_b_unload_operation_equal' (2481) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_036_b_unload_operation_after stdout ----
+
+thread 'rt_u21_036_b_unload_operation_after' (2482) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_037_simultaneous_cancel_result stdout ----
+
+thread 'rt_u21_037_simultaneous_cancel_result' (2483) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u21_038_simultaneous_cancel_report stdout ----
+
+thread 'rt_u21_038_simultaneous_cancel_report' (2484) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_001_activity_ms_1 stdout ----
+
+thread 'rt_u22_001_activity_ms_1' (2485) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_002_activity_ms_3600000 stdout ----
+
+thread 'rt_u22_002_activity_ms_3600000' (2486) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_003_activity_ms_0 stdout ----
+
+thread 'rt_u22_003_activity_ms_0' (2487) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_004_activity_ms_3600001 stdout ----
+
+thread 'rt_u22_004_activity_ms_3600001' (2488) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_005_operation_ms_1 stdout ----
+
+thread 'rt_u22_005_operation_ms_1' (2489) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_006_operation_ms_3600000 stdout ----
+
+thread 'rt_u22_006_operation_ms_3600000' (2490) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_007_operation_ms_0 stdout ----
+
+thread 'rt_u22_007_operation_ms_0' (2491) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_008_operation_ms_3600001 stdout ----
+
+thread 'rt_u22_008_operation_ms_3600001' (2492) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_009_grace_ms_1 stdout ----
+
+thread 'rt_u22_009_grace_ms_1' (2493) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_010_grace_ms_300000 stdout ----
+
+thread 'rt_u22_010_grace_ms_300000' (2494) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_011_grace_ms_0 stdout ----
+
+thread 'rt_u22_011_grace_ms_0' (2495) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_012_grace_ms_300001 stdout ----
+
+thread 'rt_u22_012_grace_ms_300001' (2496) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_013_operation_clamped_to_remaining stdout ----
+
+thread 'rt_u22_013_operation_clamped_to_remaining' (2497) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_014_operation_exact_remaining stdout ----
+
+thread 'rt_u22_014_operation_exact_remaining' (2498) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_015_expired_activity_no_start stdout ----
+
+thread 'rt_u22_015_expired_activity_no_start' (2499) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_016_activity_deadline_overflow stdout ----
+
+thread 'rt_u22_016_activity_deadline_overflow' (2500) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u22_017_operation_addition_near_max_clamped stdout ----
+
+thread 'rt_u22_017_operation_addition_near_max_clamped' (2501) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_001_poll_pending_stop_and_proof stdout ----
+
+thread 'rt_u23_001_poll_pending_stop_and_proof' (2502) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_002_stop_receipt_only stdout ----
+
+thread 'rt_u23_002_stop_receipt_only' (2503) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_003_stop_failure_no_proof stdout ----
+
+thread 'rt_u23_003_stop_failure_no_proof' (2504) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_004_late_start_stopped stdout ----
+
+thread 'rt_u23_004_late_start_stopped' (2505) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_005_late_start_no_proof stdout ----
+
+thread 'rt_u23_005_late_start_no_proof' (2506) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_006_proof_before_grace stdout ----
+
+thread 'rt_u23_006_proof_before_grace' (2507) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_007_proof_at_grace stdout ----
+
+thread 'rt_u23_007_proof_at_grace' (2508) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_008_proof_after_grace stdout ----
+
+thread 'rt_u23_008_proof_after_grace' (2509) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_009_stop_failure_but_independent_proof stdout ----
+
+thread 'rt_u23_009_stop_failure_but_independent_proof' (2510) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u23_010_no_pending_poll_but_unknown_resources stdout ----
+
+thread 'rt_u23_010_no_pending_poll_but_unknown_resources' (2511) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u24_001_quarantined_next_activity stdout ----
+
+thread 'rt_u24_001_quarantined_next_activity' (2512) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u24_002_restart_is_not_proof stdout ----
+
+thread 'rt_u24_002_restart_is_not_proof' (2513) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u24_003_incomplete_recovery stdout ----
+
+thread 'rt_u24_003_incomplete_recovery' (2514) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_001_all_success_confirmed stdout ----
+
+thread 'rt_u25_001_all_success_confirmed' (2515) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_002_child_failed stdout ----
+
+thread 'rt_u25_002_child_failed' (2516) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_003_child_skipped stdout ----
+
+thread 'rt_u25_003_child_skipped' (2517) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_004_missing_generation stdout ----
+
+thread 'rt_u25_004_missing_generation' (2518) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_005_missing_evaluation stdout ----
+
+thread 'rt_u25_005_missing_evaluation' (2519) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_006_wrong_target stdout ----
+
+thread 'rt_u25_006_wrong_target' (2520) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_007_foreign_artifact stdout ----
+
+thread 'rt_u25_007_foreign_artifact' (2521) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_008_wrong_creator_request stdout ----
+
+thread 'rt_u25_008_wrong_creator_request' (2522) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_009_wrong_response stdout ----
+
+thread 'rt_u25_009_wrong_response' (2523) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_010_missing_response stdout ----
+
+thread 'rt_u25_010_missing_response' (2524) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_011_unknown_release stdout ----
+
+thread 'rt_u25_011_unknown_release' (2525) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_012_unknown_prior_failure stdout ----
+
+thread 'rt_u25_012_unknown_prior_failure' (2526) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_013_unknown_prior_deadline stdout ----
+
+thread 'rt_u25_013_unknown_prior_deadline' (2527) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_014_unknown_prior_cancel stdout ----
+
+thread 'rt_u25_014_unknown_prior_cancel' (2528) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_015_confirmed_deadline stdout ----
+
+thread 'rt_u25_015_confirmed_deadline' (2529) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u25_016_confirmed_cancel stdout ----
+
+thread 'rt_u25_016_confirmed_cancel' (2530) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u26_001_duration_ms stdout ----
+
+thread 'rt_u26_001_duration_ms' (2531) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u26_002_backend_memory_bytes stdout ----
+
+thread 'rt_u26_002_backend_memory_bytes' (2532) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u26_003_host_storage_bytes stdout ----
+
+thread 'rt_u26_003_host_storage_bytes' (2533) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u26_004_zero_vs_missing stdout ----
+
+thread 'rt_u26_004_zero_vs_missing' (2534) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u26_005_public_redaction_only stdout ----
+
+thread 'rt_u26_005_public_redaction_only' (2535) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u27_001_s2_alternate_backend stdout ----
+
+thread 'rt_u27_001_s2_alternate_backend' (2536) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u27_002_s3_alternate_backend stdout ----
+
+thread 'rt_u27_002_s3_alternate_backend' (2537) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u27_003_alternate_backend_error stdout ----
+
+thread 'rt_u27_003_alternate_backend_error' (2538) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u27_004_alternate_backend_unknown_stop stdout ----
+
+thread 'rt_u27_004_alternate_backend_unknown_stop' (2539) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+---- rt_u27_005_alternate_backend_cancel stdout ----
+
+thread 'rt_u27_005_alternate_backend_cancel' (2540) panicked at tests/target.rs:6:28:
+RT_BINDING_UNAVAILABLE: product Runtime not implemented
+
+
+failures:
+    rt_u09_001_s1_root
+    rt_u09_002_s2_root
+    rt_u09_003_s3_root
+    rt_u09_004_s2_child
+    rt_u09_005_s3_child
+    rt_u09_006_wrong_current_sender
+    rt_u09_007_unknown_sender
+    rt_u09_008_spoofed_sender
+    rt_u09_009_unknown_recipient
+    rt_u09_010_wrong_recipient
+    rt_u09_011_wrong_role
+    rt_u09_012_wrong_kind
+    rt_u09_013_route_not_registered
+    rt_u09_014_root_spoof
+    rt_u09_015_root_wrong_recipient
+    rt_u09_016_root_wrong_kind
+    rt_u09_017_inactive_activity
+    rt_u09_018_cancelled_activity
+    rt_u09_019_expired_activity
+    rt_u10_001_authorized_generation
+    rt_u10_002_missing_target
+    rt_u10_003_unknown_target
+    rt_u10_004_other_activity
+    rt_u10_005_other_execution
+    rt_u10_006_evaluation_target
+    rt_u10_007_wrong_owner
+    rt_u10_008_not_shared
+    rt_u10_009_wrong_share_recipient
+    rt_u10_010_generate_with_target
+    rt_u11_001_root_without_parent
+    rt_u11_002_child_legitimate_parent
+    rt_u11_003_root_with_parent
+    rt_u11_004_forged_parent
+    rt_u11_005_unknown_active_parent
+    rt_u11_006_no_active_parent
+    rt_u11_007_cross_activity_parent
+    rt_u11_008_cross_execution_parent
+    rt_u11_009_terminal_parent
+    rt_u11_010_ancestor_cycle
+    rt_u12_001_s1_root_budget
+    rt_u12_002_s2_root_budget
+    rt_u12_003_s3_root_budget
+    rt_u12_004_s2_both_limits_exact
+    rt_u12_005_s3_both_limits_exact
+    rt_u12_006_total_exact_depth_spare
+    rt_u12_007_depth_exact_total_spare
+    rt_u12_008_total_over_depth_spare
+    rt_u12_009_depth_over_total_spare
+    rt_u12_010_response_retains_budget
+    rt_u13_001_valid_response
+    rt_u13_002_unknown_request
+    rt_u13_003_duplicate_response
+    rt_u13_004_other_execution
+    rt_u13_005_other_activity
+    rt_u13_006_reverse_direction
+    rt_u13_007_wrong_artifact
+    rt_u13_008_missing_artifact
+    rt_u13_009_unknown_artifact
+    rt_u13_010_foreign_artifact
+    rt_u13_011_terminal_request
+    rt_u13_012_wrong_actual_actor
+    rt_u13_013_wrong_claimed_sender
+    rt_u13_014_wrong_recipient
+    rt_u14_001_s2_context_separation
+    rt_u14_002_s3_context_separation
+    rt_u14_003_s2_previous_activity_context
+    rt_u14_004_s3_previous_activity_context
+    rt_u15_001_g_command_like
+    rt_u15_002_g_route_like
+    rt_u15_003_g_id_like
+    rt_u15_004_g_model_path_like
+    rt_u15_005_e_command_like
+    rt_u15_006_e_route_like
+    rt_u15_007_e_id_like
+    rt_u15_008_e_model_path_like
+    rt_u16_001_distinct_g_e
+    rt_u16_002_foreign_id
+    rt_u16_003_rewrite_instruction
+    rt_u16_004_negative_review
+    rt_u17_001_s1_normal
+    rt_u18_001_s2_normal_sequential
+    rt_u18_002_s3_normal_sequential
+    rt_u19_001_a_inspect_refused_confirmed
+    rt_u19_002_a_load_refused_confirmed
+    rt_u19_003_a_load_possiblystarted_confirmed
+    rt_u19_004_a_load_possiblystarted_missing
+    rt_u19_005_a_load_terminalerror_confirmed
+    rt_u19_006_a_infer_refused_confirmed
+    rt_u19_007_a_infer_possiblystarted_confirmed
+    rt_u19_008_a_infer_possiblystarted_missing
+    rt_u19_009_a_infer_terminalerror_confirmed
+    rt_u19_010_a_unload_refused_confirmed
+    rt_u19_011_a_unload_possiblystarted_confirmed
+    rt_u19_012_a_unload_possiblystarted_missing
+    rt_u19_013_a_unload_terminalerror_confirmed
+    rt_u19_014_b_inspect_refused_confirmed
+    rt_u19_015_b_load_refused_confirmed
+    rt_u19_016_b_load_possiblystarted_confirmed
+    rt_u19_017_b_load_possiblystarted_missing
+    rt_u19_018_b_load_terminalerror_confirmed
+    rt_u19_019_b_infer_refused_confirmed
+    rt_u19_020_b_infer_possiblystarted_confirmed
+    rt_u19_021_b_infer_possiblystarted_missing
+    rt_u19_022_b_infer_terminalerror_confirmed
+    rt_u19_023_b_unload_refused_confirmed
+    rt_u19_024_b_unload_possiblystarted_confirmed
+    rt_u19_025_b_unload_possiblystarted_missing
+    rt_u19_026_b_unload_terminalerror_confirmed
+    rt_u19_027_a_modelunavailable
+    rt_u19_028_b_capabilityunsupported
+    rt_u19_029_a_resourceunavailable
+    rt_u19_030_b_modelmismatch
+    rt_u19_031_a_invalidoutput
+    rt_u20_001_cancel_at_entry
+    rt_u20_002_accepted_before_operation
+    rt_u20_003_waiting_child
+    rt_u20_004_before_report
+    rt_u20_005_a_load_cancel
+    rt_u20_006_a_infer_cancel
+    rt_u20_007_a_unload_cancel
+    rt_u20_008_b_load_cancel
+    rt_u20_009_b_infer_cancel
+    rt_u20_010_b_unload_cancel
+    rt_u20_011_after_report_immutable
+    rt_u21_001_activity_before
+    rt_u21_002_activity_equal
+    rt_u21_003_activity_after
+    rt_u21_004_accept_a_result_before
+    rt_u21_005_accept_a_result_equal
+    rt_u21_006_accept_a_result_after
+    rt_u21_007_accept_b_result_before
+    rt_u21_008_accept_b_result_equal
+    rt_u21_009_accept_b_result_after
+    rt_u21_010_report_before
+    rt_u21_011_report_equal
+    rt_u21_012_report_after
+    rt_u21_013_a_inspect_operation_before
+    rt_u21_014_a_inspect_operation_equal
+    rt_u21_015_a_inspect_operation_after
+    rt_u21_016_a_load_operation_before
+    rt_u21_017_a_load_operation_equal
+    rt_u21_018_a_load_operation_after
+    rt_u21_019_a_infer_operation_before
+    rt_u21_020_a_infer_operation_equal
+    rt_u21_021_a_infer_operation_after
+    rt_u21_022_a_unload_operation_before
+    rt_u21_023_a_unload_operation_equal
+    rt_u21_024_a_unload_operation_after
+    rt_u21_025_b_inspect_operation_before
+    rt_u21_026_b_inspect_operation_equal
+    rt_u21_027_b_inspect_operation_after
+    rt_u21_028_b_load_operation_before
+    rt_u21_029_b_load_operation_equal
+    rt_u21_030_b_load_operation_after
+    rt_u21_031_b_infer_operation_before
+    rt_u21_032_b_infer_operation_equal
+    rt_u21_033_b_infer_operation_after
+    rt_u21_034_b_unload_operation_before
+    rt_u21_035_b_unload_operation_equal
+    rt_u21_036_b_unload_operation_after
+    rt_u21_037_simultaneous_cancel_result
+    rt_u21_038_simultaneous_cancel_report
+    rt_u22_001_activity_ms_1
+    rt_u22_002_activity_ms_3600000
+    rt_u22_003_activity_ms_0
+    rt_u22_004_activity_ms_3600001
+    rt_u22_005_operation_ms_1
+    rt_u22_006_operation_ms_3600000
+    rt_u22_007_operation_ms_0
+    rt_u22_008_operation_ms_3600001
+    rt_u22_009_grace_ms_1
+    rt_u22_010_grace_ms_300000
+    rt_u22_011_grace_ms_0
+    rt_u22_012_grace_ms_300001
+    rt_u22_013_operation_clamped_to_remaining
+    rt_u22_014_operation_exact_remaining
+    rt_u22_015_expired_activity_no_start
+    rt_u22_016_activity_deadline_overflow
+    rt_u22_017_operation_addition_near_max_clamped
+    rt_u23_001_poll_pending_stop_and_proof
+    rt_u23_002_stop_receipt_only
+    rt_u23_003_stop_failure_no_proof
+    rt_u23_004_late_start_stopped
+    rt_u23_005_late_start_no_proof
+    rt_u23_006_proof_before_grace
+    rt_u23_007_proof_at_grace
+    rt_u23_008_proof_after_grace
+    rt_u23_009_stop_failure_but_independent_proof
+    rt_u23_010_no_pending_poll_but_unknown_resources
+    rt_u24_001_quarantined_next_activity
+    rt_u24_002_restart_is_not_proof
+    rt_u24_003_incomplete_recovery
+    rt_u25_001_all_success_confirmed
+    rt_u25_002_child_failed
+    rt_u25_003_child_skipped
+    rt_u25_004_missing_generation
+    rt_u25_005_missing_evaluation
+    rt_u25_006_wrong_target
+    rt_u25_007_foreign_artifact
+    rt_u25_008_wrong_creator_request
+    rt_u25_009_wrong_response
+    rt_u25_010_missing_response
+    rt_u25_011_unknown_release
+    rt_u25_012_unknown_prior_failure
+    rt_u25_013_unknown_prior_deadline
+    rt_u25_014_unknown_prior_cancel
+    rt_u25_015_confirmed_deadline
+    rt_u25_016_confirmed_cancel
+    rt_u26_001_duration_ms
+    rt_u26_002_backend_memory_bytes
+    rt_u26_003_host_storage_bytes
+    rt_u26_004_zero_vs_missing
+    rt_u26_005_public_redaction_only
+    rt_u27_001_s2_alternate_backend
+    rt_u27_002_s3_alternate_backend
+    rt_u27_003_alternate_backend_error
+    rt_u27_004_alternate_backend_unknown_stop
+    rt_u27_005_alternate_backend_cancel
+
+test result: FAILED. 0 passed; 218 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test runtime_u09_u27`

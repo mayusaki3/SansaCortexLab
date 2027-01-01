@@ -1,0 +1,11 @@
+306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368  ./contract-tests-u09-u27/.gitignore
+e64def4a3d0d676d8d03b136ec224ec56e7733aba6b63c90fd88c0c5865b07b9  ./contract-tests-u09-u27/Cargo.lock
+d43dd27eb56d5bf4a66879adf2dd7d06506e7aa6700508110175a32e7e0ae4f4  ./contract-tests-u09-u27/Cargo.toml
+1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc  ./contract-tests-u09-u27/case-index.json
+e83db5f57d14242dd0e74f2cf39b4bb08d3d7ce803a77581cbaaf76a4ea5bd41  ./contract-tests-u09-u27/t02-request.json
+8b45daf0bbf4816adc013b539074a5365d5a65718bb19f5cc6cd04eb9630ae66  ./contract-tests-u09-u27/tests/contract.rs
+5420f8d512dc9f40f3c9ce221ee3916504815314325a62f44604bc9945bdd92f  ./contract-tests-u09-u27/tests/runtime_u09_u27.rs
+2ac8cba70c211b567fbb10e8ea354b94aeb91ee2509f292496dc7a48b8a41466  ./contract-tests-u09-u27/tests/target.rs
+e4c4661ce0d11b8c874c852e8e1c079b72ec5053c6b46a0d3890eda97e471308  ./contract-tests-u09-u27/verify-preimplementation.py
+62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306  ./contract-tests/tests/support/mod.rs
+2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9  ./contract-tests/tests/support/target.rs

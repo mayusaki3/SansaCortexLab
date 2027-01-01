@@ -1,0 +1,171 @@
+warning: variants `Accepted` and `Rejected` are never constructed
+  --> tests/contract.rs:22:22
+   |
+22 | pub enum TaskState { Accepted, Executing, WaitingChild, Terminal, Rejected, Skipped }
+   |          ---------   ^^^^^^^^                                     ^^^^^^^^
+   |          |
+   |          variants in this enum
+   |
+   = note: `TaskState` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Busy` is never constructed
+  --> tests/contract.rs:28:24
+   |
+28 | pub enum Slot { Ready, Busy, Quarantined }
+   |          ----          ^^^^
+   |          |
+   |          variant in this enum
+   |
+   = note: `Slot` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `InvalidConfig`, `ResponseMismatch`, and `TerminationUnknown` are never constructed
+  --> tests/contract.rs:31:19
+   |
+30 | pub enum Error {
+   |          ----- variants in this enum
+31 |     InvalidInput, InvalidConfig, Busy, NotFound, RoleDenied, RouteDenied, InvalidReference,
+   |                   ^^^^^^^^^^^^^
+32 |     ResponseMismatch, CycleDenied, LimitExceeded, ModelUnavailable, CapabilityUnsupported,
+   |     ^^^^^^^^^^^^^^^^
+33 |     ModelMismatch, ResourceUnavailable, BackendFailure, InvalidOutput, Deadline,
+34 |     Cancelled, TerminationUnknown,
+   |                ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `Error` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+  --> tests/contract.rs:84:35
+   |
+83 | pub struct Dispatch {
+   |            -------- field in this struct
+84 |     pub config: ActivitySpec, pub scope: Ref, pub active: bool, pub now: u64,
+   |                                   ^^^^^
+   |
+   = note: `Dispatch` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+   --> tests/contract.rs:146:9
+    |
+145 | pub struct Respond {
+    |            ------- field in this struct
+146 |     pub scope: Ref, pub actor: Actor, pub candidate: Response,
+    |         ^^^^^
+    |
+    = note: `Respond` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Limit`, `Abnormal`, and `Unknown` are never constructed
+   --> tests/contract.rs:182:27
+    |
+182 | pub enum Ending { Normal, Limit, Abnormal, Unknown }
+    |          ------           ^^^^^  ^^^^^^^^  ^^^^^^^
+    |          |
+    |          variants in this enum
+    |
+    = note: `Ending` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `person`, `stage`, `mode`, `proof`, and `cause` are never read
+   --> tests/contract.rs:200:9
+    |
+199 | pub struct InjectFailure {
+    |            ------------- fields in this struct
+200 |     pub person: Person, pub stage: Stage, pub mode: BeginFault, pub proof: Proof,
+    |         ^^^^^^              ^^^^^             ^^^^                  ^^^^^
+201 |     pub cause: Error,
+    |         ^^^^^
+    |
+    = note: `InjectFailure` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `point`, `at_ms`, and `cancel` are never read
+   --> tests/contract.rs:204:25
+    |
+204 | pub struct Signal { pub point: Point, pub at_ms: u64, pub cancel: bool }
+    |            ------       ^^^^^             ^^^^^           ^^^^^^
+    |            |
+    |            fields in this struct
+    |
+    = note: `Signal` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `grace_ms` is never read
+   --> tests/contract.rs:212:80
+    |
+208 | pub struct Run {
+    |            --- field in this struct
+...
+212 |     pub signals: Vec<Signal>, pub activity_ms: u64, pub operation_ms: u64, pub grace_ms: u64,
+    |                                                                                ^^^^^^^^
+    |
+    = note: `Run` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `scope` is never read
+   --> tests/contract.rs:217:9
+    |
+216 | pub struct Previous {
+    |            -------- field in this struct
+217 |     pub scope: Ref, pub a_work: Vec<String>, pub b_work: Vec<String>, pub artifact: Artifact,
+    |         ^^^^^
+    |
+    = note: `Previous` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `SlotChanged` and `StopRequested` are never constructed
+   --> tests/contract.rs:242:68
+    |
+241 | pub enum Event {
+    |          ----- variants in this enum
+242 |     RequestAccepted(Ref), TaskChanged(Ref, TaskState), Call(Call), SlotChanged(Slot),
+    |                                                                    ^^^^^^^^^^^
+...
+249 |     StopRequested(Ref), SignalObserved(Point, u64), ActivityReported,
+    |     ^^^^^^^^^^^^^
+    |
+    = note: `Event` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `metrics`, `allowed_text`, `private_context`, `secret`, `raw_error`, and `reasoning` are never read
+   --> tests/contract.rs:333:9
+    |
+332 | pub struct PublicInput {
+    |            ----------- fields in this struct
+333 |     pub metrics: Vec<Metric>, pub allowed_text: String,
+    |         ^^^^^^^                   ^^^^^^^^^^^^
+334 |     pub private_context: String, pub secret: String, pub raw_error: String, pub reasoning: String,
+    |         ^^^^^^^^^^^^^^^              ^^^^^^              ^^^^^^^^^              ^^^^^^^^^
+    |
+    = note: `PublicInput` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: `scl-runtime-control-contract-tests` (test "runtime_u09_u27") generated 12 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/runtime_u09_u27.rs (/home/runner/work/_temp/scl-t02-target/debug/build/scl-runtime-control-contract-tests/0addfd16343eee56/out/runtime_u09_u27-0addfd16343eee56)
+
+running 29 tests
+test rt_t02_h01_router_fixture ... ok
+test rt_t02_h02_cycle_fixture ... ok
+test rt_t02_h03_response_fixture ... ok
+test rt_t02_h04_scenario_fixture ... ok
+test rt_t02_h05_clock_fixture ... ok
+test rt_t02_h06_alternate_fixture ... ok
+test rt_t02_h07_c16_01_valid_registration ... ok
+test rt_t02_h08_c04_01_wrong_execution ... ok
+test rt_t02_h09_c04_02_wrong_activity ... ok
+test rt_t02_h10_c04_03_wrong_artifact_id ... ok
+test rt_t02_h11_c04_04_wrong_request ... ok
+test rt_t02_h12_c04_05_wrong_creator ... ok
+test rt_t02_h13_c04_06_wrong_kind ... ok
+test rt_t02_h14_c04_07_wrong_text ... ok
+test rt_t02_h15_c04_08_wrong_target ... ok
+test rt_t02_h16_c06_01_lost_g ... ok
+test rt_t02_h17_c06_02_changed_g ... ok
+test rt_t02_h18_c06_03_reregistered_g ... ok
+test rt_t02_h19_c06_04_b_delivered ... ok
+test rt_t02_h20_c06_05_late_registration ... ok
+test rt_t02_h21_c06_06_missing_acceptance ... ok
+test rt_t02_h22_c06_07_early_registration ... ok
+test rt_t02_h23_c06_08_missing_snapshot ... ok
+test rt_t02_h24_c06_09_wrong_accept_operation ... ok
+test rt_t02_h25_c06_10_mutation ... ok
+test rt_t02_h26_c06_11_removal ... ok
+test rt_t02_h27_c06_12_b_accepted ... ok
+test rt_t02_h28_c06_13_b_not_skipped ... ok
+test rt_t02_h29_c06_14_duplicate_id_event ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 218 filtered out; finished in 0.00s
+
