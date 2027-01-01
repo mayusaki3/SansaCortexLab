@@ -194,14 +194,14 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 
 ## 12. RT-T05-04 I01～06の補強・計測gate改版
 
-2027-01-02 JST、利用者の「OK」によりRT-T05-04を開始。既存I71件の名前・付番を維持し、RT-I02-024～026（承認済み）を追加。I74、U360/A362と合わせ796（単体722）を予定する。製品コード、実OS、実モデル、Azureを変更しない。固定runner再検証要求RT-T04-002を使用する。
+2027-01-02 JST、利用者の「OK」によりRT-T05-04を開始。既存I71件の名前・付番を維持し、RT-I02-024～026（承認済み）を追加。I74、U360/A362と合わせ796（単体722）を予定する。製品コード、実OS、実モデル、Azureを変更しない。固定runner再検証要求RT-T04-002は準備PASS。承認名の完全一致（修飾名も未承認なら拒否）、全checkoutファイルinventory、tool実体hashおよびI03異常時の実送信byte検査を追加し、RT-T04-003で再検証する。
 
 - I01/I05: 実owner/operation（活動、主体、unit、scope、InvocationID、socket）、独立時計の順序付き操作、raw cgroup events、子、ジョブ、client終結、socket/reservation完了、証拠受理、READY、報告、次LOADを独立記録。遅着起動後の再停止と最新証拠、猶予60099/60100/60101ms境界、UNKNOWN隔離と元原因を検査。正常I01のA解放→B開始も実journalで比較する。
 - I02: 実G登録snapshot・ID・生成者・本文と報告の完全一致、再登録/更新/削除なし、AのINFER受理→G登録→UNLOAD順序、BのSKIPPED/NOT_EXECUTEDと実配送・予算・開始なしを確認。R2生応答の改変前後、受理判定、呼出し予算、重複拒否、R1解除回数を独立観測する。誤operation/activity/request/expertはRESPONSE_MISMATCH、誤modelはMODEL_MISMATCH、存在しないartifact参照はINVALID_REFERENCE。I02-024/025はA UNLOAD失敗のG部分保持とCONFIRMED/UNKNOWN分離、025の次要求拒否を検査する。
 - I03: Unix fixtureが受けた生request header/bodyと書込み済みresponse bytesを記録する。transportに直接渡したbodyのbytes照合であり、JSON直列化のキー順序を製品要求にしない。外側単調時計はbinding外で開始、上限は事前固定（各要求timeout × 要求数 + 1000ms）。実外部watchdogへの結線は後段。
 - I04: 独立driverからの承認済み実scope・fixture SHA・外側期限を実行前に取得し、実PID＋起動時刻、所属scope/InvocationID、親子、実ジョブ、cgroup events、終了・後処理、実効制限、canaryと照合。実環境の前提不足はNOT_RUN marker（実機driverが記録、成功にしない）、004～006は意図的拒否の実probeを別扱い。OS driver・実環境の具体値・終了watchdogは未結線であり別途決定。
-- I06: U/Aのcase-indexの全722名を照合（件数下限を撤去）。独立承認済scopeと実測driver manifestを別々の外部SHA-256で固定する。全checkoutのRust/Cargo inventory、各ソース・Cargo.toml/Cargo.lock・除外理由とレビューhash、未計測判断の独立記録を検査。固定toolchain/LLVM、commit、target/features、実argv、実行名・終了、run ID、raw/HTML/text/logのhashを照合。製品の実測wrapperや承認済みinventoryは未作成。使用方法は `verify-unit-coverage.py gate SCOPE APPROVED_SCOPE_SHA ROOT EVIDENCE DRIVER_MANIFEST_SHA`（0=計測上100%、1=不足、2=不正）。外部SHAは測定対象archive自身の自己申告から取得しない。レビュー未解決・母数0はINVALID。
-- 独立合成対照は従来H01～06に加えてH07～40（34件）。旧coverage C01～19を維持し、C11～16に対応する21件を追加。旧C02の部分カバレッジFAILは意図した結果。個別の対照名はコードと実行証跡に記録する。
+- I06: U/Aのcase-indexの全722名を照合（件数下限を撤去）。独立承認済scopeと実測driver manifestを別々の外部SHA-256で固定する。全checkoutのRust/Cargo・その他の分類済ファイルinventory、各ソース・Cargo.toml/Cargo.lock・除外理由とレビューhash、未計測判断の独立記録を検査。固定toolchain/LLVM/ツール実体hash、commit、target/features、実argv、実行名・終了、run ID、raw/HTML/text/logのhashを照合。製品の実測wrapperや承認済みinventoryは未作成。使用方法は `verify-unit-coverage.py gate SCOPE APPROVED_SCOPE_SHA ROOT EVIDENCE DRIVER_MANIFEST_SHA`（0=計測上100%、1=不足、2=不正）。外部SHAは測定対象archive自身の自己申告から取得しない。レビュー未解決・母数0はINVALID。
+- 独立合成対照は従来H01～06に加えてH07～40（34件）。旧coverage C01～19を維持し、C11～16に対応する26件を追加。旧C02の部分カバレッジFAILは意図した結果。個別の対照名はコードと実行証跡に記録する。
 
 | 対照 | 内容 |
 | --- | --- |

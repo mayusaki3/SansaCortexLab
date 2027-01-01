@@ -1,0 +1,47 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/integration_i01_i06.rs (/home/runner/work/_temp/scl-t04-target/debug/build/scl-integration-contract-tests/877425bcf06dfb04/out/integration_i01_i06-877425bcf06dfb04)
+
+running 40 tests
+test rt_t04_h01_activity_fixture ... ok
+test rt_t04_h02_unix_get_fixture ... ok
+test rt_t04_h03_unix_split_fixture ... ok
+test rt_t04_h04_extra_request_fixture ... ok
+test rt_t04_h05_body_fixture ... ok
+test rt_t04_h06_interruption_fixture ... ok
+test rt_t04_h07_release_valid ... ok
+test rt_t04_h08_release_ready_before_proof ... ok
+test rt_t04_h09_release_socket_missing ... ok
+test rt_t04_h10_release_reservation_missing ... ok
+test rt_t04_h11_release_equal_deadline ... ok
+test rt_t04_h12_release_after_deadline ... ok
+test rt_t04_h13_release_late_stop_missing ... ok
+test rt_t04_h14_release_foreign_owner ... ok
+test rt_t04_h15_release_next_early ... ok
+test rt_t04_h16_release_live_child ... ok
+test rt_t04_h17_release_original_cause ... ok
+test rt_t04_h18_g_valid ... ok
+test rt_t04_h19_g_wrong_activity ... ok
+test rt_t04_h20_g_wrong_creator ... ok
+test rt_t04_h21_g_wrong_text ... ok
+test rt_t04_h22_g_lost ... ok
+test rt_t04_h23_g_re_registered ... ok
+test rt_t04_h24_g_replaced ... ok
+test rt_t04_h25_duplicate_valid ... ok
+test rt_t04_h26_duplicate_not_delivered ... ok
+test rt_t04_h27_duplicate_accepted ... ok
+test rt_t04_h28_duplicate_budget_changed ... ok
+test rt_t04_h29_response_wrong_expert_only ... ok
+test rt_t04_h30_response_unmutated ... ok
+test rt_t04_h31_outer_bound ... ok
+test rt_t04_h32_os_valid ... ok
+test rt_t04_h33_os_deadline_shifted ... ok
+test rt_t04_h34_os_pid_reused ... ok
+test rt_t04_h35_os_invocation_changed ... ok
+test rt_t04_h36_os_scope_changed ... ok
+test rt_t04_h37_duplicate_parent_woken_twice ... ok
+test rt_t04_h38_a_failure_b_delivered ... ok
+test rt_t04_h39_a_failure_b_budget ... ok
+test rt_t04_h40_wrong_cause_generic ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.11s
+

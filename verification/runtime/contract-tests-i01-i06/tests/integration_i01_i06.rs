@@ -131,7 +131,7 @@ fn normal(input:ActivityInput) {
         let trace=o.release_trace.iter().filter(|e|&e.owner==owner).cloned().collect::<Vec<_>>();
         let start=trace.first().expect("release journal").at_ms;
         let next=if person==Person::A&&two {
-            v.calls.iter().find(|c|c.person==Person::B&&c.stage==Stage::Load).unwrap().operation.as_ref()
+            Some(v.calls.iter().find(|c|c.person==Person::B&&c.stage==Stage::Load).unwrap().operation.as_ref().expect("actual next LOAD operation"))
         } else {None};
         checks::check_release(&trace,owner,Release::Confirmed,None,start,start+run.grace_ms,false,None,None,next);
         if let Some(op)=next {
@@ -243,6 +243,7 @@ fn sized_body(n:usize)->Vec<u8>{
 }
 fn wire_case(requests:Vec<WireRequest>,replies:Vec<Reply>,success:bool,timeout_ms:u64) {
     let expected=replies.iter().map(|x|x.fragments.concat()).collect::<Vec<_>>();
+    let reply_shapes=replies.iter().map(|r|(r.status,r.declared,r.close_without_response,r.delay_ms)).collect::<Vec<_>>();
     let server=Server::start(replies).expect("independent Unix fixture");
     // Independent monotonic clock around actual client invocation. A raw
     // body is passed through the transport; this is not JSON serialization
@@ -275,8 +276,20 @@ fn wire_case(requests:Vec<WireRequest>,replies:Vec<Reply>,success:bool,timeout_m
         }
     } else {
         assert!(observed.error.is_some());assert!(observed.results.is_empty());
-        // The wall-clock outer bound is separate from logical timeout; no
-        // CPU throughput is the condition of success.
+        // Immediate HTTP errors/framing stimuli must reach the actual socket
+        // before rejection. Delayed and deliberate-close stimuli must not
+        // be falsely treated as a valid delivered response.
+        for ((status,length,close,delay),raw) in reply_shapes.iter().zip(&log.response_bytes) {
+            if *close || *delay>timeout_ms {assert!(raw.is_empty());}
+            else {
+                assert!(raw.starts_with(format!("HTTP/1.1 {status} fixture\r\n").as_bytes()));
+                if let Some(n)=length {
+                    let header=raw.windows(4).position(|w|w==b"\r\n\r\n").expect("actual response header");
+                    let header=std::str::from_utf8(&raw[..header]).unwrap();
+                    assert!(header.lines().any(|line|line.trim_end_matches('\r')==format!("Content-Length: {n}")));
+                }
+            }
+        }
     }
 }
 fn one_wire(api:Api,reply:Reply,success:bool,timeout:u64) {

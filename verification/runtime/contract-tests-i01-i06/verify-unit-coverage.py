@@ -153,10 +153,8 @@ def verify_runs(scope, stable, nightly, stable_log, nightly_log):
             "empty/duplicate approved test selection")
     require(all(isinstance(n, str) and re.fullmatch(r"[a-zA-Z0-9_:]+", n) for n in names),
             "test identity format")
-    require(baseline_names() == {n.rsplit("::", 1)[-1] for n in names},
+    require(baseline_names() == set(names),
             "approved baseline omitted or extra cases")
-    require(len({n.rsplit("::",1)[-1] for n in names}) == len(names),
-            "ambiguous test identity")
     for record, toolchain, commit, log in ((stable, STABLE, STABLE_COMMIT, stable_log),
                                     (nightly, NIGHTLY, NIGHTLY_COMMIT, nightly_log)):
         for key in ("commit", "target", "features", "lock_sha256", "sources"):
@@ -228,19 +226,21 @@ def strict_sources(scope, root):
     root = Path(root).resolve()
     require(root.is_dir(), "missing source checkout")
     sources, excluded, cargo = scope["sources"], scope["exclusions"], scope["cargo_files"]
+    other = scope["other_files"]
     review = scope["source_review"]
     require(isinstance(review, dict) and isinstance(review["review_id"], str)
             and bool(review["review_id"].strip()), "missing independent source review")
     require(isinstance(sources, dict) and bool(sources) and isinstance(excluded, dict)
-            and isinstance(cargo, dict), "invalid inventory")
+            and isinstance(cargo, dict) and isinstance(other,dict), "invalid inventory")
     require(not (set(sources) & set(excluded) or set(sources) & set(cargo)
-                 or set(excluded) & set(cargo)), "overlapping inventory")
-    rust, manifests = set(), set()
+                 or set(excluded) & set(cargo) or set(other) & (set(sources)|set(excluded)|set(cargo))), "overlapping inventory")
+    rust, manifests, inventory = set(), set(), set()
     for file in root.rglob("*"):
         name = file.relative_to(root)
         if name.parts[0] == ".git":
             continue
         require(not file.is_symlink(), f"unexpected symlink: {name}")
+        if file.is_file(): inventory.add(name.as_posix())
         if file.is_file() and file.suffix == ".rs":
             rust.add(name.as_posix())
         if file.is_file() and file.name in ("Cargo.toml", "Cargo.lock"):
@@ -248,6 +248,14 @@ def strict_sources(scope, root):
     require(rust == {n for n in sources if n.endswith(".rs")} | set(excluded),
             "whole-checkout Rust inventory differs")
     require(manifests == set(cargo), "whole-checkout Cargo inventory differs")
+    require(review["path"] not in set(sources)|set(excluded)|set(cargo)|set(other)
+            and inventory == set(sources)|set(excluded)|set(cargo)|set(other)|{review["path"]},
+            "whole-checkout file inventory differs")
+    for name, entry in other.items():
+        require(entry["review_id"] == review["review_id"] and isinstance(entry["reason"],str)
+                and bool(entry["reason"].strip()) and entry["kind"] == "non-product",
+                f"unreviewed non-product input: {name}")
+        verified_file(root,name,entry["sha256"])
     require(scope["manifest"] in cargo and scope["lock"] in cargo,
             "selected manifest/lock not in reviewed inventory")
     require(cargo[scope["manifest"]] == scope["manifest_sha256"]
@@ -265,14 +273,15 @@ def strict_sources(scope, root):
     review_doc = read_json(record)
     require(review_doc["review_id"] == review["review_id"]
             and review_doc["sources"] == sources and review_doc["exclusions"] == excluded
-            and review_doc["cargo_files"] == cargo and review_doc["unmeasured_locations"] == []
+            and review_doc["cargo_files"] == cargo and review_doc["other_files"] == other
+            and review_doc["unmeasured_locations"] == []
             and review_doc["unmeasured_review_complete"] is True,
             "unmeasured or mismatched source review")
     require(scope["unmeasured_locations"] == [], "unresolved unmeasured locations")
 
 
 RUN_INPUT_KEYS = ("commit", "target", "features", "lock_sha256", "manifest_sha256",
-                  "sources", "cargo_files", "unit_cases")
+                  "sources", "cargo_files", "other_files", "unit_cases", "tool_hashes")
 EVIDENCE_NAMES = {"stable-identity.json", "nightly-identity.json", "stable.log", "nightly.log",
                   "coverage.json", "coverage.txt", "html/index.html", "driver-log.json"}
 
@@ -321,6 +330,12 @@ def gate(scope_path, approved_scope_sha, source_root, evidence, driver_manifest_
             and all(isinstance(argv,list) and argv and all(isinstance(x,str) and x for x in argv)
                     for argv in commands.values()), "invalid approved command list")
     require(set(driver["invocations"]) == set(commands), "driver invocation set mismatch")
+    tools=scope["tool_hashes"]
+    require(set(tools)=={"stable","nightly"} and all(set(v)>={"rustc","cargo","llvm"} for v in tools.values())
+            and "cargo-llvm-cov" in tools["nightly"]
+            and tools["nightly"]["cargo-llvm-cov"]==COV_BINARY_SHA
+            and all(re.fullmatch(r"[0-9a-f]{64}",sha) for v in tools.values() for sha in v.values())
+            and driver["actual_tool_hashes"]==tools, "compiler/LLVM/tool binary identity mismatch")
     ids = set()
     for label, argv in commands.items():
         inv = driver["invocations"][label]
@@ -454,7 +469,7 @@ def strict_controls(full_path):
         exclusions={"tests/probe.rs":{"sha256":digest(root/"tests/probe.rs"),
                       "reason":"test-only smoke fixture","review_id":"synthetic-review","kind":"test-only"}}
         review={"review_id":"synthetic-review","sources":sources,"exclusions":exclusions,"cargo_files":cargo,
-                "unmeasured_locations":[],"unmeasured_review_complete":True}
+                "other_files":{},"unmeasured_locations":[],"unmeasured_review_complete":True}
         dump(root/"review.json",review)
         names=sorted(baseline_names())
         commands={"stable":["cargo","+1.101.0","test","--lib","--frozen"],
@@ -465,7 +480,10 @@ def strict_controls(full_path):
         scope={"commit":"a"*40,"target":"x86_64-unknown-linux-gnu","features":[],
                "lock":"Cargo.lock","manifest":"Cargo.toml","manifest_sha256":cargo["Cargo.toml"],
                "lock_sha256":cargo["Cargo.lock"],"sources":sources,"cargo_files":cargo,"exclusions":exclusions,
-               "unit_cases":names,"source_review":{"review_id":"synthetic-review","path":"review.json",
+               "unit_cases":names,"other_files":{},"tool_hashes":{
+                 "stable":{"rustc":"1"*64,"cargo":"2"*64,"llvm":"3"*64},
+                 "nightly":{"rustc":"4"*64,"cargo":"5"*64,"llvm":"6"*64,"cargo-llvm-cov":COV_BINARY_SHA}},
+               "source_review":{"review_id":"synthetic-review","path":"review.json",
                "sha256":digest(root/"review.json")},"unmeasured_locations":[],"commands":commands}
         scope_path=Path(tmp)/"approved.json";dump(scope_path,scope);approved=digest(scope_path)
         log="\n".join(f"test {n} ... ok" for n in names)+f"\ntest result: ok. {len(names)} passed; 0 failed; 0 ignored; 0 measured;\n"
@@ -486,6 +504,7 @@ def strict_controls(full_path):
         (evidence/"coverage.txt").write_text("synthetic text report\n")
         (evidence/"html/index.html").write_text("synthetic HTML report\n")
         driver={"run_id":run_id,"scope_sha256":approved,"checkout_commit":scope["commit"],
+                "actual_tool_hashes":scope["tool_hashes"],
                 "invocations":{label:dict(id=label+"-id",argv=argv,exit_code=0,run_id=run_id,scope_sha256=approved)
                                for label,argv in commands.items()}}
         for label,name in (("raw","coverage.json"),("html","html/index.html"),("text","coverage.txt")):
@@ -524,6 +543,7 @@ def strict_controls(full_path):
             finally: path.write_bytes(original);mp.write_bytes(old)
         mutate_record("RT-T05-C12_commit_mismatch","stable-identity.json",lambda r:r.update(commit="b"*40))
         mutate_record("RT-T05-C12_features_mismatch","nightly-identity.json",lambda r:r.update(features=["other"]))
+        mutate_record("RT-T05-C12_tool_hash_mismatch","driver-log.json",lambda r:r["actual_tool_hashes"]["nightly"].update(rustc="0"*64))
         mutate_record("RT-T05-C12_command_mismatch","driver-log.json",lambda r:r["invocations"]["stable"].update(argv=["other"]))
         mutate_file("RT-T05-C13_stable_log_changed",evidence/"stable.log",b"modified")
         mutate_file("RT-T05-C13_nightly_log_changed",evidence/"nightly.log",b"modified")
@@ -533,13 +553,16 @@ def strict_controls(full_path):
         invalid("RT-T05-C13_manifest_pin_wrong",lambda:gate(scope_path,approved,root,evidence,"0"*64))
         for label, selected in (("RT-T05-C14_omitted_added_case",[n for n in names if not n.startswith("rt_a06_014_")]),
                 ("RT-T05-C14_extra_unit",names+["rt_a99_001_extra"]),
-                ("RT-T05-C14_integration_mixed",names+["rt_i01_001_s1_normal"])):
+                ("RT-T05-C14_integration_mixed",names+["rt_i01_001_s1_normal"]),
+                ("RT-T05-C14_unapproved_qualified_name",["unexpected::"+names[0]]+names[1:])):
             changed=dict(scope,unit_cases=selected)
             invalid(label,lambda:verify_runs(changed,identities["stable"],identities["nightly"],log,log))
         (root/"build.rs").write_text("synthetic build script")
         invalid("RT-T05-C15_build_script_omitted",check);(root/"build.rs").unlink()
         (root/"other").mkdir();(root/"other/lib.rs").write_text("synthetic other crate")
         invalid("RT-T05-C15_other_crate_omitted",check);(root/"other/lib.rs").unlink()
+        (root/"helper.py").write_text("synthetic unclassified helper")
+        invalid("RT-T05-C15_non_rust_file_omitted",check);(root/"helper.py").unlink()
         # Explicitly repin synthetic approvals to prove missing review details
         # are rejected even when the approval digest is otherwise consistent.
         for label,edit in (("RT-T05-C11_exclusion_reason_missing",lambda r:r["exclusions"]["tests/probe.rs"].update(reason="")),

@@ -1,7 +1,7 @@
 {
-  "id": "RT-T04-002",
+  "id": "RT-T04-003",
   "date": "2027-01-02",
-  "scope": "RT-T05-04 I01–I06 test reinforcement and coverage gate preparation only",
+  "scope": "RT-T05-04 strict exact identity, complete inventory and wire evidence recheck",
   "product": false,
   "azure": false,
   "models": false,

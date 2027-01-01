@@ -129,7 +129,7 @@ RT-05 §8およびRT-07 §4.4の既存分類を使用し、新しいエラー種
 | [RT-T05-01](../../verification/runtime/test-first-evidence/t05-01-result.md) | U01～08の固定runner再収集・回帰（準備PASS） | 142件。既存番号・入力・準備条件不変 |
 | [RT-T05-02](../../verification/runtime/test-first-evidence/t05-02-result.md) | U09～27の修正・固定runner再収集（準備PASS、要求RT-T02-002） | 218件。U19のG/順序条件、共有観測型との互換性、H07～29の独立補強対照23件 |
 | [RT-T05-03](../../verification/runtime/test-first-evidence/t05-03-result.md) | A01～23の修正・追加・固定runner再収集（準備PASS、要求RT-T03-003） | 362件。R01/R04/R05対照43件と全番号対応 |
-| RT-T05-04（要求RT-T04-002、再検証中） | I01～06の修正・追加・固定runner再収集 | 74件予定。R01/R02/R03/R05/R06/R07対照、I06の単体集合とgate、実OS未実施 |
+| RT-T05-04（要求RT-T04-002準備PASS、RT-T04-003再検証中） | I01～06の修正・追加・固定runner再収集 | 74件予定。R01/R02/R03/R05/R06/R07対照、I06の単体集合とgate、実OS未実施 |
 | RT-T05-05 | 統合再レビュー・静的照合 | 全56親番号、796件予定の一意性・連続性・名前とソース/実行一覧/結果/入力hash一致、全指摘の修正差分・負の対照の結果・保留事項を記録 |
 
 先行作成専用の既存4Workflowを利用する案（必要な件数前提のみ補正し、request経路は個別）。同じ修正commitから個別要求を起動し、共有型・case-index・較正証跡を含む実入力hashを記録する。各回の証拠は旧T01～T04とは別の識別で保全する。元の旧記録を置換しない。
