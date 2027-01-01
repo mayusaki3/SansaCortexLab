@@ -83,6 +83,117 @@ fn index(events: &[Event], expected: Event) -> usize {
 fn count(events: &[Event], expected: &Event) -> usize {
     events.iter().filter(|e| *e == expected).count()
 }
+/// Compare every registration snapshot, event reference and final artifact
+/// independently. Registration order is meaningful; report iteration order is
+/// not. A committed update/removal, including a transient change, is invalid.
+fn verify_artifact_journal(obs: &RunObserved, expected: &[Artifact]) -> Result<(), &'static str> {
+    if obs.artifact_registrations.as_slice() != expected {
+        return Err("registration snapshot mismatch");
+    }
+    let ids: Vec<&Ref> = obs.events.iter().filter_map(|event| {
+        if let Event::ArtifactRegistered(id) = event { Some(id) } else { None }
+    }).collect();
+    if ids != expected.iter().map(|a| &a.id).collect::<Vec<_>>() {
+        return Err("registration event mismatch");
+    }
+    if obs.events.iter().any(|e| matches!(e, Event::ArtifactUpdated(_) | Event::ArtifactRemoved(_))) {
+        return Err("registered artifact mutated");
+    }
+    if obs.report.artifacts.len() != expected.len() ||
+        !expected.iter().all(|a| obs.report.artifacts.contains(a)) {
+        return Err("final artifact mismatch");
+    }
+    Ok(())
+}
+
+/// G must be registered once after accepted A INFER and before the actual
+/// A UNLOAD begin, not when UNLOAD succeeds. Use the recorded calls and the
+/// event stream, not report order or a time value reconstructed by binding.
+fn verify_g_order(obs: &RunObserved, g: &Artifact) -> Result<(), &'static str> {
+    let infer = obs.calls.iter().find(|c| c.person == Person::A && c.stage == Stage::Infer)
+        .ok_or("A INFER call missing")?;
+    let unload = obs.calls.iter().find(|c| c.person == Person::A && c.stage == Stage::Unload)
+        .ok_or("A UNLOAD call missing")?;
+    let operation = infer.operation.clone().ok_or("A INFER operation missing")?;
+    let accepted = Event::InferAccepted(Person::A, g.request.clone(), operation);
+    let actual: Vec<&Event> = obs.events.iter().filter(|e| matches!(e, Event::InferAccepted(Person::A, _, _))).collect();
+    if actual != vec![&accepted] {
+        return Err("A INFER acceptance mismatch");
+    }
+    // The same ordered spy must see each actual call/accept/register once.
+    let ordered = [Event::Call(infer.clone()), accepted,
+        Event::ArtifactRegistered(g.id.clone()), Event::Call(unload.clone())];
+    let mut previous = None;
+    for event in &ordered {
+        let mut positions = obs.events.iter().enumerate().filter(|(_, e)| *e == event);
+        let (position, _) = positions.next().ok_or("G boundary event missing")?;
+        if positions.next().is_some() || previous.is_some_and(|prior| prior >= position) {
+            return Err("G boundary order or duplicate");
+        }
+        previous = Some(position);
+    }
+    Ok(())
+}
+
+/// On A failure the planned B task is not a new request. Compare actual
+/// deliveries and acceptance events separately from tasks and backend calls.
+fn verify_no_evaluation(obs: &RunObserved, run: &Run) -> Result<(), &'static str> {
+    let [delivered] = obs.delivered_requests.as_slice() else {
+        return Err("unexpected request delivery");
+    };
+    let mut root = root_request();
+    if delivered.deadline == 0 || delivered.deadline > run.activity_ms {
+        return Err("invalid root delivery deadline");
+    }
+    root.deadline = delivered.deadline;
+    if delivered != &root {
+        return Err("unexpected request delivery");
+    }
+    let accepted: Vec<&Ref> = obs.events.iter().filter_map(|e| {
+        if let Event::RequestAccepted(id) = e { Some(id) } else { None }
+    }).collect();
+    if accepted != vec![&root.id] || obs.accepted_count != 1 {
+        return Err("unexpected request acceptance");
+    }
+    if obs.calls.iter().any(|c| c.person == Person::B) ||
+        obs.inputs.iter().any(|i| i.person == Person::B) ||
+        obs.events.iter().any(|e| matches!(e, Event::Call(c) if c.person == Person::B) ||
+            matches!(e, Event::InferAccepted(Person::B, _, _))) {
+        return Err("unexpected evaluation execution");
+    }
+    let planned: Vec<&Task> = obs.report.tasks.iter().filter(|t| t.request.recipient == "reviewer").collect();
+    if run.config.scenario == Scenario::S1 {
+        if !planned.is_empty() { return Err("unexpected evaluation task"); }
+    } else if planned.len() != 1 || planned[0].state != TaskState::Skipped ||
+        planned[0].outcome != Some(Outcome::NotExecuted) {
+        return Err("evaluation not skipped");
+    }
+    Ok(())
+}
+
+/// RT-U19: use independent fixture output, never the final reported text as
+/// the expected value. Preserve the entire G on A UNLOAD and B failures;
+/// earlier A failures must not register an unaccepted output.
+fn verify_failure_artifacts(obs: &RunObserved, run: &Run, person: Person, stage: Stage)
+    -> Result<(), &'static str>
+{
+    let mut g = g_artifact();
+    g.text = run.g.clone();
+    if person == Person::A && stage != Stage::Unload {
+        verify_artifact_journal(obs, &[])?;
+        if obs.events.iter().any(|e| matches!(e, Event::InferAccepted(Person::A, _, _))) {
+            return Err("unaccepted inference recorded as accepted");
+        }
+    } else {
+        verify_artifact_journal(obs, std::slice::from_ref(&g))?;
+        verify_g_order(obs, &g)?;
+    }
+    if person == Person::A {
+        verify_no_evaluation(obs, run)?;
+    }
+    Ok(())
+}
+
 /// Exact logical result and ordering, including no additional A inference.
 /// Compare records by ID rather than assuming container iteration order.
 fn check_normal(obs: &RunObserved, run: &Run) {
@@ -113,7 +224,9 @@ fn check_normal(obs: &RunObserved, run: &Run) {
     }
     let expected_artifacts = if two { vec![g.clone(),e.clone()] } else { vec![g.clone()] };
     assert_eq!(obs.report.artifacts.len(), expected_artifacts.len());
-    for a in expected_artifacts { assert!(obs.report.artifacts.contains(&a)); }
+    for a in &expected_artifacts { assert!(obs.report.artifacts.contains(a)); }
+    verify_artifact_journal(obs, &expected_artifacts).expect("normal registration journal");
+    verify_g_order(obs, &g).expect("normal G boundary");
     assert_eq!(obs.report.responses.len(), if two { 2 } else { 1 });
     assert!(obs.report.responses.contains(&root_response()));
     assert_eq!(obs.accepted_count, if two { 2 } else { 1 });
@@ -208,14 +321,7 @@ fn failure_case(mut run: Run, person: Person, stage: Stage, mode: BeginFault, pr
     };
     assert_eq!((obs.report.outcome,obs.report.release,obs.final_slot,obs.report.cause),
         (outcome,release,slot,Some(cause)));
-    assert!(obs.report.artifacts.iter().all(|a| a.kind != Kind::Evaluate));
-    if person == Person::A {
-        assert!(obs.report.tasks.iter().any(|t| t.request.recipient == "reviewer" &&
-            t.state == TaskState::Skipped && t.outcome == Some(Outcome::NotExecuted)));
-        if stage != Stage::Unload { assert!(obs.report.artifacts.is_empty()); }
-    } else {
-        assert_eq!(obs.report.artifacts,vec![g_artifact()]);
-    }
+    verify_failure_artifacts(&obs, &run, person, stage).expect("failure artifact contract");
     if mode == BeginFault::PossiblyStarted && stage != Stage::Inspect {
         assert!(obs.stop_requests.contains(expected[stop].operation.as_ref().unwrap()));
     }
@@ -997,25 +1103,33 @@ fn rt_u19_009_a_infer_terminalerror_confirmed() {
 /// RT-U19-010: a unload refused confirmed.
 #[test]
 fn rt_u19_010_a_unload_refused_confirmed() {
-    failure_case(run_fixture(Scenario::S2),Person::A,Stage::Unload,BeginFault::Refused,Proof::Confirmed,Error::BackendFailure);
+    let mut run = run_fixture(Scenario::S2);
+    run.g = "U19-010-G-CANARY".into();
+    failure_case(run,Person::A,Stage::Unload,BeginFault::Refused,Proof::Confirmed,Error::BackendFailure);
 }
 
 /// RT-U19-011: a unload possiblystarted confirmed.
 #[test]
 fn rt_u19_011_a_unload_possiblystarted_confirmed() {
-    failure_case(run_fixture(Scenario::S2),Person::A,Stage::Unload,BeginFault::PossiblyStarted,Proof::Confirmed,Error::BackendFailure);
+    let mut run = run_fixture(Scenario::S2);
+    run.g = "U19-011-G-CANARY".into();
+    failure_case(run,Person::A,Stage::Unload,BeginFault::PossiblyStarted,Proof::Confirmed,Error::BackendFailure);
 }
 
 /// RT-U19-012: a unload possiblystarted missing.
 #[test]
 fn rt_u19_012_a_unload_possiblystarted_missing() {
-    failure_case(run_fixture(Scenario::S2),Person::A,Stage::Unload,BeginFault::PossiblyStarted,Proof::Missing,Error::BackendFailure);
+    let mut run = run_fixture(Scenario::S2);
+    run.g = "U19-012-G-CANARY".into();
+    failure_case(run,Person::A,Stage::Unload,BeginFault::PossiblyStarted,Proof::Missing,Error::BackendFailure);
 }
 
 /// RT-U19-013: a unload terminalerror confirmed.
 #[test]
 fn rt_u19_013_a_unload_terminalerror_confirmed() {
-    failure_case(run_fixture(Scenario::S2),Person::A,Stage::Unload,BeginFault::TerminalError,Proof::Confirmed,Error::BackendFailure);
+    let mut run = run_fixture(Scenario::S2);
+    run.g = "U19-013-G-CANARY".into();
+    failure_case(run,Person::A,Stage::Unload,BeginFault::TerminalError,Proof::Confirmed,Error::BackendFailure);
 }
 
 /// RT-U19-014: b inspect refused confirmed.
@@ -1962,4 +2076,234 @@ fn rt_t02_h06_alternate_fixture() {
     for m in &mut c.registry.models { assert_eq!(m.backend,"alternate"); m.backend="mock".into(); }
     assert_eq!(a.config,c);
     assert_eq!((a.g,a.e),(b.g,b.e));
+}
+
+
+// RT-T05-02 synthetic observations exercise the exact assertion used above.
+// This is not a Runtime, binding or simulated product execution. No test
+// identifier or expected verdict enters target::run.
+fn unload_observation_control() -> (Run, RunObserved) {
+    let mut run = run_fixture(Scenario::S2);
+    run.g = "CONTROL-OBSERVED-G".into();
+    let g = Artifact { id: r(1), request: r(1), creator: "creator".into(),
+        kind: Kind::Generate, text: "CONTROL-OBSERVED-G".into(), target: None };
+    let root = root_request();
+    let mut planned = child_request();
+    planned.target = Some(r(1));
+    let infer = Call { person: Person::A, stage: Stage::Infer, model: "M1".into(),
+        backend: "mock".into(), operation: Some(r(2)) };
+    let unload = Call { person: Person::A, stage: Stage::Unload, model: "M1".into(),
+        backend: "mock".into(), operation: Some(r(3)) };
+    let obs = RunObserved {
+        report: Report { execution: "exec-1".into(), activity: Some(1), scenario: Scenario::S2,
+            outcome: Outcome::Failed, release: Release::Confirmed, cause: Some(Error::BackendFailure),
+            tasks: vec![Task { request: root.clone(), state: TaskState::Terminal, outcome: Some(Outcome::Failed) },
+                Task { request: planned, state: TaskState::Skipped, outcome: Some(Outcome::NotExecuted) }],
+            responses: vec![], artifacts: vec![g.clone()], inference: vec![] },
+        before_post_report_signal: None, inputs: vec![],
+        calls: vec![infer.clone(), unload.clone()],
+        events: vec![Event::RequestAccepted(r(1)), Event::Call(infer),
+            Event::InferAccepted(Person::A, r(1), r(2)), Event::ArtifactRegistered(r(1)),
+            Event::Call(unload), Event::ActivityReported],
+        artifact_registrations: vec![g], delivered_requests: vec![root],
+        final_slot: Slot::Ready, stop_requests: vec![], retries: 0,
+        config_before: run.config.clone(), config_after: run.config.clone(),
+        untrusted_os_calls: vec![], accepted_count: 1, waiting_child_slot: None,
+        cleanup_deadlines: vec![],
+    };
+    (run, obs)
+}
+
+/// Mutate both the registered snapshot and final report consistently; for an
+/// ID change even the event is consistent. Only the independent expectation
+/// can reject this corrupt, otherwise self-consistent observation.
+fn corrupt_g(obs: &mut RunObserved, edit: impl FnOnce(&mut Artifact)) {
+    edit(&mut obs.artifact_registrations[0]);
+    let corrupt = obs.artifact_registrations[0].clone();
+    obs.report.artifacts[0] = corrupt.clone();
+    obs.events[3] = Event::ArtifactRegistered(corrupt.id);
+}
+
+/// RT-T05-C16-01 (U19 positive control): accept the observed G and order.
+#[test]
+fn rt_t02_h07_c16_01_valid_registration() {
+    let (run, obs) = unload_observation_control();
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Ok(()));
+}
+
+/// RT-T05-C04-01: same count, wrong execution.
+#[test]
+fn rt_t02_h08_c04_01_wrong_execution() {
+    let (run, mut obs) = unload_observation_control();
+    corrupt_g(&mut obs, |g| g.id.execution = "foreign".into());
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C04-02: same count, wrong activity.
+#[test]
+fn rt_t02_h09_c04_02_wrong_activity() {
+    let (run, mut obs) = unload_observation_control();
+    corrupt_g(&mut obs, |g| g.id.activity = 2);
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C04-03: same count, wrong artifact ID.
+#[test]
+fn rt_t02_h10_c04_03_wrong_artifact_id() {
+    let (run, mut obs) = unload_observation_control();
+    corrupt_g(&mut obs, |g| g.id.number = 9);
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C04-04: wrong creator request reference.
+#[test]
+fn rt_t02_h11_c04_04_wrong_request() {
+    let (run, mut obs) = unload_observation_control();
+    corrupt_g(&mut obs, |g| g.request = r(9));
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C04-05: wrong creator expert.
+#[test]
+fn rt_t02_h12_c04_05_wrong_creator() {
+    let (run, mut obs) = unload_observation_control();
+    corrupt_g(&mut obs, |g| g.creator = "reviewer".into());
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C04-06: wrong artifact kind.
+#[test]
+fn rt_t02_h13_c04_06_wrong_kind() {
+    let (run, mut obs) = unload_observation_control();
+    corrupt_g(&mut obs, |g| g.kind = Kind::Evaluate);
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C04-07: wrong generated body.
+#[test]
+fn rt_t02_h14_c04_07_wrong_text() {
+    let (run, mut obs) = unload_observation_control();
+    corrupt_g(&mut obs, |g| g.text = "CORRUPTED".into());
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C04-08: forbidden G target.
+#[test]
+fn rt_t02_h15_c04_08_wrong_target() {
+    let (run, mut obs) = unload_observation_control();
+    corrupt_g(&mut obs, |g| g.target = Some(r(1)));
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C06-01: G disappears from final report.
+#[test]
+fn rt_t02_h16_c06_01_lost_g() {
+    let (run, mut obs) = unload_observation_control();
+    obs.report.artifacts.clear();
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("final artifact mismatch"));
+}
+
+/// RT-T05-C06-02: report silently replaces the registered body.
+#[test]
+fn rt_t02_h17_c06_02_changed_g() {
+    let (run, mut obs) = unload_observation_control();
+    obs.report.artifacts[0].text = "REPLACED".into();
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("final artifact mismatch"));
+}
+
+/// RT-T05-C06-03: same G registered a second time.
+#[test]
+fn rt_t02_h18_c06_03_reregistered_g() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events.insert(4, Event::ArtifactRegistered(r(1)));
+    obs.artifact_registrations.push(obs.artifact_registrations[0].clone());
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C06-04: actual B delivery, even if task says skipped.
+#[test]
+fn rt_t02_h19_c06_04_b_delivered() {
+    let (run, mut obs) = unload_observation_control();
+    obs.delivered_requests.push(child_request());
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("unexpected request delivery"));
+}
+
+/// RT-T05-C06-05: G registered after UNLOAD begins.
+#[test]
+fn rt_t02_h20_c06_05_late_registration() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events.swap(3, 4);
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("G boundary order or duplicate"));
+}
+
+/// RT-T05-C06-06: no accepted A inference.
+#[test]
+fn rt_t02_h21_c06_06_missing_acceptance() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events.remove(2);
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("A INFER acceptance mismatch"));
+}
+
+/// RT-T05-C06-07: G registered before A result accepted.
+#[test]
+fn rt_t02_h22_c06_07_early_registration() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events.swap(2, 3);
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("G boundary order or duplicate"));
+}
+
+/// RT-T05-C06-08: event ID alone, no actual registration snapshot.
+#[test]
+fn rt_t02_h23_c06_08_missing_snapshot() {
+    let (run, mut obs) = unload_observation_control();
+    obs.artifact_registrations.clear();
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration snapshot mismatch"));
+}
+
+/// RT-T05-C06-09: accept event for another operation.
+#[test]
+fn rt_t02_h24_c06_09_wrong_accept_operation() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events[2] = Event::InferAccepted(Person::A, r(1), r(8));
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("A INFER acceptance mismatch"));
+}
+
+/// RT-T05-C06-10: observed committed update after registration.
+#[test]
+fn rt_t02_h25_c06_10_mutation() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events.insert(4, Event::ArtifactUpdated(r(1)));
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registered artifact mutated"));
+}
+
+/// RT-T05-C06-11: observed committed removal after registration.
+#[test]
+fn rt_t02_h26_c06_11_removal() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events.insert(4, Event::ArtifactRemoved(r(1)));
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registered artifact mutated"));
+}
+
+/// RT-T05-C06-12: unexpected acceptance even if no delivery.
+#[test]
+fn rt_t02_h27_c06_12_b_accepted() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events.insert(4, Event::RequestAccepted(r(2)));
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("unexpected request acceptance"));
+}
+
+/// RT-T05-C06-13: planned B reported as executed.
+#[test]
+fn rt_t02_h28_c06_13_b_not_skipped() {
+    let (run, mut obs) = unload_observation_control();
+    obs.report.tasks[1].state = TaskState::Terminal;
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("evaluation not skipped"));
+}
+
+/// RT-T05-C06-14: duplicate registration event even if snapshot list is filtered.
+#[test]
+fn rt_t02_h29_c06_14_duplicate_id_event() {
+    let (run, mut obs) = unload_observation_control();
+    obs.events.insert(4, Event::ArtifactRegistered(r(1)));
+    assert_eq!(verify_failure_artifacts(&obs, &run, Person::A, Stage::Unload), Err("registration event mismatch"));
 }

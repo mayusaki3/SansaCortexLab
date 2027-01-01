@@ -1,7 +1,7 @@
 {
-  "id": "RT-T02-001",
-  "date": "2026-12-29",
-  "scope": "RT-U09–U27 test preparation only",
+  "id": "RT-T02-002",
+  "date": "2027-01-02",
+  "scope": "RT-T05-02: U09-U27 preimplementation regression, U19 G registration and preservation, synthetic controls only",
   "product": false,
   "azure": false,
   "models": false

@@ -13,6 +13,32 @@ import sys
 
 MARKER = "RT_BINDING_UNAVAILABLE: product Runtime not implemented"
 HARNESS = ["rt_t02_h01_router_fixture","rt_t02_h02_cycle_fixture","rt_t02_h03_response_fixture","rt_t02_h04_scenario_fixture","rt_t02_h05_clock_fixture","rt_t02_h06_alternate_fixture"]
+# Separate reinforcement controls from the historical six fixture controls.
+REINFORCEMENT = [
+    "rt_t02_h07_c16_01_valid_registration",
+    "rt_t02_h08_c04_01_wrong_execution",
+    "rt_t02_h09_c04_02_wrong_activity",
+    "rt_t02_h10_c04_03_wrong_artifact_id",
+    "rt_t02_h11_c04_04_wrong_request",
+    "rt_t02_h12_c04_05_wrong_creator",
+    "rt_t02_h13_c04_06_wrong_kind",
+    "rt_t02_h14_c04_07_wrong_text",
+    "rt_t02_h15_c04_08_wrong_target",
+    "rt_t02_h16_c06_01_lost_g",
+    "rt_t02_h17_c06_02_changed_g",
+    "rt_t02_h18_c06_03_reregistered_g",
+    "rt_t02_h19_c06_04_b_delivered",
+    "rt_t02_h20_c06_05_late_registration",
+    "rt_t02_h21_c06_06_missing_acceptance",
+    "rt_t02_h22_c06_07_early_registration",
+    "rt_t02_h23_c06_08_missing_snapshot",
+    "rt_t02_h24_c06_09_wrong_accept_operation",
+    "rt_t02_h25_c06_10_mutation",
+    "rt_t02_h26_c06_11_removal",
+    "rt_t02_h27_c06_12_b_accepted",
+    "rt_t02_h28_c06_13_b_not_skipped",
+    "rt_t02_h29_c06_14_duplicate_id_event",
+]
 COUNTS = {"U09":19,"U10":10,"U11":10,"U12":10,"U13":14,"U14":4,"U15":8,"U16":4,"U17":1,"U18":2,"U19":31,"U20":11,"U21":38,"U22":17,"U23":10,"U24":3,"U25":16,"U26":5,"U27":5}
 
 
@@ -56,9 +82,10 @@ def check_listing(log, expected):
 def check_harness(log, exit_code):
     """Harness controls alone must execute and pass. Not a product test."""
     require(exit_code == 0, "fixture controls exited nonzero")
-    require(Counter(evidence_rows(log)) == Counter((n, "ok") for n in HARNESS),
+    controls = HARNESS + REINFORCEMENT
+    require(Counter(evidence_rows(log)) == Counter((n, "ok") for n in controls),
             "fixture control result rows differ")
-    require(f"{len(HARNESS)} passed; 0 failed; 0 ignored" in log, "fixture total mismatch")
+    require(f"{len(controls)} passed; 0 failed; 0 ignored" in log, "fixture/control total mismatch")
 
 
 def check_blocked(log, exit_code, expected):
@@ -114,7 +141,7 @@ def main():
     index_path, evidence = map(Path, sys.argv[1:])
     index = json.loads(index_path.read_text())
     expected = index_names(index)
-    check_listing((evidence / "list.log").read_text(), expected + HARNESS)
+    check_listing((evidence / "list.log").read_text(), expected + HARNESS + REINFORCEMENT)
     check_harness((evidence / "harness.log").read_text(),
                   int((evidence / "harness.exit").read_text()))
     check_blocked((evidence / "blocked.log").read_text(),
@@ -124,6 +151,7 @@ def main():
                 "status": "BLOCKED", "reason": "PRODUCT_BINDING_UNAVAILABLE"}
                for item in index]
     summary = {"test_code_collection": "PASS", "fixture_controls": len(HARNESS),
+               "reinforcement_controls": len(REINFORCEMENT),
                "gate_controls": controls, "product_tests": len(expected),
                "product_pass": 0, "product_blocked": len(expected),
                "product_assertions_run": 0, "product_coverage": None,

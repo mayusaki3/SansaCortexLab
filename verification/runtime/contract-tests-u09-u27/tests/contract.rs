@@ -241,12 +241,23 @@ pub struct Report {
 pub enum Event {
     RequestAccepted(Ref), TaskChanged(Ref, TaskState), Call(Call), SlotChanged(Slot),
     ArtifactRegistered(Ref), ResponseAccepted(Ref), ReleaseConfirmed(Person),
+    /// Actual acceptance after the Runtime checks the inference result.
+    /// Fields are person, request and operation (not the arrival of a reply).
+    InferAccepted(Person, Ref, Ref),
+    /// Record any committed mutation of a previously registered artifact.
+    ArtifactUpdated(Ref), ArtifactRemoved(Ref),
     StopRequested(Ref), SignalObserved(Point, u64), ActivityReported,
 }
 #[derive(Debug)]
 pub struct RunObserved {
     pub report: Report, pub before_post_report_signal: Option<Report>,
     pub inputs: Vec<InputRecord>, pub calls: Vec<Call>, pub events: Vec<Event>,
+    /// Full snapshots captured at each actual committed registration, in the
+    /// same order as ArtifactRegistered events. Never reconstruct from Report.
+    pub artifact_registrations: Vec<Artifact>,
+    /// Requests actually delivered at the router boundary, in delivery order;
+    /// a planned SKIPPED task is not a delivery. Do not derive from task state.
+    pub delivered_requests: Vec<Request>,
     pub final_slot: Slot, pub stop_requests: Vec<Ref>, pub retries: usize,
     pub config_before: ActivitySpec, pub config_after: ActivitySpec,
     pub untrusted_os_calls: Vec<String>, pub accepted_count: u64,

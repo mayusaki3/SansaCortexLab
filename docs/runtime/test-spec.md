@@ -2,7 +2,7 @@
 
 # 最小AI実行環境・テスト仕様
 
-状態: RT-08 テスト仕様承認済み（利用者の「進めて」により承認、2026-12-27 JST。承認時点の全項目未実施）。2026-12-30 JST、RT-REV-R03 B案に基づくRT-U19／I02の合格条件を明確化。テストコード追補・再検証は未実施。
+状態: RT-08 テスト仕様承認済み（利用者の「進めて」により承認、2026-12-27 JST。承認時点の全項目未実施）。2026-12-30 JST、RT-REV-R03 B案に基づくRT-U19／I02の合格条件を明確化。2027-01-02 JST、RT-T05-02でU19のテストコードを追補し再検証要求を発行。I02の追補はRT-T05-04で行う。
 
 ## 1. 適用範囲・合格基準
 
@@ -61,7 +61,7 @@
 | RT-U16 | G/E登録、target相関、評価本文に別ID・書換え指示・否定評価 | G不変、Eは独立の評価Artifact、対象IDはRuntime側で確定。否定意見だけでシステム失敗にしない。 |
 | RT-U17 | S1正常 | 1回のLOAD→INFER→UNLOAD、Gのみ、A成功、SUCCESS/CONFIRMED。 |
 | RT-U18 | S2/S3正常 | R1→R2→R1応答、WAITING_CHILD中に枠なし、A解放後B開始、各モデル指紋とG/Eの相関、追加推論なし。 |
-| RT-U19 | A/Bのinspect、LOAD、INFER、UNLOAD各異常、開始した可能性あり/なし | 後続禁止、Aの失敗時予定されるBはSKIPPED／NOT_EXECUTED。AのINFER正常受理・G登録後のUNLOAD失敗時も同一のGのみ部分保持（未受理・不正Gは登録しない）。B失敗時は既存のGのみ部分保持。通常のUNLOAD異常は解放確認済みFAILED／CONFIRMED、未確認UNKNOWN／UNKNOWN・QUARANTINED。原原因保持。 |
+| RT-U19 | A/Bのinspect、LOAD、INFER、UNLOAD各異常、開始した可能性あり/なし | 実登録snapshot・受理event・実呼出しの順序と最終Gを照合、後続禁止、Aの失敗時予定されるBはSKIPPED／NOT_EXECUTED。AのINFER正常受理・G登録後のUNLOAD失敗時も同一のGのみ部分保持（未受理・不正Gは登録しない）。B失敗時は既存のGのみ部分保持。通常のUNLOAD異常は解放確認済みFAILED／CONFIRMED、未確認UNKNOWN／UNKNOWN・QUARANTINED。原原因保持。 |
 | RT-U20 | 実行前取消、実行中取消、WAITING_CHILD・最終確定前取消、確定後取消 | 確定前は新規処理停止、必要時停止要求と解放確認、CANCELLED/CONFIRMED等。確定後は結果不変。 |
 | RT-U21 | 期限前/等値/超過、各操作/活動/結果受理/全体確定、同時取消 | 境界等値はTIMED_OUT、同時取消でも期限優先。後着成功を成果物にしない。 |
 | RT-U22 | 期限値1/最大/0/最大+1ms、活動残時間超の操作期限、解放猶予1/300000/0/300001ms | 正の許可範囲、残時間以下。設定不正は拒否、オーバーフローで期限延長なし。 |
