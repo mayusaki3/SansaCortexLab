@@ -19,6 +19,10 @@ pub struct ActivityInput {
 pub struct ActivityObserved {
     pub first: RunObserved, pub next: Option<RunObserved>,
     pub next_backend_begins: usize,
+    /// All actual Router request deliveries across this invocation, including
+    /// any unintended delivery during an attempted next activity. Never
+    /// reconstruct this from accepted events or final task/report state.
+    pub deliveries: Vec<RequestDelivery>,
     /// Captured at the real delivery/acceptance boundary, in event order.
     pub raw_responses: Vec<ResponseDelivery>,
     /// Actual R1 wait-to-runnable transitions; not inferred from response count.
@@ -41,6 +45,16 @@ pub struct ActivityObserved {
     pub terminal_tasks: Vec<crate::runtime_contract::Task>,
     pub response_records: Vec<crate::runtime_contract::Response>,
     pub inference_records: Vec<crate::runtime_contract::InferenceRecord>,
+}
+/// Snapshot the full request and both journal cursors atomically at the
+/// actual Router delivery boundary, on the release_trace monotonic clock.
+/// A cursor is the count of records already observed, not an event index.
+#[derive(Clone, Debug)]
+pub struct RequestDelivery {
+    pub request: crate::runtime_contract::Request,
+    pub at_ms: u64,
+    pub events_before: usize,
+    pub trace_before: usize,
 }
 /// Raw response before mutation and the actual received envelope afterwards.
 /// Record before/after independently at the real receiver, not by echoing input.
@@ -102,7 +116,9 @@ pub struct WireObserved {
     pub peak_retained_body_bytes:usize, pub attempts:usize,
     pub non_unix_attempts:usize, pub proxy_attempts:usize,
     pub request_timeouts_ms:Vec<u64>, pub elapsed_ms:u64,
-    /// Independent receiver spy; one record per actual response read boundary.
+    /// Complete independent receiver journal, one terminal observation per
+    /// actual HTTP operation in request order. EOF or timeout before any
+    /// response still needs an observed terminal record with zero bytes.
     pub receives: Vec<WireReceive>,
 }
 
@@ -271,10 +287,13 @@ pub struct OsRecord { pub at_ms: u64, pub scope:String, pub invocation:String, p
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ExitObservation { Exited(i32), Signalled(i32) }
 
-/// The receive spy captures actual header and decoded prefix independently
-/// of server writes. The boundary byte is evidence, not retained body space.
+/// Receiver-side terminal snapshot: actual raw header prefix, decoded body
+/// prefix, boundary byte and reason, independent of server writes. A partial
+/// header is permitted for status rejection; close/timeout may have no bytes.
+/// The boundary byte is evidence, not retained body space.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum WireEnd { Complete, DeclaredLimit, BodyLimit, Incomplete, Timeout, Other }
+pub enum WireEnd { Complete, DeclaredLimit, BodyLimit, Incomplete,
+    StatusRejected, ClosedBeforeResponse, Timeout, Other }
 #[derive(Clone, Debug)]
 pub struct WireReceive {
     pub operation: u64, pub header: Vec<u8>, pub prefix: Vec<u8>,

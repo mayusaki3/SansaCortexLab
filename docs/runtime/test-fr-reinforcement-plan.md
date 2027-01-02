@@ -3,7 +3,7 @@
 # RT-T05-07-A FR01～03 限定再補強設計・対照試験仕様
 
 作成日: 2027-01-02 JST  
-状態: 利用者の「OK」によりFR01～03の限定再補強設計に着手。本文は設計・対照試験仕様案であり、詳細確認待ち。  
+状態: 利用者の「OK」によりFR01～03の限定再補強設計に着手し、2027-01-02 JST、利用者の「OK」により本文の補強設計・H108～140対照試験仕様を承認、RT-T05-07-Bに進行。I側のテスト専用型・共通検査・33件の対照・gate名集合を変更し、[静的照合](../../verification/runtime/test-first-evidence/t05-07-b/static-review.log)完了（Rust実行未実施）。RT-T05-07-C固定runner実行確認待ち。  
 基準: [develop 7be820ed76f4aa2edb3fde1df10cfeaaa8a9428f](https://github.com/mayusaki3/SansaCortexLab/tree/7be820ed76f4aa2edb3fde1df10cfeaaa8a9428f)、tree `26861513b26e9c8cbd8dfc7f4b91f493b3b5bea3`、main `fd66c44d06614c88da66abdc18e18958d6ffbe81`。  
 判定: 製品実装移行HOLD。
 
@@ -166,8 +166,8 @@ status行の照合は計画上のstatusだけでなく実際の送信prefixを�
 
 | 工程（案） | 作業 | 確認・終了条件 |
 | --- | --- | --- |
-| RT-T05-07-A | 本文の設計・試験仕様作成 | 利用者の詳細承認。テストコード、runner要求は未変更 |
-| RT-T05-07-B | I専用観測・共用検査、H108～140、準備gate名集合の追補 | 静的にI74名・個別試験本体、旧H全107名、fixture6、U/Aと固定入力の不変を確認。コードレビュー後にrunner実行確認 |
+| RT-T05-07-A（承認済み） | 本文の設計・試験仕様作成 | 利用者の詳細承認。テストコード、runner要求は当時未変更 |
+| RT-T05-07-B（静的照合済み・実行未実施） | I専用観測・共用検査、H108～140、準備gate名集合の追補 | [静的照合](../../verification/runtime/test-first-evidence/t05-07-b/static-review.log)でI74名及び個別試験本体・旧H全107名及び本体、fixture6、U/A共有と固定入力の不変を確認。Cのrunner実行承認待ち |
 | RT-T05-07-C | I固定runner別要求で再検証（候補RT-T04-005）、終了後に証跡保全 | I74全BLOCKED、fixture6/6、旧補強101/101、新33/33、計134/134、総214収集、gate7/7、coverage gate旧19＋26期待一致、警告0、旧74個別判定一致、hash照合。実行承認を別途取得 |
 | RT-T05-07-D | FR01～03限定再レビュー | 静的反例と各正負対照、十二回の旧証跡及び追加runを照合。統合期待値: 製品796、fixture23、補強209（旧176＋新33）、gate28、coverage gate45。未解決と実観測限界を明記し、製品移行は別途確認 |
 

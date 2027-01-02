@@ -1,0 +1,57 @@
+PASS: 74 product names/order unchanged
+PASS: 74 existing product test bodies byte-identical
+PASS: 107 existing H names/order retained
+PASS: 107 existing H test bodies byte-identical
+PASS: I case-index ordered names match
+PASS: 33 approved consecutive H108-H140 names
+PASS: approved FR01/02/03 counts 12/8/13
+PASS: approved 10 positive / 23 negative names
+PASS: 74 product + 6 fixture + 101 old reinforcement + 33 new = 214 exact names
+PASS: fixture/family definitions unchanged
+PASS: gate exact reinforcement names (101+33)
+PASS: source H and full gate name sets match
+PASS: gate AST identical except REINFORCEMENT
+PASS: Python gate syntax (not executed)
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/.gitignore sha256=337613937fda3acd2ba7834aa3e1b1eacfe04c9cafb336dfd6dfb7b6827d8f3e
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/Cargo.toml sha256=1f647f8ba83b74d0db0d2dbc58a1ab99d72385e497b37d1f78dcade88259c9c6
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/Cargo.lock sha256=6f90b63f592746dab5d4b07bc3a15877e46ca6b42f7265887515f662f8ebaf0d
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/case-index.json sha256=bf03c0a1da16aad31003627838c850bddf2fa4f66b3059c6826912b39d222e17
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/tests/target.rs sha256=53b4c72d754cb895820377697c1f5832619fd3137f074328b269917f4e398e8e
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/tests/unix_fixture.rs sha256=58c9d1fd899be1da18002b374c4738297dd5294c8f99c508dbffcefcb1bbf275
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/fixture_process.py sha256=39ba393a292a8fe1b28ddc54de7ee6801a44a824e2e2388e9a206483ae85d46d
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/t04-request.json sha256=e318f2bce5a1be2ef2b0c8939f60547f4d0fcff47ebe374baaa1805134e04a3f
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py sha256=96cad4e450e3ff8ae727c996b87707875cdc0d80d84a973ed7fc96c79e26876a
+PASS: unchanged: .github/workflows/runtime-test-integration.yml sha256=b30368c2338d766d0a6044058af52b073ec88d5558ddfd0899ab1a21c07c5973
+PASS: unchanged: verification/runtime/contract-tests/tests/support/mod.rs sha256=62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306
+PASS: unchanged: verification/runtime/contract-tests/tests/support/target.rs sha256=2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9
+PASS: unchanged: verification/runtime/contract-tests-u09-u27/tests/contract.rs sha256=8b45daf0bbf4816adc013b539074a5365d5a65718bb19f5cc6cd04eb9630ae66
+PASS: unchanged: verification/runtime/contract-tests/case-index.json sha256=811a52521e9359796e66e912513e6b0d1803ed7751673c77e0c28e63d6bb243a
+PASS: unchanged: verification/runtime/contract-tests-u09-u27/case-index.json sha256=1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc
+PASS: unchanged: verification/runtime/contract-tests-a01-a23/case-index.json sha256=21205905d253661544e1c7fbc768c768a74b982e605c052b673753c21f1a5b14
+PASS: unchanged: verification/runtime/build-preparation/p04-evidence/full.json sha256=59072a1a5e8d4bdff21135386f8b5cbea2831e86f5e95cec7d50651eb63d5dff
+PASS: unchanged: verification/runtime/build-preparation/p04-evidence/partial.json sha256=809e322de1490586e316c7c73cb9913434f704e179937e149f1b75302df25614
+PASS: unchanged: docs/runtime/test-spec.md sha256=b7ef60e3897a06571fc2f1272b3acbf2f61a582eafc7d1f32bf7fb140a0395f5
+PASS: unchanged: docs/runtime/internal-contract.md sha256=5d787ed9752ef2b53dcac929bfe5d39801fb06e0efb66915f3847ef6aece1863
+PASS: unchanged: docs/runtime/backend-design.md sha256=ff1a16d018623656b4954f8bcafef6dc31cc4a7cf211d7eecd59645e4de0ea56
+PASS: 796 product-index names unique and unchanged
+PASS: I crate file inventory unchanged
+PASS: only four approved I test/gate source files changed
+SHA256: verification/runtime/contract-tests-i01-i06/tests/checks.rs 7d39ba35621c70f88c271ecba1e1da03914ed5c758de6bdcf21751726c0e8c37
+PASS: git diff --check: verification/runtime/contract-tests-i01-i06/tests/checks.rs
+SHA256: verification/runtime/contract-tests-i01-i06/tests/contract.rs 4d9a4e35916247edcb0efacf95f6154c3370a5a07e027f99c89c52430bb25b3d
+PASS: git diff --check: verification/runtime/contract-tests-i01-i06/tests/contract.rs
+SHA256: verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs 547e10c9ccc457219c01b26b78d5b33aaab3fc3a335b4bac6132fe5e9feff392
+PASS: git diff --check: verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs
+SHA256: verification/runtime/contract-tests-i01-i06/verify-preimplementation.py 537761f933b33228b3800a57d86378fee71bbfa27136b92374d0300a43bf5a5d
+PASS: git diff --check: verification/runtime/contract-tests-i01-i06/verify-preimplementation.py
+PASS: static shared-checker linkage: verify_normal
+PASS: static shared-checker linkage: failure
+PASS: static shared-checker linkage: route_result
+PASS: static shared-checker linkage: os_case
+PASS: static shared-checker linkage: os_lifecycle_result
+PASS: static shared-checker linkage: wire_case
+PASS: static shared-checker linkage: wire_journal_result
+PASS: static shared-checker linkage: delivery_mutation
+PASS: static shared-checker linkage: extra_os_control
+PASS: static shared-checker linkage: wire_journal_mutation
+STATIC ONLY: no Rust compilation, test collection/execution, CI, product coverage or real socket/OS/model execution.

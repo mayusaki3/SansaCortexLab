@@ -179,6 +179,7 @@ fn failure(input:ActivityInput, outcome:Outcome, release:Release, causes:&[Error
         assert_eq!(checks::route_result(&run,&o,b_admitted,g),Ok(()));
         assert_eq!(checks::activity_release_result(&run,&o,stop),Ok(()));
     } else {
+        assert_eq!(checks::delivery_result(&o),Ok(()));
         assert!(o.starts.is_empty()&&o.release_owners.is_empty()&&o.release_trace.is_empty()&&o.stop_journal.is_empty());
     }
     if a_failed {
@@ -268,18 +269,9 @@ fn wire_case(requests:Vec<WireRequest>,replies:Vec<Reply>,success:bool,timeout_m
     assert_eq!(log.requests.len(),requests.len());assert_eq!(observed.attempts,requests.len());
     assert_eq!(log.response_bytes.len(),requests.len());
     assert_eq!(log.writes.len(),requests.len());
-    for (raw,writes) in log.response_bytes.iter().zip(&log.writes) {
-        assert_eq!(checks::wire_write_result(raw,writes),Ok(()));
-    }
-    // Body framing/boundary cases need actual client reads, not only writes.
-    for (i,(req,reply)) in requests.iter().zip(&replies).enumerate() {
-        if reply.status==200&&!reply.close_without_response&&reply.delay_ms<=timeout_ms {
-            let reads=observed.receives.iter().filter(|r|r.operation==req.operation).collect::<Vec<_>>();
-            assert_eq!(reads.len(),1);
-            assert_eq!(checks::wire_receive_result(req,reply,&log.response_bytes[i],reads[0],
-                observed.results.iter().find(|r|r.operation==req.operation),observed.peak_retained_body_bytes),Ok(()));
-        }
-    }
+    // Every actual operation has one receiver terminal record, even when
+    // no response bytes were obtained. The shared checker rejects extras.
+    assert_eq!(checks::wire_journal_result(&requests,&replies,&log.response_bytes,&log.writes,&observed,timeout_ms),Ok(()));
 
     assert_eq!((observed.non_unix_attempts,observed.proxy_attempts),(0,0));
     assert!(observed.peak_retained_body_bytes<=LIMIT);
@@ -1202,26 +1194,41 @@ fn disruption_mutation(event:Disruption,scheduled:Option<u64>,reason:&str,mutate
 /// Build synthetic observations at separate capture boundaries for I02 and
 /// I01. The expected route and report are not inputs to the checkers.
 fn activity_control(a_failure:Option<Release>,g_present:bool,edit:Option<ResponseEdit>,candidate:Candidate)->(rt::Run,ActivityObserved) {
-    let mut run=rt::run_fixture(Scenario::S2);
+    activity_control_for(Scenario::S2,a_failure,g_present,edit,candidate,102)
+}
+/// Assemble synthetic requests and event/trace observations in delivery
+/// order. The child clock is independently selectable for equal-ms tests.
+fn activity_control_for(scenario:Scenario,a_failure:Option<Release>,g_present:bool,
+    edit:Option<ResponseEdit>,candidate:Candidate,child_delivery_ms:u64)->(rt::Run,ActivityObserved) {
+    let mut run=rt::run_fixture(scenario);
     if let Some(release)=a_failure {
         let proof=if release==Release::Confirmed{Proof::Confirmed}else{Proof::Missing};
         run.failure=Some(rt::InjectFailure{person:Person::A,stage:if g_present{Stage::Unload}else{Stage::Infer},mode:rt::BeginFault::PossiblyStarted,proof,cause:Error::BackendFailure});run.cleanup=proof;
     }
-    let b_admitted=a_failure.is_none();
+    let b_admitted=scenario!=Scenario::S1&&a_failure.is_none();
     let edited=edit.is_some()&&!matches!(edit,Some(ResponseEdit::Duplicate));
     let release=a_failure.unwrap_or(Release::Confirmed);
     let cause=if a_failure.is_some(){Some(Error::BackendFailure)}else if edited{Some(Error::ResponseMismatch)}else{None};
     let outcome=if release==Release::Unknown{Outcome::Unknown}else if cause.is_some(){Outcome::Failed}else{Outcome::Success};
     let g=rt::g_artifact();let e=rt::e_artifact();
     let root=rt::root_request();let child=rt::child_request();
+    // Emit the delivery record before the corresponding acceptance event.
+    let mut deliveries=vec![RequestDelivery{request:root.clone(),at_ms:1,events_before:0,trace_before:0}];
     let mut delivered_requests=vec![root.clone()];let mut events=vec![Event::RequestAccepted(root.id.clone())];
     let mut calls=vec![];let mut inputs=vec![];let mut inference=vec![];let mut artifact_registrations=vec![];
-    let mut starts=vec![];let mut release_owners=vec![];let mut release_trace=vec![];let mut stop_requests=vec![];let mut stop_journal=vec![];let mut cleanup_deadlines=vec![];
+    let mut starts=vec![];let mut release_owners:Vec<Owner> = vec![];let mut release_trace:Vec<TimedEvent> = vec![];let mut stop_requests=vec![];let mut stop_journal=vec![];let mut cleanup_deadlines=vec![];
     let backend=run.config.registry.models.iter().find(|m|m.id=="M1").unwrap().backend.clone();
     for (i,person) in [Person::A,Person::B].into_iter().take(1+usize::from(b_admitted)).enumerate() {
         let request=if i==0{root.id.clone()}else{child.id.clone()};
         let load_op=rt::r(10+10*i as u64);let infer_op=rt::r(11+10*i as u64);let unload_op=rt::r(12+10*i as u64);
-        if i==1 {delivered_requests.push(child.clone());events.push(Event::RequestAccepted(child.id.clone()));}
+        if i==1 {
+            deliveries.push(RequestDelivery{request:child.clone(),at_ms:child_delivery_ms,
+                events_before:events.len(),trace_before:release_trace.len()});
+            delivered_requests.push(child.clone());events.push(Event::RequestAccepted(child.id.clone()));
+            // A's next-begin observation is emitted only after delivery and
+            // acceptance, at B's synthetic LOAD start (not from the report).
+            release_trace.push(TimedEvent{at_ms:103,owner:release_owners[0].clone(),event:ReleaseEvent::NextBegin(load_op.clone())});
+        }
         let do_call=|stage,operation|rt::Call{person,stage,model:"M1".into(),backend:backend.clone(),operation};
         for call in [do_call(Stage::Inspect,None),do_call(Stage::Load,Some(load_op.clone())),do_call(Stage::Infer,Some(infer_op.clone()))] {
             calls.push(call.clone());events.push(Event::Call(call));
@@ -1245,7 +1252,7 @@ fn activity_control(a_failure:Option<Release>,g_present:bool,edit:Option<Respons
         let owner=Owner{person,operation:if g_present||i==1{unload_op}else{infer_op},
             unit:format!("unit-{i}"),scope:format!("/scope-{i}"),invocation:format!("invocation-{i}"),socket:format!("/socket-{i}")};
         let t=100+200*i as u64;
-        starts.push(OwnerStart{person,operation:load_op,state:StartState::Allocated(owner.clone()),started_at_ms:Some(if i==0{10}else{102}),cleanup_at_ms:Some(t),cleanup_cause:if i==0&&b_admitted{None}else{cause}});
+        starts.push(OwnerStart{person,operation:load_op,state:StartState::Allocated(owner.clone()),started_at_ms:Some(if i==0{10}else{103}),cleanup_at_ms:Some(t),cleanup_cause:if i==0&&b_admitted{None}else{cause}});
         release_owners.push(owner.clone());
         let rel=if i==0&&b_admitted{Release::Confirmed}else{release};
         let reason=if i==0&&b_admitted{None}else{cause};
@@ -1261,7 +1268,6 @@ fn activity_control(a_failure:Option<Release>,g_present:bool,edit:Option<Respons
                 (t+1,ReleaseEvent::Reported(rel,reason))]);
             events.push(Event::ReleaseConfirmed(person));
         } else {rows.push((t+100,ReleaseEvent::Reported(rel,reason)));}
-        if i==0&&b_admitted {rows.push((t+2,ReleaseEvent::NextBegin(rt::r(20))));}
         release_trace.extend(rows.into_iter().map(|(at_ms,event)|TimedEvent{at_ms,event,owner:owner.clone()}));
     }
     let mut raw_responses=vec![];let mut response_sources=vec![];let mut parent_wakes=vec![];
@@ -1286,21 +1292,21 @@ fn activity_control(a_failure:Option<Release>,g_present:bool,edit:Option<Respons
     if outcome==Outcome::Unknown {root_task.outcome=Some(Outcome::Unknown);}
     let child_task=rt::Task{request:child,state:if b_admitted{rt::TaskState::Terminal}else{rt::TaskState::Skipped},
         outcome:Some(if b_admitted{outcome}else{Outcome::NotExecuted})};
-    let terminal_tasks=vec![root_task,child_task];let response_records=responses;let inference_records=inference;
-    let report=rt::Report{execution:"exec-1".into(),activity:Some(1),scenario:Scenario::S2,outcome,release,cause,
+    let terminal_tasks=if scenario==Scenario::S1{vec![root_task]}else{vec![root_task,child_task]};let response_records=responses;let inference_records=inference;
+    let report=rt::Report{execution:"exec-1".into(),activity:Some(1),scenario,outcome,release,cause,
         tasks:terminal_tasks.clone(),responses:response_records.clone(),artifacts:artifact_registrations.clone(),inference:inference_records.clone()};
     let first=rt::RunObserved{report,before_post_report_signal:None,inputs,calls,events,artifact_registrations,delivered_requests,
         final_slot:if release==Release::Unknown{Slot::Quarantined}else{Slot::Ready},stop_requests,retries:0,
         config_before:run.config.clone(),config_after:run.config.clone(),untrusted_os_calls:vec![],
         accepted_count:if b_admitted{2}else{1},waiting_child_slot:b_admitted.then_some(Slot::Ready),cleanup_deadlines};
     let next=(release==Release::Unknown).then(||rt::RunObserved{
-        report:rt::Report{execution:"exec-1".into(),activity:Some(2),scenario:Scenario::S2,outcome:Outcome::Rejected,
+        report:rt::Report{execution:"exec-1".into(),activity:Some(2),scenario,outcome:Outcome::Rejected,
             release:Release::NotStarted,cause:Some(Error::Busy),tasks:vec![],responses:vec![],artifacts:vec![],inference:vec![]},
         before_post_report_signal:None,inputs:vec![],calls:vec![],events:vec![],artifact_registrations:vec![],delivered_requests:vec![],
         final_slot:Slot::Quarantined,stop_requests:vec![],retries:0,config_before:run.config.clone(),config_after:run.config.clone(),
         untrusted_os_calls:vec![],accepted_count:0,waiting_child_slot:None,cleanup_deadlines:vec![]});
     let activity_reported_ms=release_trace.last().map(|r|r.at_ms);let trace_count_before_report=Some(release_trace.len());
-    let o=ActivityObserved{first,next,next_backend_begins:0,raw_responses,parent_wakes,budget_used:if b_admitted{2}else{1},stop_journal,activity_reported_ms,trace_count_before_report,
+    let o=ActivityObserved{first,next,next_backend_begins:0,deliveries,raw_responses,parent_wakes,budget_used:if b_admitted{2}else{1},stop_journal,activity_reported_ms,trace_count_before_report,
         release_owners,release_trace,starts,response_sources,terminal_tasks,response_records,inference_records};
     (run,o)
 }
@@ -1805,4 +1811,464 @@ fn rt_t04_h106_stream_declared_added() {
 #[test]
 fn rt_t04_h107_stream_payload_mismatch() {
     wire_mutation("wire.payload",|r|r.boundary_byte=Some(b'!'));
+}
+
+/// Produce a valid two-request trace; negative controls change only the
+/// independent delivery capture, leaving old route observations untouched.
+fn delivery_mutation(at_ms:u64,reason:&str,mutate:impl FnOnce(&mut ActivityObserved)) {
+    let(run,mut o)=activity_control_for(Scenario::S2,None,true,None,Candidate::Allocated(rt::r(2)),at_ms);
+    assert_eq!(checks::route_result(&run,&o,true,true),Ok(()));
+    assert_eq!(checks::activity_release_result(&run,&o,false),Ok(()));
+    mutate(&mut o);
+    assert_eq!(checks::route_result(&run,&o,true,true),Err(reason));
+}
+
+/// Directly construct an observed entry rejection with no operations or
+/// actual deliveries. The rejected input is not evidence of a delivery.
+fn entry_rejected_control()->ActivityObserved {
+    let mut config=rt::run_fixture(Scenario::S2).config;
+    config.shared.clear();
+    let first=rt::RunObserved{
+        report:rt::Report{execution:"exec-1".into(),activity:None,scenario:Scenario::S2,outcome:Outcome::Rejected,
+            release:Release::NotStarted,cause:Some(Error::InvalidInput),tasks:vec![],responses:vec![],artifacts:vec![],inference:vec![]},
+        before_post_report_signal:None,inputs:vec![],calls:vec![],events:vec![],artifact_registrations:vec![],delivered_requests:vec![],
+        final_slot:Slot::Ready,stop_requests:vec![],retries:0,config_before:config.clone(),config_after:config,
+        untrusted_os_calls:vec![],accepted_count:0,waiting_child_slot:None,cleanup_deadlines:vec![]};
+    ActivityObserved{first,next:None,next_backend_begins:0,deliveries:vec![],raw_responses:vec![],parent_wakes:vec![],budget_used:0,
+        release_owners:vec![],release_trace:vec![],starts:vec![],stop_journal:vec![],activity_reported_ms:None,trace_count_before_report:None,
+        response_sources:vec![],terminal_tasks:vec![],response_records:vec![],inference_records:vec![]}
+}
+
+/// RT-T04-H108: 正規S2。A解放完了→R2配送→受理→B開始を受理.
+#[test]
+fn rt_t04_h108_delivery_two_valid() {
+    let(run,o)=activity_control_for(Scenario::S2,None,true,None,Candidate::Allocated(rt::r(2)),102);
+    verify_normal(&run,None,&o);
+}
+
+/// RT-T04-H109: 解放完了とR2配送が同一msでも記録順が正規なら受理.
+#[test]
+fn rt_t04_h109_delivery_equal_clock() {
+    let(run,o)=activity_control_for(Scenario::S2,None,true,None,Candidate::Allocated(rt::r(2)),101);
+    verify_normal(&run,None,&o);
+    let row=&o.deliveries[1];
+    assert_eq!(o.release_trace[row.trace_before-1].at_ms,row.at_ms);
+}
+
+/// RT-T04-H110: S1正常およびA異常CONFIRMED/UNKNOWNでR1のみ配送 (受理).
+#[test]
+fn rt_t04_h110_delivery_root_only() {
+    let(run,o)=activity_control_for(Scenario::S1,None,true,None,Candidate::Unallocated,102);
+    verify_normal(&run,None,&o);
+    assert_eq!(o.deliveries.len(),1);
+    for release in [Release::Confirmed,Release::Unknown] {
+        let(run,o)=a_control(release,true);
+        assert_eq!(a_verify(&run,&o,true),Ok(()));
+        assert_eq!(o.deliveries.len(),1);
+    }
+}
+
+/// RT-T04-H111: 入力拒否NOT_STARTEDで実配送・受理・開始なし (受理).
+#[test]
+fn rt_t04_h111_delivery_not_started() {
+    let o=entry_rejected_control();
+    assert!(o.first.calls.is_empty()&&o.first.events.is_empty()&&o.first.accepted_count==0);
+    assert_eq!(checks::delivery_result(&o),Ok(()));
+}
+
+/// RT-T04-H112: G登録後、A解放前にR2配送、旧受理は解放後 (拒否).
+#[test]
+fn rt_t04_h112_delivery_before_release() {
+    delivery_mutation(102,"route.delivery.release",|o|{
+        let before=event_index(&o.first.events,Event::ReleaseConfirmed(Person::A));
+        let trace=o.release_trace.iter().position(|r|matches!(&r.event,ReleaseEvent::Proof(_))).unwrap();
+        let row=&mut o.deliveries[1];
+        row.events_before=before;row.trace_before=trace;row.at_ms=100;
+    });
+}
+
+/// RT-T04-H113: 解放event既出でも同一msのREADY/正常解放報告前の配送 (拒否).
+#[test]
+fn rt_t04_h113_delivery_before_trace_complete() {
+    for boundary in [ReleaseEvent::Ready,ReleaseEvent::Reported(Release::Confirmed,None)] {
+        delivery_mutation(101,"route.delivery.release",|o|{
+            let i=o.release_trace.iter().position(|r|r.owner.person==Person::A&&r.event==boundary).unwrap();
+            o.deliveries[1].trace_before=i;
+        });
+    }
+}
+
+/// RT-T04-H114: R2受理済みの後での実配送境界 (拒否).
+#[test]
+fn rt_t04_h114_delivery_after_accept() {
+    delivery_mutation(102,"route.delivery.order",|o|{
+        o.deliveries[1].events_before=event_index(&o.first.events,Event::RequestAccepted(rt::r(2)))+1;
+    });
+}
+
+/// RT-T04-H115: R1又はR2実配送記録の欠落 (個別拒否).
+#[test]
+fn rt_t04_h115_delivery_missing() {
+    for index in 0..2 {delivery_mutation(102,"route.delivery.count",|o|{o.deliveries.remove(index);});}
+}
+
+/// RT-T04-H116: 余分・同数重複・他活動IDの実配送記録 (個別拒否).
+#[test]
+fn rt_t04_h116_delivery_extra_or_foreign() {
+    delivery_mutation(102,"route.delivery.count",|o|{let row=o.deliveries[1].clone();o.deliveries.push(row);});
+    delivery_mutation(102,"route.delivery.identity",|o|{o.deliveries[1]=o.deliveries[0].clone();});
+    delivery_mutation(102,"route.delivery.identity",|o|{o.deliveries[1].request.id.activity=99;});
+}
+
+/// RT-T04-H117: 同一参照でR2原本の各フィールドだけを変える (個別拒否).
+#[test]
+fn rt_t04_h117_delivery_payload_mismatch() {
+    for mutation in 0..6 {
+        delivery_mutation(102,"route.delivery.payload",|o|{
+            let r=&mut o.deliveries[1].request;
+            match mutation {
+                0=>r.sender=Actor::Root,
+                1=>r.recipient="other".into(),
+                2=>r.parent=None,
+                3=>r.kind=Kind::Generate,
+                4=>r.target=Some(rt::r(99)),
+                _=>r.deadline-=1,
+            }
+        });
+    }
+}
+
+/// RT-T04-H118: cursor範囲・逆行、時刻逆行・trace時刻矛盾 (個別拒否).
+#[test]
+fn rt_t04_h118_delivery_invalid_cursor() {
+    delivery_mutation(102,"route.delivery.cursor",|o|o.deliveries[1].events_before=o.first.events.len()+1);
+    delivery_mutation(102,"route.delivery.cursor",|o|o.deliveries[1].trace_before=o.release_trace.len()+1);
+    delivery_mutation(102,"route.delivery.cursor",|o|o.deliveries[0].events_before=o.deliveries[1].events_before+1);
+    delivery_mutation(102,"route.delivery.cursor",|o|o.deliveries[0].trace_before=o.deliveries[1].trace_before+1);
+    delivery_mutation(102,"route.delivery.time",|o|o.deliveries[1].at_ms=0);
+    delivery_mutation(102,"route.delivery.time",|o|o.deliveries[1].at_ms=100);
+    delivery_mutation(102,"route.delivery.time",|o|o.deliveries[1].at_ms=104);
+}
+
+/// RT-T04-H119: A失敗・入口拒否・UNKNOWN後の次活動への禁止配送 (個別拒否).
+#[test]
+fn rt_t04_h119_delivery_forbidden_child() {
+    for release in [Release::Confirmed,Release::Unknown] {
+        let(run,mut o)=a_control(release,true);
+        assert_eq!(a_verify(&run,&o,true),Ok(()));
+        o.deliveries.push(RequestDelivery{request:rt::child_request(),at_ms:201,
+            events_before:o.first.events.len(),trace_before:o.release_trace.len()});
+        assert_eq!(a_verify(&run,&o,true),Err("route.delivery.count"));
+    }
+    let mut rejected=entry_rejected_control();
+    assert_eq!(checks::delivery_result(&rejected),Ok(()));
+    rejected.deliveries.push(RequestDelivery{request:rt::root_request(),at_ms:1,events_before:0,trace_before:0});
+    assert_eq!(checks::delivery_result(&rejected),Err("route.delivery.count"));
+    let(run,mut o)=a_control(Release::Unknown,true);
+    assert_eq!(a_verify(&run,&o,true),Ok(()));
+    let mut next=rt::root_request();next.id.activity=2;
+    o.deliveries.push(RequestDelivery{request:next,at_ms:201,events_before:o.first.events.len(),trace_before:o.release_trace.len()});
+    assert_eq!(a_verify(&run,&o,true),Err("route.delivery.count"));
+}
+
+/// Insert an independently specified forbidden OS record into a valid
+/// sorted synthetic journal without altering other event identities.
+fn extra_os_control(mode:OsMode,at_ms:u64,copies:usize,
+    boundary:impl FnOnce(&OsEvidence)->OsBoundary,reason:&str) {
+    let(e,mut rows)=lifecycle_control(mode);
+    assert_eq!(checks::os_lifecycle_result(mode,&e,&rows),Ok(()));
+    let row=OsRecord{at_ms,scope:e.plan.scope.clone(),invocation:e.allocated_invocation.clone(),boundary:boundary(&e)};
+    let i=rows.partition_point(|r|r.at_ms<=at_ms);
+    for _ in 0..copies {rows.insert(i,row.clone());}
+    assert_eq!(checks::os_lifecycle_result(mode,&e,&rows),Err(reason));
+}
+
+/// RT-T04-H120: 3種のmode別正規イベント件数・内容 (受理).
+#[test]
+fn rt_t04_h120_os_mode_counts_valid() {
+    for (mode,count) in [(OsMode::NormalStop,11),(OsMode::ParentAbnormal,12),(OsMode::ChildAliveAtCheck,12)] {
+        let(e,rows)=lifecycle_control(mode);
+        assert_eq!(rows.len(),count);
+        assert_eq!(checks::os_lifecycle_result(mode,&e,&rows),Ok(()));
+    }
+}
+
+/// RT-T04-H121: 正常停止へ異常配達1件を追加 (拒否).
+#[test]
+fn rt_t04_h121_os_normal_abnormal_single() {
+    extra_os_control(OsMode::NormalStop,9,1,|e|OsBoundary::AbnormalDelivered(e.parent.clone(),true),"os.abnormal.forbidden");
+}
+
+/// RT-T04-H122: 正常停止へ同一親・同時刻の異常配達2件を追加 (拒否).
+#[test]
+fn rt_t04_h122_os_normal_abnormal_duplicate() {
+    extra_os_control(OsMode::NormalStop,9,2,|e|OsBoundary::AbnormalDelivered(e.parent.clone(),true),"os.abnormal.forbidden");
+}
+
+/// RT-T04-H123: 子生存modeへ異常配達1件又は2件 (個別拒否).
+#[test]
+fn rt_t04_h123_os_child_abnormal_forbidden() {
+    for copies in [1,2] {
+        extra_os_control(OsMode::ChildAliveAtCheck,9,copies,|e|OsBoundary::AbnormalDelivered(e.parent.clone(),true),"os.abnormal.forbidden");
+    }
+}
+
+/// RT-T04-H124: 親異常modeの必須異常配達重複 (拒否).
+#[test]
+fn rt_t04_h124_os_parent_abnormal_duplicate() {
+    os_mutation(OsMode::ParentAbnormal,"os.abnormal",|rows|{let row=rows[1].clone();rows.insert(1,row);});
+}
+
+/// RT-T04-H125: 正常・親異常modeで禁止のChildInterim (個別拒否).
+#[test]
+fn rt_t04_h125_os_interim_forbidden() {
+    for mode in [OsMode::NormalStop,OsMode::ParentAbnormal] {
+        for copies in [1,2] {
+            extra_os_control(mode,15,copies,|e|OsBoundary::ChildInterim(e.child.clone(),true,Some((Release::Unknown,Slot::Busy,false))),"os.interim.forbidden");
+        }
+    }
+}
+
+/// RT-T04-H126: 子生存modeの必須途中観測重複 (拒否).
+#[test]
+fn rt_t04_h126_os_interim_duplicate() {
+    os_mutation(OsMode::ChildAliveAtCheck,"os.interim.missing",|rows|{let row=rows[3].clone();rows.insert(3,row);});
+}
+
+/// RT-T04-H127: 共通11kindごとの欠落・重複、各拒否理由を確認.
+#[test]
+fn rt_t04_h127_os_common_cardinality() {
+    let(e,rows)=lifecycle_control(OsMode::NormalStop);
+    assert_eq!(checks::os_lifecycle_result(OsMode::NormalStop,&e,&rows),Ok(()));
+    assert_eq!(rows.len(),11);
+    for (i,row) in rows.iter().enumerate() {
+        let reason=match &row.boundary {
+            OsBoundary::Stop=>"os.stop",
+            OsBoundary::StartTerminal(_)|OsBoundary::StopTerminal(_)=>"os.job",
+            OsBoundary::ParentExited(..)=>"os.parent",
+            OsBoundary::ChildExited(_)=>"os.child",
+            OsBoundary::Complete(_)=>"os.proof",
+            OsBoundary::SocketRemoved|OsBoundary::ReservationReleased|OsBoundary::Confirmed|OsBoundary::Ready|OsBoundary::Reported=>"os.cleanup",
+            _=>panic!("unexpected kind in valid normal fixture"),
+        };
+        os_mutation(OsMode::NormalStop,reason,|rows|{rows.remove(i);});
+        os_mutation(OsMode::NormalStop,reason,|rows|{let row=rows[i].clone();rows.insert(i,row);});
+    }
+}
+
+/// One controlled synthetic operation. Sent and receiver observations are
+/// specified by the fixture, not copied by the verification helper.
+type WireSample=(WireRequest,Reply,Vec<u8>,WireReceive,Option<WireResult>);
+struct WireJournalControl {
+    requests:Vec<WireRequest>, replies:Vec<Reply>, sent:Vec<Vec<u8>>,
+    writes:Vec<Vec<unix_fixture::AcceptedWrite>>, observed:WireObserved, timeout_ms:u64,
+}
+impl WireJournalControl {
+    /// Exercise precisely the verifier used by wire_case.
+    fn verify(&self)->checks::Verdict {
+        checks::wire_journal_result(&self.requests,&self.replies,&self.sent,&self.writes,&self.observed,self.timeout_ms)
+    }
+}
+/// Assemble hypothetical independent server accepted writes and actual-read
+/// terminal snapshots; no socket, product or external process is executed.
+fn wire_journal_control(samples:Vec<WireSample>,timeout_ms:u64)->WireJournalControl {
+    let(mut requests,mut replies,mut sent,mut writes,mut receives,mut results)=(vec![],vec![],vec![],vec![],vec![],vec![]);
+    for (q,reply,raw,row,result) in samples {
+        // Model accepted header and each actually written fragment as
+        // separate records. The raw transcript can end before a fragment
+        // is complete (e.g. early declared-length rejection).
+        let mut accepted=vec![];
+        let head_end=raw.windows(4).position(|b|b==b"\r\n\r\n").map_or(raw.len(),|i|i+4);
+        let mut offset=0usize;
+        for n in std::iter::once(head_end).chain(reply.fragments.iter().map(Vec::len)) {
+            let end=offset.saturating_add(n).min(raw.len());
+            if offset<end {
+                accepted.push(unix_fixture::AcceptedWrite{at_ms:accepted.len() as u128+1,offset,bytes:raw[offset..end].to_vec()});
+                offset=end;
+            }
+        }
+        assert_eq!(offset,raw.len(),"synthetic server transcript extent");
+        requests.push(q);replies.push(reply);sent.push(raw);writes.push(accepted);receives.push(row);
+        if let Some(value)=result {results.push(value);}
+    }
+    let count=requests.len();
+    let peak=receives.iter().map(|r|r.retained_peak).max().unwrap_or(0);
+    let error=(results.len()!=count).then_some(Error::BackendFailure);
+    let observed=WireObserved{results,error,peak_retained_body_bytes:peak,attempts:count,non_unix_attempts:0,proxy_attempts:0,
+        request_timeouts_ms:vec![timeout_ms;count],elapsed_ms:1,receives};
+    WireJournalControl{requests,replies,sent,writes,observed,timeout_ms}
+}
+
+/// Fixture HTTP header bytes as emitted by the fixed local server.
+fn sample_header(reply:&Reply)->Vec<u8> {
+    let mut h=format!("HTTP/1.1 {} fixture\r\nConnection: close\r\nContent-Type: application/json\r\n",reply.status);
+    if let Some(n)=reply.declared {h.push_str(&format!("Content-Length: {n}\r\n"));}
+    if let Some(location)=&reply.location {h.push_str(&format!("Location: {location}\r\n"));}
+    h.push_str("\r\n");h.into_bytes()
+}
+
+/// Prescribed normal fixture payload and independently prescribed full read.
+fn normal_wire_sample(api:Api,op:u64)->WireSample {
+    let q=wire_request(api,op);
+    let body=api_body(api);
+    let reply=Reply::normal(body.clone());
+    let header=sample_header(&reply);
+    let mut sent=header.clone();sent.extend(&body);
+    let row=WireReceive{operation:op,header,prefix:body.clone(),boundary_byte:None,decoded_count:body.len(),
+        retained_peak:body.len(),end:WireEnd::Complete};
+    (q,reply,sent,row,Some(WireResult{operation:op,body}))
+}
+fn five_wire_control()->WireJournalControl {
+    wire_journal_control(APIS.iter().enumerate().map(|(i,&api)|normal_wire_sample(api,i as u64+1)).collect(),500)
+}
+
+/// Model status-only, full-header, or body-prefix receiver evidence
+/// independently of the complete synthetic server transmission.
+fn status_wire_sample(status:u16,location:Option<&str>,extent:usize)->WireSample {
+    let q=wire_request(Api::Health,19);let body=api_body(Api::Health);
+    let mut reply=Reply::normal(body.clone());reply.status=status;reply.location=location.map(str::to_owned);
+    let full=sample_header(&reply);
+    let mut sent=full.clone();sent.extend(&body);
+    let header=if extent==0{format!("HTTP/1.1 {status} fixture\r\n").into_bytes()}else{full};
+    let prefix=if extent==2{body[..3].to_vec()}else{vec![]};
+    let row=WireReceive{operation:q.operation,header,prefix:prefix.clone(),boundary_byte:None,decoded_count:prefix.len(),
+        retained_peak:prefix.len(),end:WireEnd::StatusRejected};
+    (q,reply,sent,row,None)
+}
+
+/// Explicit zero-byte terminal observations from a close/timeout fixture.
+fn empty_wire_sample(timeout:bool)->WireSample {
+    let q=wire_request(Api::Health,19);
+    let mut reply=Reply::normal(api_body(Api::Health));
+    if timeout {reply.delay_ms=400;}else{reply.close_without_response=true;}
+    let row=WireReceive{operation:q.operation,header:vec![],prefix:vec![],boundary_byte:None,
+        decoded_count:0,retained_peak:0,end:if timeout{WireEnd::Timeout}else{WireEnd::ClosedBeforeResponse}};
+    (q,reply,vec![],row,None)
+}
+
+/// Make a fresh valid journal for each single corruption and check the
+/// precise error rather than accepting any failure/panic.
+fn wire_journal_mutation(mut c:WireJournalControl,reason:&str,mutate:impl FnOnce(&mut WireObserved)) {
+    assert_eq!(c.verify(),Ok(()));
+    mutate(&mut c.observed);
+    assert_eq!(c.verify(),Err(reason));
+}
+
+/// RT-T04-H128: 5正規操作の全受信終端記録 (受理).
+#[test]
+fn rt_t04_h128_wire_journal_five_valid() {
+    assert_eq!(five_wire_control().verify(),Ok(()));
+}
+
+/// RT-T04-H129: 302 local/tcp・500 status実受信、正当な取得範囲 (受理).
+#[test]
+fn rt_t04_h129_wire_journal_status_valid() {
+    for (status,location) in [(302,Some("/props")),(302,Some("http://127.0.0.1:9/")),(500,None)] {
+        for extent in 0..3 {
+            assert_eq!(wire_journal_control(vec![status_wire_sample(status,location,extent)],500).verify(),Ok(()));
+        }
+    }
+}
+
+/// RT-T04-H130: 実EOF・応答前切断0 byteの終端1行 (受理).
+#[test]
+fn rt_t04_h130_wire_journal_close_valid() {
+    assert_eq!(wire_journal_control(vec![empty_wire_sample(false)],500).verify(),Ok(()));
+}
+
+/// RT-T04-H131: 実timeout、応答0 byteの終端1行 (受理).
+#[test]
+fn rt_t04_h131_wire_journal_timeout_valid() {
+    assert_eq!(wire_journal_control(vec![empty_wire_sample(true)],100).verify(),Ok(()));
+}
+
+/// RT-T04-H132: 5正規操作に未要求operationの受信行だけを追加 (拒否).
+#[test]
+fn rt_t04_h132_wire_journal_foreign() {
+    wire_journal_mutation(five_wire_control(),"wire.journal.operation",|o|{
+        let mut row=o.receives[0].clone();row.operation=99;o.receives.push(row);
+    });
+}
+
+/// RT-T04-H133: 同一operation受信終端の重複 (拒否).
+#[test]
+fn rt_t04_h133_wire_journal_duplicate() {
+    wire_journal_mutation(five_wire_control(),"wire.journal.duplicate",|o|{let row=o.receives[0].clone();o.receives.push(row);});
+}
+
+/// RT-T04-H134: 正常多操作、status、close、timeoutの記録欠落 (個別拒否).
+#[test]
+fn rt_t04_h134_wire_journal_missing() {
+    for i in 0..5 {wire_journal_mutation(five_wire_control(),"wire.journal.missing",|o|{o.receives.remove(i);});}
+    for (sample,timeout) in [(status_wire_sample(500,None,1),500),(empty_wire_sample(false),500),(empty_wire_sample(true),100)] {
+        wire_journal_mutation(wire_journal_control(vec![sample],timeout),"wire.journal.missing",|o|o.receives.clear());
+    }
+}
+
+/// RT-T04-H135: 同一操作集合のまま終端順を逆転 (拒否).
+#[test]
+fn rt_t04_h135_wire_journal_reordered() {
+    wire_journal_mutation(five_wire_control(),"wire.journal.order",|o|o.receives.swap(1,2));
+}
+
+/// RT-T04-H136: status/close/timeoutの実終端理由を変更 (個別拒否).
+#[test]
+fn rt_t04_h136_wire_journal_wrong_end() {
+    for (sample,timeout,wrong) in [
+        (status_wire_sample(500,None,1),500,WireEnd::Other),
+        (empty_wire_sample(false),500,WireEnd::Timeout),
+        (empty_wire_sample(true),100,WireEnd::ClosedBeforeResponse)] {
+        wire_journal_mutation(wire_journal_control(vec![sample],timeout),"wire.journal.reason",|o|o.receives[0].end=wrong);
+    }
+}
+
+/// RT-T04-H137: close/timeoutで未受信証拠を一項目だけ捏造 (個別拒否).
+#[test]
+fn rt_t04_h137_wire_journal_false_receipt() {
+    for (is_timeout,timeout) in [(false,500),(true,100)] {
+        for mutation in 0..5 {
+            wire_journal_mutation(wire_journal_control(vec![empty_wire_sample(is_timeout)],timeout),"wire.journal.empty",|o|{
+                let r=&mut o.receives[0];
+                match mutation {0=>r.header.push(b'H'),1=>r.prefix.push(b'x'),2=>r.boundary_byte=Some(b'x'),3=>r.decoded_count=1,_=>r.retained_peak=1}
+            });
+        }
+    }
+}
+
+/// RT-T04-H138: status行欠落・別status・独立送信prefixとのraw不一致 (個別拒否).
+#[test]
+fn rt_t04_h138_wire_journal_status_mismatch() {
+    wire_journal_mutation(wire_journal_control(vec![status_wire_sample(500,None,0)],500),"wire.journal.status",|o|{o.receives[0].header.pop().expect("status CRLF");});
+    wire_journal_mutation(wire_journal_control(vec![status_wire_sample(500,None,0)],500),"wire.journal.status",|o|o.receives[0].header[9]=b'4');
+    wire_journal_mutation(wire_journal_control(vec![status_wire_sample(500,None,1)],500),"wire.journal.payload",|o|{
+        let header=&mut o.receives[0].header;let index=header.len()-3;header[index]=b'!';
+    });
+}
+
+/// RT-T04-H139: 全体journal経由で200分割・長さなし・不完全・2種上限拒否 (受理).
+#[test]
+fn rt_t04_h139_wire_journal_framing_valid() {
+    let mut split=normal_wire_sample(Api::Health,19);
+    split.1.fragments=split.1.fragments[0].chunks(7).map(|b|b.to_vec()).collect();
+    let split=wire_journal_control(vec![split],500);
+    assert!(split.writes[0].len()>2);
+    assert_eq!(split.verify(),Ok(()));
+    assert_eq!(wire_journal_control(vec![wire_control(false,LIMIT)],500).verify(),Ok(()));
+    let mut incomplete=normal_wire_sample(Api::Health,19);
+    incomplete.1.declared=Some(incomplete.1.declared.unwrap()+10);
+    let header=sample_header(&incomplete.1);
+    incomplete.2=header.clone();incomplete.2.extend(&incomplete.1.fragments[0]);
+    incomplete.3.header=header;incomplete.3.end=WireEnd::Incomplete;incomplete.4=None;
+    assert_eq!(wire_journal_control(vec![incomplete],500).verify(),Ok(()));
+    assert_eq!(wire_journal_control(vec![wire_control(true,LIMIT+1)],500).verify(),Ok(()));
+    assert_eq!(wire_journal_control(vec![wire_control(false,LIMIT+1)],500).verify(),Ok(()));
+}
+
+/// RT-T04-H140: 全体構造が正規でも境界byte欠落・別理由を共用検査で拒否.
+#[test]
+fn rt_t04_h140_wire_journal_framing_invalid() {
+    wire_journal_mutation(wire_journal_control(vec![wire_control(false,LIMIT+1)],500),"wire.boundary",|o|{
+        let r=&mut o.receives[0];r.boundary_byte=None;r.decoded_count=LIMIT;
+    });
+    wire_journal_mutation(wire_journal_control(vec![wire_control(false,LIMIT+1)],500),"wire.reason",|o|o.receives[0].end=WireEnd::Timeout);
 }

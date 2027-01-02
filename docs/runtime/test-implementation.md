@@ -263,6 +263,19 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 利用者の「OK」によりFR01～03に限定した再補強設計に着手。基準develop `7be820ed76f4aa2edb3fde1df10cfeaaa8a9428f` の最新設計・レビュー・観測型・共通検査・対照・gate・固定WorkflowをGit treeと照合。[限定再補強設計・対照試験仕様案](test-fr-reinforcement-plan.md)を作成。FR01の実配送時点のI専用観測と既存受理・解放・開始境界の相関、FR02のmode別の禁止0件／必須1件、FR03の全操作受信終端journal（status/close/timeoutの実観測を含む）の全件照合を提案。H108～140の33独立名（正規10、異常23）、I側補強101＋33＝134、74製品＋6fixture＋134補強＝214収集予定。既存796製品名・旧176補強対照・合格条件・U/A共有・固定runner・旧証跡維持。本文詳細承認後にRT-T05-07-Bのテストコードを作成、Cの固定runnerは別途承認。製品実装移行HOLD。本段階のコード変更・新規Actions・Rust/実OS実行なし。
 
 
+
+## 19. RT-T05-07-B FR01～03限定再補強テストコード
+
+利用者の「OK」により[RT-T05-07-A詳細設計・H108～140対照試験仕様](test-fr-reinforcement-plan.md)を承認し、Bを開始。基準develop `6f2f694ff061fdb42ea6fe93426507bcdc1142f1` の正本とGit blobを照合。変更はI側contract/checks/integrationの共有検査・合成観測・追加対照、準備gateのREINFORCEMENT名集合に限定。
+
+- FR01: I専用RequestDelivery実配送列（Request全項目、単調時刻、Event/解放traceの記録済み件数）を追加。既存route検査の末尾と入口拒否分岐からdelivery_resultを呼ぶ。Aの正常解放証拠・後処理・ProofAccepted/Ready/Reported、旧Event、B受理・開始の境界前後を照合。確定境界の一意性と反復可能なraw proof readを区別し、従来のrelease_resultを併用。次活動拒否の追加配送も照合。合成fixtureは実配送/受理/NextBeginを順に構成し、A解放101ms、R2配送102ms、B開始103ms（同時刻対照のR2は101ms）。旧調整値102msのB開始のみを合成時系列上で移動し、製品時間条件は不変。
+- FR02: os_lifecycle_resultで全kind件数を区別、禁止kindは0件、必須は1件の取得を確認し、旧mode別の内容・順序・所有・時刻・拒否理由を維持。
+- FR03: WireObserved.receivesを操作毎の全終端journalとして、wire_journal_resultで所属・重複・欠落・直列順序及び独立write/実受信内容を共用検査。テスト専用StatusRejected/ClosedBeforeResponseを追加、Timeoutを維持。0 byteの実終端記録と無観測を区別。従来200系wire_receive_result/本文上限検査・外側期限・全実送信・結果の照合は維持。
+- H108～140の33独立名（FR01 12件、FR02 8件、FR03 13件、正規10・異常23）。正規fixtureの受理及び個別mutationの指定理由をコード化。既存H01～107及び製品I74の試験関数本体はbyte一致。旧補強101＋新33＝134、fixture6、製品74、総214収集予定。共用検査器を製品向けhelper及び対照の両方に接続。
+
+[静的照合スクリプト](../../verification/runtime/test-first-evidence/t05-07-b/static-review.py)・[ログ](../../verification/runtime/test-first-evidence/t05-07-b/static-review.log)：796製品名、74製品本体、旧107 H本体、33追加名、gate AST（REINFORCEMENT以外不変）、Python構文、共有型・固定runner入力・未結線target・coverage gate・fixture・case-indexの不変、共用検査への構造上の接続を確認。Rust compiler/Cargo未利用かつ実行前確認工程につきRustコンパイル、収集、正負対照実行、固定runner・製品実assertion・製品coverageは未実施。実観測可能性は未確認。本工程で製品成功とは判定しない。RT-T05-07-C（候補要求RT-T04-005）の実行承認待ち、製品実装移行HOLD。
+
+
 ---
 
 [Project Sansa](https://github.com/mayusaki3/ProjectSansa) > [SansaCortexLab](../../README.md) > [最小AI実行環境・テスト仕様](test-spec.md) > Runtimeテストコード先行作成

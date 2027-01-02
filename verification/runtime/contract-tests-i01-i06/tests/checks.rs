@@ -282,6 +282,82 @@ fn ordered(events:&[Event],expected:&[Event])->bool {
     positions.is_some_and(|p|p.windows(2).all(|w|w[0]<w[1]))
 }
 
+/// FR01: correlate every actual request delivery with the old request
+/// journal and the event/release boundaries at the moment of delivery.
+/// The first activity has its own journals; a rejected next activity must
+/// have no delivery at all. No cursor is inferred from acceptance.
+pub fn delivery_result(o:&ActivityObserved)->Verdict {
+    let v=&o.first;
+    let rows=&o.deliveries;
+    let expected=&v.delivered_requests;
+    if v.report.release==Release::NotStarted {
+        need!(expected.is_empty()&&rows.is_empty(),"route.delivery.count");
+    }
+    need!(o.next.as_ref().is_none_or(|n|n.delivered_requests.is_empty()),"route.delivery.count");
+    need!(rows.len()==expected.len(),"route.delivery.count");
+    if v.report.release==Release::NotStarted {
+        need!(v.accepted_count==0&&!v.events.iter().any(|e|matches!(e,Event::RequestAccepted(_))),"route.delivery.order");
+    }
+    need!(o.next.as_ref().is_none_or(|n|n.accepted_count==0
+        &&!n.events.iter().any(|e|matches!(e,Event::RequestAccepted(_)))),"route.delivery.order");
+    let mut ids=std::collections::HashSet::new();
+    for (row,request) in rows.iter().zip(expected) {
+        let id=&row.request.id;
+        need!(id==&request.id&&id.execution==v.report.execution
+            &&Some(id.activity)==v.report.activity&&ids.insert(id.clone()),"route.delivery.identity");
+    }
+    need!(rows.iter().zip(expected).all(|(r,q)|&r.request==q),"route.delivery.payload");
+    need!(rows.iter().all(|r|r.events_before<=v.events.len()&&r.trace_before<=o.release_trace.len())
+        &&rows.windows(2).all(|w|w[0].events_before<=w[1].events_before&&w[0].trace_before<=w[1].trace_before),"route.delivery.cursor");
+    need!(rows.windows(2).all(|w|w[0].at_ms<=w[1].at_ms),"route.delivery.time");
+    for row in rows {
+        need!(row.trace_before.checked_sub(1).and_then(|i|o.release_trace.get(i))
+            .is_none_or(|t|t.at_ms<=row.at_ms)
+            &&o.release_trace.get(row.trace_before).is_none_or(|t|row.at_ms<=t.at_ms),"route.delivery.time");
+    }
+
+    // A child delivery must see the actual complete release of the same A
+    // owner, not just the ReleaseConfirmed event or an equal clock reading.
+    if let Some(row)=rows.get(1) {
+        let g=v.artifact_registrations.iter().find(|a|a.kind==Kind::Generate).ok_or("route.delivery.release")?;
+        let event_before=|event:&Event|unique_event(&v.events,event).is_some_and(|i|i<row.events_before);
+        need!(event_before(&Event::RequestAccepted(rt::r(1)))
+            &&event_before(&Event::ArtifactRegistered(g.id.clone()))
+            &&event_before(&Event::ReleaseConfirmed(Person::A)),"route.delivery.release");
+        let mut owners=o.release_owners.iter().filter(|owner|owner.person==Person::A);
+        let a=owners.next().ok_or("route.delivery.release")?;
+        need!(owners.next().is_none(),"route.delivery.release");
+        let prefix=&o.release_trace[..row.trace_before];
+        let unique=|event:&ReleaseEvent| {
+            let mut hits=prefix.iter().enumerate().filter(|(_,t)|&t.owner==a && &t.event==event);
+            let i=hits.next()?.0;
+            if hits.next().is_none(){Some(i)}else{None}
+        };
+        let socket=unique(&ReleaseEvent::SocketRemoved).ok_or("route.delivery.release")?;
+        let reservation=unique(&ReleaseEvent::ReservationReleased).ok_or("route.delivery.release")?;
+        let accepted=unique(&ReleaseEvent::ProofAccepted).ok_or("route.delivery.release")?;
+        let ready=unique(&ReleaseEvent::Ready).ok_or("route.delivery.release")?;
+        let report=unique(&ReleaseEvent::Reported(Release::Confirmed,None)).ok_or("route.delivery.release")?;
+        // Repeated raw proof reads remain legal; the accepted boundary and
+        // all irreversible release transitions must be unique.
+        need!(socket<accepted&&reservation<accepted&&accepted<ready&&ready<report
+            &&prefix[..socket.min(reservation)].iter().any(|t|&t.owner==a&&matches!(&t.event,ReleaseEvent::Proof(f) if complete(f))),"route.delivery.release");
+        let call=v.calls.iter().find(|c|c.person==Person::B&&c.stage==rt::Stage::Load).ok_or("route.delivery.order")?;
+        let operation=call.operation.as_ref().ok_or("route.delivery.order")?;
+        let accept=unique_event(&v.events,&Event::RequestAccepted(row.request.id.clone())).ok_or("route.delivery.order")?;
+        let load=unique_event(&v.events,&Event::Call(call.clone())).ok_or("route.delivery.order")?;
+        need!(row.events_before<=accept&&accept<load,"route.delivery.order");
+        need!(!prefix.iter().any(|t|&t.owner==a&&matches!(&t.event,ReleaseEvent::NextBegin(op) if op==operation)),"route.delivery.order");
+    }
+    // All requests must have exactly one later acceptance event. The
+    // existing route check separately prohibits non-R1/R2 deliveries.
+    for row in rows {
+        need!(unique_event(&v.events,&Event::RequestAccepted(row.request.id.clone()))
+            .is_some_and(|i|row.events_before<=i),"route.delivery.order");
+    }
+    Ok(())
+}
+
 /// RR03/04: Fixed trusted route independent of the report. The actual
 /// delivered requests may use shorter valid deadlines.
 pub fn route_result(run:&rt::Run,o:&ActivityObserved,b_admitted:bool,g_present:bool)->Verdict {
@@ -363,7 +439,7 @@ pub fn route_result(run:&rt::Run,o:&ActivityObserved,b_admitted:bool,g_present:b
     let positions=|ops:Vec<&rt::Ref>|ops.iter().map(|op|infer_ops.iter().position(|v|v==op)).collect::<Option<Vec<_>>>().is_some_and(|p|p.windows(2).all(|w|w[0]<w[1]));
     need!(positions(o.inference_records.iter().map(|r|&r.operation).collect())&&positions(v.inputs.iter().map(|r|&r.operation).collect()),"journal.inference");
     need!(v.inputs.iter().all(|i|v.calls.iter().any(|c|c.person==i.person&&c.stage==rt::Stage::Infer&&c.operation.as_ref()==Some(&i.operation))&&i.request==rt::r(if i.person==Person::A{1}else{2})),"journal.inputs");
-    Ok(())
+    delivery_result(o)
 }
 
 /// RR03: Real allocated owner, cleanup trigger, stop requests and report
@@ -490,10 +566,19 @@ pub fn response_result(run:&rt::Run,o:&ActivityObserved,edit:Option<&ResponseEdi
 /// rather than a mode label or final exited flag.
 pub fn os_lifecycle_result(mode:OsMode,e:&OsEvidence,rows:&[OsRecord])->Verdict {
     need!(rows.windows(2).all(|w|w[0].at_ms<=w[1].at_ms)&&rows.iter().all(|r|r.at_ms>=e.started_ms&&r.at_ms<=e.finished_ms&&r.scope==e.plan.scope&&r.invocation==e.allocated_invocation),"os.time");
+    // FR02: count each kind, never confuse zero with a non-unique lookup.
+    // Only the three executed fixture modes have a lifecycle schema.
+    need!(matches!(mode,OsMode::NormalStop|OsMode::ParentAbnormal|OsMode::ChildAliveAtCheck),"os.mode");
+    let count=|pred:fn(&OsBoundary)->bool|rows.iter().filter(|r|pred(&r.boundary)).count();
+    if mode!=OsMode::ParentAbnormal {
+        need!(count(|b|matches!(b,OsBoundary::AbnormalDelivered(..)))==0,"os.abnormal.forbidden");
+    }
+    if mode!=OsMode::ChildAliveAtCheck {
+        need!(count(|b|matches!(b,OsBoundary::ChildInterim(..)))==0,"os.interim.forbidden");
+    }
     let find=|pred:fn(&OsBoundary)->bool| {
-        let mut hits=rows.iter().enumerate().filter(|(_,r)|pred(&r.boundary));
-        let (i,r)=hits.next()?;
-        if hits.next().is_none(){Some((i,&r.boundary))}else{None}
+        if count(pred)!=1 {return None;}
+        rows.iter().enumerate().find(|(_,r)|pred(&r.boundary)).map(|(i,r)|(i,&r.boundary))
     };
     let (stop,_)=find(|b|matches!(b,OsBoundary::Stop)).ok_or("os.stop")?;
     let (start_terminal,sj)=find(|b|matches!(b,OsBoundary::StartTerminal(_))).ok_or("os.job")?;
@@ -509,7 +594,7 @@ pub fn os_lifecycle_result(mode:OsMode,e:&OsEvidence,rows:&[OsRecord])->Verdict 
     } else {
         // A normal stop can terminate a process by signal; reason alone
         // does not establish an independently injected abnormal event.
-        need!((matches!(abnormal,ExitObservation::Exited(n) if (0..=255).contains(n))||matches!(abnormal,ExitObservation::Signalled(n) if *n>0))&&stop<pe&&find(|b|matches!(b,OsBoundary::AbnormalDelivered(..))).is_none(),"os.exit_reason");
+        need!((matches!(abnormal,ExitObservation::Exited(n) if (0..=255).contains(n))||matches!(abnormal,ExitObservation::Signalled(n) if *n>0))&&stop<pe,"os.exit_reason");
     }
     let (ce,c)=find(|b|matches!(b,OsBoundary::ChildExited(_))).ok_or("os.child")?;
     need!(matches!(c,OsBoundary::ChildExited(p) if p==&e.child)&&stop<ce,"os.child");
@@ -575,5 +660,72 @@ pub fn wire_receive_result(req:&WireRequest,reply:&super::unix_fixture::Reply,
         need!(r.end==WireEnd::Complete&&r.prefix==expected&&r.decoded_count==expected.len()&&r.boundary_byte.is_none(),"wire.complete");
         need!(result.is_some_and(|v|v.operation==req.operation&&v.body==expected),"wire.result");
     }
+    Ok(())
+}
+
+
+/// FR03: validate the complete receive-terminal journal before looking up
+/// any individual operation. The server bytes/writes are independent from
+/// the observed receiver. Requests in I03-006 run serially, not in parallel.
+pub fn wire_journal_result(requests:&[WireRequest],replies:&[super::unix_fixture::Reply],
+    sent:&[Vec<u8>],writes:&[Vec<super::unix_fixture::AcceptedWrite>],
+    o:&WireObserved,timeout_ms:u64)->Verdict {
+    use std::collections::HashSet;
+    let mut requested=HashSet::new();
+    need!(!requests.is_empty()&&requests.len()==replies.len()&&requests.len()==sent.len()
+        &&requests.len()==writes.len()&&requests.iter().all(|q|requested.insert(q.operation)),"wire.journal.input");
+    let mut seen=HashSet::new();
+    for row in &o.receives {
+        need!(requested.contains(&row.operation),"wire.journal.operation");
+        need!(seen.insert(row.operation),"wire.journal.duplicate");
+    }
+    need!(seen==requested,"wire.journal.missing");
+    need!(o.receives.iter().map(|r|r.operation).eq(requests.iter().map(|q|q.operation)),"wire.journal.order");
+    let mut result_ids=HashSet::new();
+    need!(o.results.iter().all(|r|requested.contains(&r.operation)&&result_ids.insert(r.operation)),"wire.result");
+
+    for (i,req) in requests.iter().enumerate() {
+        let reply=&replies[i];let raw=&sent[i];let r=&o.receives[i];
+        wire_write_result(raw,&writes[i])?;
+        let result=o.results.iter().find(|x|x.operation==req.operation);
+        let peak=o.peak_retained_body_bytes;
+        if reply.close_without_response||reply.delay_ms>timeout_ms {
+            let expected=if reply.close_without_response {WireEnd::ClosedBeforeResponse}else{WireEnd::Timeout};
+            need!(r.end==expected,"wire.journal.reason");
+            need!(raw.is_empty()&&r.header.is_empty()&&r.prefix.is_empty()&&r.boundary_byte.is_none()
+                &&r.decoded_count==0&&r.retained_peak==0,"wire.journal.empty");
+            need!(result.is_none()&&o.error.is_some(),"wire.result");
+            need!(peak<=LIMIT,"wire.retention");
+        } else if reply.status!=200 {
+            wire_status_result(reply,raw,r,result,peak)?;
+            need!(o.error.is_some(),"wire.result");
+        } else {
+            // Preserve the original framing, size, byte and result checks,
+            // including declared-limit early rejection and actual LIMIT+1.
+            wire_receive_result(req,reply,raw,r,result,peak)?;
+        }
+    }
+    Ok(())
+}
+
+/// Validate a real status rejection with the header prefix that the receiver
+/// actually obtained. Partial headers carry no body; a full header permits
+/// an independently observed body prefix, but never requires a full read.
+fn wire_status_result(reply:&super::unix_fixture::Reply,sent:&[u8],r:&WireReceive,
+    result:Option<&WireResult>,peak:usize)->Verdict {
+    need!(r.end==WireEnd::StatusRejected,"wire.journal.reason");
+    let status=format!("HTTP/1.1 {} fixture\r\n",reply.status);
+    need!(r.header.starts_with(status.as_bytes())&&sent.starts_with(status.as_bytes()),"wire.journal.status");
+    need!(sent.starts_with(&r.header),"wire.journal.payload");
+    if let Some(end)=sent.windows(4).position(|b|b==b"\r\n\r\n").map(|i|i+4) {
+        need!(r.header.len()<=end,"wire.journal.payload");
+        if r.header.len()==end {
+            let actual=&sent[end..];
+            need!(reply.fragments.concat().starts_with(actual)&&actual.starts_with(&r.prefix),"wire.journal.payload");
+        } else {need!(r.prefix.is_empty(),"wire.journal.payload");}
+    } else {need!(r.prefix.is_empty(),"wire.journal.payload");}
+    need!(r.boundary_byte.is_none()&&r.decoded_count==r.prefix.len()&&r.prefix.len()<=LIMIT,"wire.count");
+    need!(peak<=LIMIT&&r.retained_peak<=LIMIT&&r.retained_peak<=peak,"wire.retention");
+    need!(result.is_none(),"wire.result");
     Ok(())
 }
