@@ -257,6 +257,12 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 [統合再レビュー結果](test-residual-reinforcement-review.md)。基準develop 8c5c7ccec993c3bc4051069b80ff344fa0c350c7。現行250ファイルのGit blob、12 runの延べ163入力hash・160内部証跡hash、保存gate独立再実行のbyte一致、全796製品名・最新fixture23/23・補強176/176・gate28/28・coverage対照45/45を照合。従前RR01～06の具体的反例に対する補強は確認したが、FR01（R2実配送のA解放との順相関不足）、FR02（正常停止の異常配達重複を不在扱い）、FR03（HTTP受信journalの別操作漏れ）の静的反例を記録。構造・証跡PASS、残留検出力HOLD。製品796/796 BLOCKED、実assertion 0、製品coverage未測定。追加Rust実行・新規Actionsなし。限定再補強の設計案確認待ち、製品実装移行HOLD。
 
 
+
+## 18. RT-T05-07-A FR01～03限定再補強設計・対照試験仕様案
+
+利用者の「OK」によりFR01～03に限定した再補強設計に着手。基準develop `7be820ed76f4aa2edb3fde1df10cfeaaa8a9428f` の最新設計・レビュー・観測型・共通検査・対照・gate・固定WorkflowをGit treeと照合。[限定再補強設計・対照試験仕様案](test-fr-reinforcement-plan.md)を作成。FR01の実配送時点のI専用観測と既存受理・解放・開始境界の相関、FR02のmode別の禁止0件／必須1件、FR03の全操作受信終端journal（status/close/timeoutの実観測を含む）の全件照合を提案。H108～140の33独立名（正規10、異常23）、I側補強101＋33＝134、74製品＋6fixture＋134補強＝214収集予定。既存796製品名・旧176補強対照・合格条件・U/A共有・固定runner・旧証跡維持。本文詳細承認後にRT-T05-07-Bのテストコードを作成、Cの固定runnerは別途承認。製品実装移行HOLD。本段階のコード変更・新規Actions・Rust/実OS実行なし。
+
+
 ---
 
 [Project Sansa](https://github.com/mayusaki3/ProjectSansa) > [SansaCortexLab](../../README.md) > [最小AI実行環境・テスト仕様](test-spec.md) > Runtimeテストコード先行作成
