@@ -3,7 +3,7 @@
 # RT-T05 Runtimeテスト補強計画
 
 作成日: 2026-12-31 JST  
-状態: 2027-01-01 JST、利用者の「OK」により具体的補強計画・原因分類を承認。RT-T05-01の固定runner再確認PASS（製品全142件BLOCKED）。2027-01-02 JST、利用者の「OK」によりRT-T05-02を承認しテスト補強・固定runner再検証を完了（準備PASS、全218件BLOCKED）。2027-01-02 JST、利用者の「OK」によりRT-T05-03を承認しテスト補強・固定runner再検証を完了（準備PASS、全362件BLOCKED）。RT-T05-04を利用者の「OK」で承認し、補強・[固定runner再検証準備PASS](../../verification/runtime/test-first-evidence/t05-04-result.md)（74件BLOCKED）。[RT-T05-05統合再レビュー](test-integration-re-review.md)実施済み（構造・証跡PASS、残留検出力HOLD）。RT-T05-06残留補強案の確認待ち。製品実装は未実施。  
+状態: 2027-01-01 JST、利用者の「OK」により具体的補強計画・原因分類を承認。RT-T05-01の固定runner再確認PASS（製品全142件BLOCKED）。2027-01-02 JST、利用者の「OK」によりRT-T05-02を承認しテスト補強・固定runner再検証を完了（準備PASS、全218件BLOCKED）。2027-01-02 JST、利用者の「OK」によりRT-T05-03を承認しテスト補強・固定runner再検証を完了（準備PASS、全362件BLOCKED）。RT-T05-04を利用者の「OK」で承認し、補強・[固定runner再検証準備PASS](../../verification/runtime/test-first-evidence/t05-04-result.md)（74件BLOCKED）。[RT-T05-05統合再レビュー](test-integration-re-review.md)実施済み（構造・証跡PASS、残留検出力HOLD）。利用者の「OK」によりRT-T05-06の限定補強条件を具体化。[残留補強設計・対照試験仕様案](test-residual-reinforcement-plan.md)の確認待ち。製品実装は未実施。  
 基準: develop `5d61e981b59d2a10d080f3dd64dfddc1f239c8be`（R03 B案承認済み）。main `fd66c44d06614c88da66abdc18e18958d6ffbe81`。
 
 ## 1. 目的と範囲
@@ -169,7 +169,7 @@ RT-T05-04でC01～06/C08～10/C16に対応するH07～40の34件、C11～16に�
 
 ## 6. 終了判定と次工程
 
-- 2027-01-02 JST、RT-T05-05の統合再レビューによりRR01～06の残留検出力を指摘。RT-T05-06を限定補強の次工程案とする（未承認）。詳細・静的反例・証跡は[再レビュー結果](test-integration-re-review.md)参照。旧計画・要件・番号を維持し、製品実装を開始しない。
+- 2027-01-02 JST、RT-T05-05の統合再レビューによりRR01～06の残留検出力を指摘。RT-T05-06を限定補強の次工程とし、利用者の「OK」で設計具体化に着手。[残留補強設計・対照試験仕様案](test-residual-reinforcement-plan.md)を作成（詳細確認待ち、テストコード・実行未承認）。詳細・静的反例・証跡は[再レビュー結果](test-integration-re-review.md)参照。旧計画・要件・番号を維持し、製品実装を開始しない。
 
 - R03の仕様は確定済み。2027-01-01 JSTにその他の補強方針・番号、R05の分類粒度、R04/R06/R07の観測/証跡条件を利用者承認済み。RT-T05-01では既存T01のテストソース・case-index・Workflowを変えず、要求識別RT-T01-002で再実行する。RT-T05-02以降は各段階の確認後に進む。製品固有の環境設定や実測inventoryが必要な判断は該当工程まで保留する。
 - テスト補強・再収集・統合再レビューがPASSとなり、実結線条件が確認・承認されてから製品実装設計へ進む。実装後の実結線、U/A実assertion、I、実測coverageの合否は別途判定。
