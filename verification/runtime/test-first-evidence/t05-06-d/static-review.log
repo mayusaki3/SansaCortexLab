@@ -1,0 +1,38 @@
+PASS: 74 existing product names unchanged
+PASS: 74 existing product test bodies byte-identical
+PASS: case-index ordered names match
+PASS: approved consecutive H41-H107
+PASS: approved 15 positive / 52 negative names
+PASS: 6 fixture + 34 prior + 67 added + 74 product = 181 exact names
+PASS: gate exact names and original family counts
+PASS: gate AST unchanged except REINFORCEMENT
+PASS: Python gate syntax (not executed)
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/.gitignore sha256=337613937fda3acd2ba7834aa3e1b1eacfe04c9cafb336dfd6dfb7b6827d8f3e
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/Cargo.toml sha256=1f647f8ba83b74d0db0d2dbc58a1ab99d72385e497b37d1f78dcade88259c9c6
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/Cargo.lock sha256=6f90b63f592746dab5d4b07bc3a15877e46ca6b42f7265887515f662f8ebaf0d
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/case-index.json sha256=bf03c0a1da16aad31003627838c850bddf2fa4f66b3059c6826912b39d222e17
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/tests/target.rs sha256=53b4c72d754cb895820377697c1f5832619fd3137f074328b269917f4e398e8e
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/fixture_process.py sha256=39ba393a292a8fe1b28ddc54de7ee6801a44a824e2e2388e9a206483ae85d46d
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/t04-request.json sha256=3ca11b51107858114e7d0dd32104253d624c7531ec626ec9f5fbb548130bc31e
+PASS: unchanged: verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py sha256=96cad4e450e3ff8ae727c996b87707875cdc0d80d84a973ed7fc96c79e26876a
+PASS: unchanged: .github/workflows/runtime-test-integration.yml sha256=b30368c2338d766d0a6044058af52b073ec88d5558ddfd0899ab1a21c07c5973
+PASS: unchanged: verification/runtime/contract-tests/tests/support/mod.rs sha256=62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306
+PASS: unchanged: verification/runtime/contract-tests/tests/support/target.rs sha256=2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9
+PASS: unchanged: verification/runtime/contract-tests-u09-u27/tests/contract.rs sha256=8b45daf0bbf4816adc013b539074a5365d5a65718bb19f5cc6cd04eb9630ae66
+PASS: unchanged: verification/runtime/contract-tests/case-index.json sha256=811a52521e9359796e66e912513e6b0d1803ed7751673c77e0c28e63d6bb243a
+PASS: unchanged: verification/runtime/contract-tests-u09-u27/case-index.json sha256=1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc
+PASS: unchanged: verification/runtime/contract-tests-a01-a23/case-index.json sha256=21205905d253661544e1c7fbc768c768a74b982e605c052b673753c21f1a5b14
+PASS: unchanged: verification/runtime/build-preparation/p04-evidence/full.json sha256=59072a1a5e8d4bdff21135386f8b5cbea2831e86f5e95cec7d50651eb63d5dff
+PASS: unchanged: verification/runtime/build-preparation/p04-evidence/partial.json sha256=809e322de1490586e316c7c73cb9913434f704e179937e149f1b75302df25614
+PASS: crate file inventory unchanged
+PASS: only five approved I test/gate source files changed
+PASS: product helper linkage: checks::route_result(
+PASS: product helper linkage: checks::activity_release_result(
+PASS: product helper linkage: checks::response_result(
+PASS: product helper linkage: checks::disruption_result(
+PASS: product helper linkage: checks::os_lifecycle_result(
+PASS: product helper linkage: checks::wire_receive_result(
+PASS: product helper linkage: checks::wire_write_result(
+PASS: prior position/self-derived original removed
+PASS: explicit reason controls use shared validators
+STATIC ONLY: no Rust compilation, test collection/execution, CI, product coverage or real OS/model execution.

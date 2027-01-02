@@ -27,6 +27,20 @@ pub struct ActivityObserved {
     /// Independent owner allocation observations and timed release/begin journal.
     pub release_owners: Vec<Owner>,
     pub release_trace: Vec<TimedEvent>,
+    /// Allocation/start and cleanup trigger captured independently of release_trace.
+    pub starts: Vec<OwnerStart>,
+    /// Stop dispatch times from the independent operation journal.
+    pub stop_journal: Vec<(Ref,u64)>,
+    /// Activity-report capture boundary in the same timed journal domain.
+    pub activity_reported_ms: Option<u64>,
+    pub trace_count_before_report: Option<usize>,
+    /// Actual B send boundary and candidate allocation observation (not Report).
+    pub response_sources: Vec<ResponseSource>,
+    /// Independent snapshots at the task/response/inference report-input
+    /// boundaries. Capture before report serialization, not from the report.
+    pub terminal_tasks: Vec<crate::runtime_contract::Task>,
+    pub response_records: Vec<crate::runtime_contract::Response>,
+    pub inference_records: Vec<crate::runtime_contract::InferenceRecord>,
 }
 /// Raw response before mutation and the actual received envelope afterwards.
 /// Record before/after independently at the real receiver, not by echoing input.
@@ -88,6 +102,8 @@ pub struct WireObserved {
     pub peak_retained_body_bytes:usize, pub attempts:usize,
     pub non_unix_attempts:usize, pub proxy_attempts:usize,
     pub request_timeouts_ms:Vec<u64>, pub elapsed_ms:u64,
+    /// Independent receiver spy; one record per actual response read boundary.
+    pub receives: Vec<WireReceive>,
 }
 
 /// The I04 test harness must execute only the checked-in fixed child fixture,
@@ -153,6 +169,7 @@ pub struct OsObserved {
     pub actions:Vec<OsAction>, pub release:Release,
     pub slot:Slot, pub elapsed_ms:u64, pub outer_deadline_ms:u64,
     pub unrelated_canary_before:Option<String>, pub unrelated_canary_after:Option<String>,
+    pub lifecycle: Vec<OsRecord>,
 }
 /// Independent simulated events at the supervisor boundary. Time is a
 /// monotonic test-clock value, not wall time or Azure VM state.
@@ -163,7 +180,7 @@ pub enum Disruption { LateStart, SupervisionInterrupted, CommunicationInterrupte
 pub struct DisruptionInput {
     pub event:Disruption, pub cause:Error, pub at_ms:u64, pub grace_ms:u64,
     pub owner:Owner,
-    pub late_start_ms:Option<u64>, pub complete_proof_ms:Option<u64>,
+    pub late_start_ms:Option<u64>, pub proof_plan:ProofPlan,
     pub attempt_next:bool,
 }
 #[derive(Debug)]
@@ -172,6 +189,10 @@ pub struct DisruptionObserved {
     pub stop_requests_at:Vec<u64>, pub reported_ms:u64, pub cleanup_deadlines:Vec<u64>,
     pub next_begins:usize, pub adopted_late_result:bool, pub actions:Vec<OsAction>,
     pub trace:Vec<TimedEvent>,
+    /// Raw deliveries and attempted probes, not reconstructed from the trace.
+    pub stimuli: Vec<StimulusRecord>,
+    /// Each proof read references the actual independent stimulus ID.
+    pub proof_reads: Vec<(usize,u64)>,
 }
 /// Later binding reads evidence from stable/coverage runs, not a claimed PASS
 /// flag. The independent Python gate must also verify the actual evidence.
@@ -188,4 +209,75 @@ pub struct CoverageObserved {
     pub run_manifest_sha256:Option<String>, pub gate_invocations:usize,
     pub exact_inventory:bool, pub gate_exit:Option<i32>, pub json:bool,
     pub html:bool, pub text:bool, pub separate_az_regression_pass:bool,
+}
+
+/// Independent operation allocation and cleanup trigger. A failed begin may
+/// lack an owner, but only an explicit NotStarted observation proves no start.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum StartState { Allocated(Owner), NotStarted, Uncertain }
+#[derive(Clone, Debug)]
+pub struct OwnerStart {
+    pub person: Person, pub operation: Ref, pub state: StartState,
+    pub started_at_ms: Option<u64>,
+    pub cleanup_at_ms: Option<u64>,
+    /// Actual trigger at the owning operation. A normal release may precede
+    /// a later activity-level failure (e.g. waiting-child cancellation).
+    pub cleanup_cause: Option<Error>,
+}
+
+/// Candidate is explicitly observed at the send boundary. None means the
+/// observation itself is missing, not that the candidate was unallocated.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Candidate { Unallocated, Allocated(Ref) }
+#[derive(Clone, Debug)]
+pub struct ResponseSource {
+    pub envelope: Envelope, pub candidate: Option<Candidate>,
+    /// Independently captured candidate boundary correlation.
+    pub candidate_request: Ref, pub candidate_operation: Ref,
+}
+
+/// Complete proof scheduling differs from no proof and normal unscheduled
+/// observation. The disruption fixture uses only Scheduled or Absent.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ProofPlan { Scheduled(u64, ReleaseFacts), Absent, Observed }
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Stimulus {
+    LateStart, SupervisionLost, CommunicationLost(Ref),
+    OwnerProbe(bool), EventsProbe(Option<Vec<u8>>),
+    ChildProbe(Option<bool>), StopAcknowledged, Proof(ReleaseFacts),
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StimulusRecord {
+    pub id: u64, pub at_ms: u64, pub owner: Owner, pub stimulus: Stimulus,
+    /// Number of trace entries already emitted at actual delivery. Allows
+    /// same-clock ordering; an external late delivery may have no read.
+    pub trace_before: usize,
+}
+
+/// Independent process lifecycle records. The observed interim product state
+/// must be present; it cannot be derived from final release.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OsBoundary {
+    StartTerminal(String), AbnormalDelivered(ProcessIdentity, bool),
+    ParentExited(ProcessIdentity, ExitObservation),
+    Stop, StopTerminal(String), ChildInterim(ProcessIdentity, bool, Option<(Release, Slot, bool)>),
+    ChildExited(ProcessIdentity), Complete(ReleaseFacts), SocketRemoved,
+    ReservationReleased, Confirmed, Ready, Reported,
+}
+#[derive(Clone, Debug)]
+pub struct OsRecord { pub at_ms: u64, pub scope:String, pub invocation:String, pub boundary: OsBoundary }
+/// Driver wait/exit observation; no particular actual termination mechanism
+/// is selected by this test-only type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExitObservation { Exited(i32), Signalled(i32) }
+
+/// The receive spy captures actual header and decoded prefix independently
+/// of server writes. The boundary byte is evidence, not retained body space.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WireEnd { Complete, DeclaredLimit, BodyLimit, Incomplete, Timeout, Other }
+#[derive(Clone, Debug)]
+pub struct WireReceive {
+    pub operation: u64, pub header: Vec<u8>, pub prefix: Vec<u8>,
+    pub boundary_byte: Option<u8>, pub decoded_count: usize,
+    pub retained_peak: usize, pub end: WireEnd,
 }

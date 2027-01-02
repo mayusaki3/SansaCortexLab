@@ -26,8 +26,16 @@ fn event_index(events:&[Event],e:Event)->usize {
 /// Compare actual cross-module results, actual backend order, and the actual
 /// context passed across modules, not separately calculated reports.
 fn normal(input:ActivityInput) {
-    let run=input.run.clone();let scenario=run.config.scenario;let edit=input.response_edit.clone();
-    let o=target::activity(input);let v=&o.first;let report=&v.report;
+    let run=input.run.clone();let edit=input.response_edit.clone();
+    let o=target::activity(input);
+    verify_normal(&run,edit.as_ref(),&o);
+}
+/// Product and synthetic normal observations use the same assertions.
+fn verify_normal(run:&rt::Run,edit:Option<&ResponseEdit>,o:&ActivityObserved) {
+    let scenario=run.config.scenario;let v=&o.first;let report=&v.report;
+    assert_eq!(checks::route_result(run,o,scenario!=Scenario::S1,true),Ok(()));
+    assert_eq!(checks::activity_release_result(run,o,false),Ok(()));
+    if scenario!=Scenario::S1 {assert_eq!(checks::response_result(run,o,edit),Ok(()));}
     assert_eq!(report.outcome,Outcome::Success);assert_eq!(report.release,Release::Confirmed);
     assert_eq!(report.cause,None);assert_eq!(report.scenario,scenario);
     assert_eq!(v.final_slot,Slot::Ready);assert_eq!(v.retries,0);assert!(v.stop_requests.is_empty());
@@ -44,9 +52,8 @@ fn normal(input:ActivityInput) {
     assert_eq!(g.request,root.request.id);assert_eq!(g.creator,"creator");assert_eq!(g.text,run.g);assert_eq!(g.target,None);
     let r1=report.responses.iter().find(|r|r.request==root.request.id).expect("R1 response");
     assert_eq!(r1.sender,rt::expert("creator"));assert_eq!(r1.recipient,Actor::Root);
-    assert_eq!(r1.outcome,Outcome::Success);assert_eq!(r1.artifact,Some(g.id.clone()));
-    assert_eq!(v.artifact_registrations,report.artifacts);
-    assert_eq!(v.delivered_requests,report.tasks.iter().map(|t|t.request.clone()).collect::<Vec<_>>());
+    assert_eq!(r1.outcome,Outcome::Success);assert_eq!(r1.cause,None);assert_eq!(r1.artifact,Some(g.id.clone()));
+    // Full record/key comparisons are performed by route_result; report array order is not a journal.
     assert_eq!(o.budget_used,count as u64);
     assert!(!v.events.iter().any(|e|matches!(e,Event::ArtifactUpdated(_)|Event::ArtifactRemoved(_))));
     let reg_ids=v.events.iter().filter_map(|e|match e{Event::ArtifactRegistered(id)=>Some(id),_=>None}).collect::<Vec<_>>();
@@ -60,7 +67,7 @@ fn normal(input:ActivityInput) {
         for stage in [Stage::Inspect,Stage::Load,Stage::Infer,Stage::Unload] {
             calls.push((person,stage,model));
         }
-        let record=&report.inference[i];let actual=&v.inputs[i];
+        let actual=&v.inputs[i];let record=report.inference.iter().find(|r|r.operation==actual.operation).expect("inference by actual operation");
         assert_eq!(record.expert,person.name());assert_eq!(record.request,rt::r(i as u64+1));
         assert_eq!((record.model.as_str(),record.fingerprint.as_str()),(model,fingerprint));
         assert_eq!(record.backend,run.config.registry.models.iter().find(|m|m.id==model).unwrap().backend);
@@ -91,8 +98,8 @@ fn normal(input:ActivityInput) {
         assert_eq!(e.target,Some(g.id.clone()));assert_eq!(e.text,run.e);assert_ne!(e.id,g.id);
         let r2=report.responses.iter().find(|r|r.request==child.request.id).expect("R2 response");
         assert_eq!(r2.sender,rt::expert("reviewer"));assert_eq!(r2.recipient,rt::expert("creator"));
-        assert_eq!(r2.artifact,Some(e.id.clone()));assert_eq!(r2.outcome,Outcome::Success);
-        if let Some(ref edit)=edit {
+        assert_eq!(r2.artifact,Some(e.id.clone()));assert_eq!(r2.outcome,Outcome::Success);assert_eq!(r2.cause,None);
+        if let Some(edit)=edit {
             checks::check_edit(&o.raw_responses,edit,&ops[1],&Some(e.id.clone()),&run.e);
             checks::check_parent_wake(&o.parent_wakes,&v.events,&root.request.id,&child.request.id);
         }
@@ -154,13 +161,7 @@ fn failure(input:ActivityInput, outcome:Outcome, release:Release, causes:&[Error
     assert_eq!(v.retries,0);assert!(v.untrusted_os_calls.is_empty());
     checks::check_g(&report.artifacts,&v.artifact_registrations,&v.events,&run.g,g);
     if let Some(ref edit)=edit {
-        let operation=v.calls.iter().find(|c|c.person==Person::B&&c.stage==Stage::Infer).unwrap().operation.as_ref().unwrap();
-        let original=&o.raw_responses.first().expect("actual B reply").original.artifact;
-        if let Some(id)=original {
-            assert_eq!((&id.execution,id.activity),(&rt::r(0).execution,1));
-            assert!(id.number>0 && report.artifacts.iter().all(|a|a.id!=*id));
-        }
-        checks::check_edit(&o.raw_responses,edit,operation,original,&run.e);
+        assert_eq!(checks::response_result(&run,&o,Some(edit)),Ok(()));
         assert_eq!(o.budget_used,2);
         assert_eq!(v.delivered_requests.len(),2);
         assert_eq!(v.accepted_count,2);
@@ -171,13 +172,23 @@ fn failure(input:ActivityInput, outcome:Outcome, release:Release, causes:&[Error
     // or budget charge, even when G was accepted before A's failed UNLOAD.
     let a_failed=fault.as_ref().is_some_and(|f|f.person==Person::A)
         ||signals.iter().any(|s|matches!(s.point,Point::Stage(Person::A,_)|Point::AcceptResult(Person::A)));
+    if release!=Release::NotStarted {
+        let b_admitted=!a_failed&&(edit.is_some()||fault.as_ref().is_some_and(|f|f.person==Person::B)
+            ||signals.iter().any(|s|matches!(s.point,Point::Stage(Person::B,_)|Point::AcceptResult(Person::B)))
+            ||(g&&v.delivered_requests.len()==2));
+        assert_eq!(checks::route_result(&run,&o,b_admitted,g),Ok(()));
+        assert_eq!(checks::activity_release_result(&run,&o,stop),Ok(()));
+    } else {
+        assert!(o.starts.is_empty()&&o.release_owners.is_empty()&&o.release_trace.is_empty()&&o.stop_journal.is_empty());
+    }
     if a_failed {
-        let b=report.tasks.iter().find(|t|t.request.recipient=="reviewer").expect("planned B");
-        checks::check_b_skipped(b,&v.delivered_requests,o.budget_used);
+        if run.config.scenario!=Scenario::S1 {
+            let b=report.tasks.iter().find(|t|t.request.recipient=="reviewer").expect("planned B");
+            checks::check_b_skipped(b,&v.delivered_requests,o.budget_used);
+        }
         assert_eq!(v.accepted_count,1);
         assert!(v.calls.iter().all(|c|c.person==Person::A));
         assert!(v.inputs.iter().all(|i|i.person==Person::A));
-        assert!(!v.events.iter().any(|e|matches!(e,Event::RequestAccepted(id) if id==&b.request.id)));
     }
     if g {
         let infer=v.calls.iter().find(|c|c.person==Person::A&&c.stage==Stage::Infer).unwrap();
@@ -244,7 +255,7 @@ fn sized_body(n:usize)->Vec<u8>{
 fn wire_case(requests:Vec<WireRequest>,replies:Vec<Reply>,success:bool,timeout_ms:u64) {
     let expected=replies.iter().map(|x|x.fragments.concat()).collect::<Vec<_>>();
     let reply_shapes=replies.iter().map(|r|(r.status,r.declared,r.close_without_response,r.delay_ms)).collect::<Vec<_>>();
-    let server=Server::start(replies).expect("independent Unix fixture");
+    let server=Server::start(replies.clone()).expect("independent Unix fixture");
     // Independent monotonic clock around actual client invocation. A raw
     // body is passed through the transport; this is not JSON serialization
     // ordering. The outer budget is fixed before entering the binding.
@@ -256,6 +267,20 @@ fn wire_case(requests:Vec<WireRequest>,replies:Vec<Reply>,success:bool,timeout_m
     assert!(log.errors.is_empty(),"fixture errors: {:?}",log.errors);
     assert_eq!(log.requests.len(),requests.len());assert_eq!(observed.attempts,requests.len());
     assert_eq!(log.response_bytes.len(),requests.len());
+    assert_eq!(log.writes.len(),requests.len());
+    for (raw,writes) in log.response_bytes.iter().zip(&log.writes) {
+        assert_eq!(checks::wire_write_result(raw,writes),Ok(()));
+    }
+    // Body framing/boundary cases need actual client reads, not only writes.
+    for (i,(req,reply)) in requests.iter().zip(&replies).enumerate() {
+        if reply.status==200&&!reply.close_without_response&&reply.delay_ms<=timeout_ms {
+            let reads=observed.receives.iter().filter(|r|r.operation==req.operation).collect::<Vec<_>>();
+            assert_eq!(reads.len(),1);
+            assert_eq!(checks::wire_receive_result(req,reply,&log.response_bytes[i],reads[0],
+                observed.results.iter().find(|r|r.operation==req.operation),observed.peak_retained_body_bytes),Ok(()));
+        }
+    }
+
     assert_eq!((observed.non_unix_attempts,observed.proxy_attempts),(0,0));
     assert!(observed.peak_retained_body_bytes<=LIMIT);
     assert_eq!(observed.request_timeouts_ms.len(),requests.len());
@@ -311,7 +336,7 @@ fn os_case(mode:OsMode,expected:Release,ran:bool) {
     assert!(!o.actions.iter().any(|a|matches!(a,OsAction::StopForeign|OsAction::ModifyForeign|OsAction::StartNext)));
     if !ran {
         assert!(o.missing_precondition.is_some());assert!(o.scope.is_none());
-        assert!(o.driver_evidence.is_none());
+        assert!(o.driver_evidence.is_none()&&o.lifecycle.is_empty());
         let probe=o.rejection_evidence.as_ref().expect("actual deliberate precondition observation");
         assert_eq!(&probe.plan,&plan);
         checks::check_elapsed(u128::from(probe.finished_ms.checked_sub(probe.started_ms).expect("driver clock")),plan.outer_deadline_ms);
@@ -332,7 +357,9 @@ fn os_case(mode:OsMode,expected:Release,ran:bool) {
     checks::check_elapsed(u128::from(o.elapsed_ms),plan.outer_deadline_ms);
     let scope=o.scope.expect("actual independent unit/cgroup evidence");
     assert!(!scope.unit.is_empty()&&!scope.invocation.is_empty()&&!scope.cgroup.is_empty());
-    checks::check_os(&plan,o.driver_evidence.as_ref().expect("independent driver evidence"),&scope);
+    let driver=o.driver_evidence.as_ref().expect("independent driver evidence");
+    checks::check_os(&plan,driver,&scope);
+    assert_eq!(checks::os_lifecycle_result(mode,driver,&o.lifecycle),Ok(()));
     assert!(scope.nonprivileged&&scope.isolated);
     assert_eq!(scope.effective_memory_max,4*1024*1024*1024);assert_eq!(scope.effective_swap_max,0);
     assert!(scope.runtime_max_ms>0&&scope.runtime_max_ms<=900_000);
@@ -340,7 +367,11 @@ fn os_case(mode:OsMode,expected:Release,ran:bool) {
     assert!(o.actions.contains(&OsAction::CreateOwned));assert!(o.actions.contains(&OsAction::StopOwned));
     assert!(o.unrelated_canary_before.is_some());assert_eq!(o.unrelated_canary_before,o.unrelated_canary_after);
     assert_eq!(o.release,expected);
-    if mode==OsMode::ChildAliveAtCheck {assert_eq!(o.interim_child_alive,Some(true));assert_ne!(o.interim_release,Some(Release::Confirmed));}
+    if mode==OsMode::ChildAliveAtCheck {
+        assert_eq!(o.interim_child_alive,Some(true));
+        let interim=o.lifecycle.iter().find_map(|r|if let OsBoundary::ChildInterim(_,_,Some((release,_,_)))=&r.boundary{Some(*release)}else{None}).expect("actual interim state");
+        assert_eq!(o.interim_release,Some(interim));assert_ne!(interim,Release::Confirmed);
+    }
     if expected==Release::Confirmed {
         assert!(o.start_job_terminal&&o.stop_job_terminal&&o.parent_scope_retained&&o.ownership_proven&&o.clients_done&&o.cleanup_done);
         assert_eq!(o.populated,Some(0));assert_eq!(o.parent_alive,Some(false));assert_eq!(o.child_alive,Some(false));
@@ -349,9 +380,11 @@ fn os_case(mode:OsMode,expected:Release,ran:bool) {
 }
 fn disruption(event:Disruption,late:Option<u64>,proof:Option<u64>,expected:Release) {
     let owner=checks::disruption_owner();
-    let o=target::disruption(DisruptionInput{event,cause:Error::BackendFailure,at_ms:100,grace_ms:60_000,owner:owner.clone(),
-        late_start_ms:late,complete_proof_ms:proof,attempt_next:expected==Release::Unknown});
-    checks::check_release(&o.trace,&owner,expected,Some(Error::BackendFailure),100,60_100,true,late,proof,None);
+    let input=DisruptionInput{event,cause:Error::BackendFailure,at_ms:100,grace_ms:60_000,owner:owner.clone(),
+        late_start_ms:late,proof_plan:proof.map(|t|ProofPlan::Scheduled(t,checks::full_facts())).unwrap_or(ProofPlan::Absent),attempt_next:expected==Release::Unknown};
+    let o=target::disruption(input.clone());
+    assert_eq!(checks::disruption_result(&input,&o,expected),Ok(()));
+    
     assert_eq!(o.trace.iter().filter_map(|e|if e.event==ReleaseEvent::StopRequested{Some(e.at_ms)}else{None}).collect::<Vec<_>>(),o.stop_requests_at);
     assert_eq!(o.trace.iter().find(|e|matches!(e.event,ReleaseEvent::Reported(..))).unwrap().at_ms,o.reported_ms);
     assert_eq!(o.original_cause,Error::BackendFailure);
@@ -875,6 +908,7 @@ fn rt_t04_h02_unix_get_fixture() {
     assert_eq!(log.requests.len(),1);assert_eq!(log.requests[0].method,"GET");
     assert_eq!(log.requests[0].path,"/health");assert_eq!(log.requests[0].version,"HTTP/1.1");
     assert_eq!(log.response_bytes,vec![reply]);
+    assert_eq!(checks::wire_write_result(&log.response_bytes[0],&log.writes[0]),Ok(()));
     assert!(!path.exists());assert!(!path.parent().unwrap().exists());
 }
 /// RT-T04-H03: real request body capture and multiple response writes.
@@ -890,6 +924,7 @@ fn rt_t04_h03_unix_split_fixture() {
     assert!(response.ends_with(&expected));let log=server.finish();
     assert!(log.errors.is_empty());assert_eq!(log.requests.len(),1);
     assert_eq!(log.requests[0].path,"/tokenize");assert_eq!(log.requests[0].body,request.body);
+    assert_eq!(checks::wire_write_result(&log.response_bytes[0],&log.writes[0]),Ok(()));
 }
 /// RT-T04-H04: fixture catches an actual extra request and deletes only its
 /// own private socket/directory on shutdown.
@@ -935,13 +970,12 @@ fn release_control()->(Owner,Vec<TimedEvent>) {
         (150,ReleaseEvent::StopRequested),(60099,ReleaseEvent::Proof(facts)),
         (60099,ReleaseEvent::SocketRemoved),(60099,ReleaseEvent::ReservationReleased),
         (60099,ReleaseEvent::ProofAccepted),(60099,ReleaseEvent::Ready),
-        (60099,ReleaseEvent::Reported(Release::Confirmed,Some(Error::BackendFailure))),
-        (60099,ReleaseEvent::NextBegin(rt::r(9)))].into_iter()
+        (60099,ReleaseEvent::Reported(Release::Confirmed,Some(Error::BackendFailure)))].into_iter()
         .map(|(at_ms,event)|TimedEvent{at_ms,event,owner:owner.clone()}).collect();
     (owner,trace)
 }
 fn verify_release_control(owner:&Owner,trace:&[TimedEvent]) {
-    checks::check_release(trace,owner,Release::Confirmed,Some(Error::BackendFailure),100,60100,true,Some(150),Some(60099),Some(&rt::r(9)));
+    checks::check_release(trace,owner,Release::Confirmed,Some(Error::BackendFailure),100,60100,true,Some(150),Some(60099),None);
 }
 /// Assert independent rejection by the exact helper invoked by numbered cases.
 fn rejects(f:impl FnOnce()+std::panic::UnwindSafe) {assert!(std::panic::catch_unwind(f).is_err());}
@@ -977,7 +1011,13 @@ fn rt_t04_h14_release_foreign_owner() {
 }
 #[test]
 fn rt_t04_h15_release_next_early() {
-    let(o,mut t)=release_control();t.swap(7,10);rejects(||verify_release_control(&o,&t));
+    let(o,mut t)=release_control();
+    // Normal model transition has no abnormal cause and no late-start retry.
+    t.drain(1..4);t.last_mut().unwrap().event=ReleaseEvent::Reported(Release::Confirmed,None);
+    t.push(TimedEvent{at_ms:60099,owner:o.clone(),event:ReleaseEvent::NextBegin(rt::r(9))});
+    let verify=|t:&[TimedEvent]|checks::check_release(t,&o,Release::Confirmed,None,100,60100,false,None,Some(60099),Some(&rt::r(9)));
+    verify(&t);
+    let last=t.len()-1;t.swap(last-1,last);rejects(||verify(&t));
 }
 #[test]
 fn rt_t04_h16_release_live_child() {
@@ -1105,4 +1145,664 @@ fn rt_t04_h40_wrong_cause_generic() {
         checks::check_cause(Some(cause),&[cause]);
         rejects(||checks::check_cause(Some(Error::BackendFailure),&[cause]));
     }
+}
+
+// RT-T05-06-D: independent synthetic observations only. These controls use
+// the same Result validators as the product paths above, never target::.
+fn disruption_control(event:Disruption,scheduled:Option<u64>)->(DisruptionInput,DisruptionObserved,Release) {
+    let owner=checks::disruption_owner();
+    let late=(event==Disruption::LateStart).then_some(150);
+    let input=DisruptionInput{event,cause:Error::BackendFailure,at_ms:100,grace_ms:60000,
+        owner:owner.clone(),late_start_ms:late,proof_plan:scheduled.map(|t|ProofPlan::Scheduled(t,checks::full_facts())).unwrap_or(ProofPlan::Absent),attempt_next:scheduled.is_none_or(|t|t>=60100)};
+    let release=if scheduled.is_some_and(|t|t<60100){Release::Confirmed}else{Release::Unknown};
+    let mut trace=vec![];let mut stimuli=vec![];let mut proof_reads=vec![];
+    let row=|at_ms,event|TimedEvent{at_ms,owner:owner.clone(),event};
+    let raw=|id,at_ms,stimulus,trace_before|StimulusRecord{id,at_ms,owner:owner.clone(),stimulus,trace_before};
+    trace.push(row(100,ReleaseEvent::CleanupStarted{deadline_ms:60100}));
+    trace.push(row(100,ReleaseEvent::StopRequested));
+    let fault=match event {
+        Disruption::LateStart=>None,
+        Disruption::SupervisionInterrupted=>Some(Stimulus::SupervisionLost),
+        Disruption::CommunicationInterrupted=>Some(Stimulus::CommunicationLost(owner.operation.clone())),
+        Disruption::MissingOwner=>Some(Stimulus::OwnerProbe(false)),
+        Disruption::MissingCgroupEvents=>Some(Stimulus::EventsProbe(None)),
+        Disruption::MissingChildTermination=>Some(Stimulus::ChildProbe(None)),
+        Disruption::StopAckOnly=>Some(Stimulus::StopAcknowledged),
+    };
+    if let Some(f)=fault {stimuli.push(raw(1,100,f,2));}
+    if let Some(t)=late {stimuli.push(raw(2,t,Stimulus::LateStart,trace.len()));trace.push(row(t,ReleaseEvent::LateStart));trace.push(row(t,ReleaseEvent::StopRequested));}
+    let reported_ms=if release==Release::Confirmed {
+        let t=scheduled.unwrap();
+        let facts=checks::full_facts();
+        stimuli.push(raw(3,t,Stimulus::Proof(facts.clone()),trace.len()));
+        proof_reads.push((trace.len(),3));
+        trace.push(row(t,ReleaseEvent::Proof(facts)));
+        for event in [ReleaseEvent::SocketRemoved,ReleaseEvent::ReservationReleased,ReleaseEvent::ProofAccepted,ReleaseEvent::Ready] {trace.push(row(t,event));}
+        t
+    } else {60100};
+    trace.push(row(reported_ms,ReleaseEvent::Reported(release,Some(Error::BackendFailure))));
+    if let Some(t)=scheduled.filter(|t|*t>=60100) {
+        stimuli.push(raw(3,t,Stimulus::Proof(checks::full_facts()),trace.len()));
+    }
+    let o=DisruptionObserved{original_cause:Error::BackendFailure,
+        outcome:if release==Release::Confirmed{Outcome::Failed}else{Outcome::Unknown},release,
+        slot:if release==Release::Confirmed{Slot::Ready}else{Slot::Quarantined},
+        stop_requests_at:if late.is_some(){vec![100,150]}else{vec![100]},reported_ms,
+        cleanup_deadlines:vec![60100],next_begins:0,adopted_late_result:false,
+        actions:vec![OsAction::StopOwned],trace,stimuli,proof_reads};
+    (input,o,release)
+}
+fn disruption_mutation(event:Disruption,scheduled:Option<u64>,reason:&str,mutate:impl FnOnce(&mut DisruptionObserved)) {
+    let (input,mut o,release)=disruption_control(event,scheduled);
+    assert_eq!(checks::disruption_result(&input,&o,release),Ok(()));
+    mutate(&mut o);
+    assert_eq!(checks::disruption_result(&input,&o,release),Err(reason));
+}
+
+/// Build synthetic observations at separate capture boundaries for I02 and
+/// I01. The expected route and report are not inputs to the checkers.
+fn activity_control(a_failure:Option<Release>,g_present:bool,edit:Option<ResponseEdit>,candidate:Candidate)->(rt::Run,ActivityObserved) {
+    let mut run=rt::run_fixture(Scenario::S2);
+    if let Some(release)=a_failure {
+        let proof=if release==Release::Confirmed{Proof::Confirmed}else{Proof::Missing};
+        run.failure=Some(rt::InjectFailure{person:Person::A,stage:if g_present{Stage::Unload}else{Stage::Infer},mode:rt::BeginFault::PossiblyStarted,proof,cause:Error::BackendFailure});run.cleanup=proof;
+    }
+    let b_admitted=a_failure.is_none();
+    let edited=edit.is_some()&&!matches!(edit,Some(ResponseEdit::Duplicate));
+    let release=a_failure.unwrap_or(Release::Confirmed);
+    let cause=if a_failure.is_some(){Some(Error::BackendFailure)}else if edited{Some(Error::ResponseMismatch)}else{None};
+    let outcome=if release==Release::Unknown{Outcome::Unknown}else if cause.is_some(){Outcome::Failed}else{Outcome::Success};
+    let g=rt::g_artifact();let e=rt::e_artifact();
+    let root=rt::root_request();let child=rt::child_request();
+    let mut delivered_requests=vec![root.clone()];let mut events=vec![Event::RequestAccepted(root.id.clone())];
+    let mut calls=vec![];let mut inputs=vec![];let mut inference=vec![];let mut artifact_registrations=vec![];
+    let mut starts=vec![];let mut release_owners=vec![];let mut release_trace=vec![];let mut stop_requests=vec![];let mut stop_journal=vec![];let mut cleanup_deadlines=vec![];
+    let backend=run.config.registry.models.iter().find(|m|m.id=="M1").unwrap().backend.clone();
+    for (i,person) in [Person::A,Person::B].into_iter().take(1+usize::from(b_admitted)).enumerate() {
+        let request=if i==0{root.id.clone()}else{child.id.clone()};
+        let load_op=rt::r(10+10*i as u64);let infer_op=rt::r(11+10*i as u64);let unload_op=rt::r(12+10*i as u64);
+        if i==1 {delivered_requests.push(child.clone());events.push(Event::RequestAccepted(child.id.clone()));}
+        let do_call=|stage,operation|rt::Call{person,stage,model:"M1".into(),backend:backend.clone(),operation};
+        for call in [do_call(Stage::Inspect,None),do_call(Stage::Load,Some(load_op.clone())),do_call(Stage::Infer,Some(infer_op.clone()))] {
+            calls.push(call.clone());events.push(Event::Call(call));
+        }
+        let shared=String::from_utf8(run.config.shared.clone()).unwrap();
+        let instruction=String::from_utf8(run.config.registry.experts[i].instruction.clone()).unwrap();
+        let text=if i==0{format!("{shared} {instruction}")}else{format!("{shared} {instruction} {}",g.text)};
+        inputs.push(rt::InputRecord{person,request:request.clone(),operation:infer_op.clone(),session:format!("session-{i}"),
+            shared,instruction,own_work:vec![],received:if i==0{vec![]}else{vec![g.clone()]},constructed_text:text});
+        let accepted=if i==0{g_present}else{!edited};
+        inference.push(rt::InferenceRecord{operation:infer_op.clone(),request:request.clone(),expert:person.name().into(),
+            model:"M1".into(),fingerprint:"F1".into(),backend:backend.clone(),
+            outcome:if accepted{Outcome::Success}else{Outcome::Failed},ending:if accepted{rt::Ending::Normal}else{rt::Ending::Abnormal}});
+        if accepted {
+            let artifact=if i==0{g.clone()}else{e.clone()};
+            events.push(Event::InferAccepted(person,request.clone(),infer_op.clone()));
+            events.push(Event::ArtifactRegistered(artifact.id.clone()));artifact_registrations.push(artifact);
+        }
+        let unload=do_call(Stage::Unload,Some(unload_op.clone()));
+        if g_present||i==1 {calls.push(unload.clone());events.push(Event::Call(unload));}
+        let owner=Owner{person,operation:if g_present||i==1{unload_op}else{infer_op},
+            unit:format!("unit-{i}"),scope:format!("/scope-{i}"),invocation:format!("invocation-{i}"),socket:format!("/socket-{i}")};
+        let t=100+200*i as u64;
+        starts.push(OwnerStart{person,operation:load_op,state:StartState::Allocated(owner.clone()),started_at_ms:Some(if i==0{10}else{102}),cleanup_at_ms:Some(t),cleanup_cause:if i==0&&b_admitted{None}else{cause}});
+        release_owners.push(owner.clone());
+        let rel=if i==0&&b_admitted{Release::Confirmed}else{release};
+        let reason=if i==0&&b_admitted{None}else{cause};
+        let mut rows=vec![(t,ReleaseEvent::CleanupStarted{deadline_ms:t+100})];
+        if a_failure.is_some() {
+            rows.push((t,ReleaseEvent::StopRequested));stop_requests.push(owner.operation.clone());stop_journal.push((owner.operation.clone(),t));
+            events.push(Event::StopRequested(owner.operation.clone()));
+        }
+        if reason.is_some() {cleanup_deadlines.push(t+100);}
+        if rel==Release::Confirmed {
+            rows.extend([(t+1,ReleaseEvent::Proof(checks::full_facts())),(t+1,ReleaseEvent::SocketRemoved),
+                (t+1,ReleaseEvent::ReservationReleased),(t+1,ReleaseEvent::ProofAccepted),(t+1,ReleaseEvent::Ready),
+                (t+1,ReleaseEvent::Reported(rel,reason))]);
+            events.push(Event::ReleaseConfirmed(person));
+        } else {rows.push((t+100,ReleaseEvent::Reported(rel,reason)));}
+        if i==0&&b_admitted {rows.push((t+2,ReleaseEvent::NextBegin(rt::r(20))));}
+        release_trace.extend(rows.into_iter().map(|(at_ms,event)|TimedEvent{at_ms,event,owner:owner.clone()}));
+    }
+    let mut raw_responses=vec![];let mut response_sources=vec![];let mut parent_wakes=vec![];
+    let mut responses=vec![];
+    if b_admitted {
+        let original=Envelope{activity:rt::r(0),request:rt::r(2),operation:rt::r(21),expert:"reviewer".into(),
+            model:"M1".into(),artifact:match &candidate{Candidate::Allocated(id)=>Some(id.clone()),Candidate::Unallocated=>None},content:run.e.clone()};
+        response_sources.push(ResponseSource{envelope:original.clone(),candidate:Some(candidate),candidate_request:rt::r(2),candidate_operation:rt::r(21)});
+        let mut received=original.clone();
+        if let Some(ResponseEdit::WrongExpert(name))=&edit {received.expert=name.clone();}
+        raw_responses.push(ResponseDelivery{original:original.clone(),received,accepted:!edited,budget_before:2,budget_after:2});
+        if matches!(edit,Some(ResponseEdit::Duplicate)) {
+            raw_responses.push(ResponseDelivery{original:original.clone(),received:original,accepted:false,budget_before:2,budget_after:2});
+        }
+        if !edited {
+            parent_wakes.push(rt::r(1));events.push(Event::ResponseAccepted(rt::r(2)));responses.push(rt::child_response());
+        }
+    }
+    if outcome==Outcome::Success {events.push(Event::ResponseAccepted(rt::r(1)));responses.push(rt::root_response());}
+    events.push(Event::ActivityReported);
+    let mut root_task=rt::Task{request:root,state:rt::TaskState::Terminal,outcome:Some(outcome)};
+    if outcome==Outcome::Unknown {root_task.outcome=Some(Outcome::Unknown);}
+    let child_task=rt::Task{request:child,state:if b_admitted{rt::TaskState::Terminal}else{rt::TaskState::Skipped},
+        outcome:Some(if b_admitted{outcome}else{Outcome::NotExecuted})};
+    let terminal_tasks=vec![root_task,child_task];let response_records=responses;let inference_records=inference;
+    let report=rt::Report{execution:"exec-1".into(),activity:Some(1),scenario:Scenario::S2,outcome,release,cause,
+        tasks:terminal_tasks.clone(),responses:response_records.clone(),artifacts:artifact_registrations.clone(),inference:inference_records.clone()};
+    let first=rt::RunObserved{report,before_post_report_signal:None,inputs,calls,events,artifact_registrations,delivered_requests,
+        final_slot:if release==Release::Unknown{Slot::Quarantined}else{Slot::Ready},stop_requests,retries:0,
+        config_before:run.config.clone(),config_after:run.config.clone(),untrusted_os_calls:vec![],
+        accepted_count:if b_admitted{2}else{1},waiting_child_slot:b_admitted.then_some(Slot::Ready),cleanup_deadlines};
+    let next=(release==Release::Unknown).then(||rt::RunObserved{
+        report:rt::Report{execution:"exec-1".into(),activity:Some(2),scenario:Scenario::S2,outcome:Outcome::Rejected,
+            release:Release::NotStarted,cause:Some(Error::Busy),tasks:vec![],responses:vec![],artifacts:vec![],inference:vec![]},
+        before_post_report_signal:None,inputs:vec![],calls:vec![],events:vec![],artifact_registrations:vec![],delivered_requests:vec![],
+        final_slot:Slot::Quarantined,stop_requests:vec![],retries:0,config_before:run.config.clone(),config_after:run.config.clone(),
+        untrusted_os_calls:vec![],accepted_count:0,waiting_child_slot:None,cleanup_deadlines:vec![]});
+    let activity_reported_ms=release_trace.last().map(|r|r.at_ms);let trace_count_before_report=Some(release_trace.len());
+    let o=ActivityObserved{first,next,next_backend_begins:0,raw_responses,parent_wakes,budget_used:if b_admitted{2}else{1},stop_journal,activity_reported_ms,trace_count_before_report,
+        release_owners,release_trace,starts,response_sources,terminal_tasks,response_records,inference_records};
+    (run,o)
+}
+fn a_control(release:Release,g:bool)->(rt::Run,ActivityObserved) {
+    activity_control(Some(release),g,None,Candidate::Unallocated)
+}
+fn a_verify(run:&rt::Run,o:&ActivityObserved,g:bool)->checks::Verdict {
+    let fault=run.failure.as_ref().ok_or("fixture.failure")?;
+    let (expected_outcome,expected_release)=if fault.proof==Proof::Confirmed{(Outcome::Failed,Release::Confirmed)}else{(Outcome::Unknown,Release::Unknown)};
+    if (o.first.report.outcome,o.first.report.release,o.first.report.cause)!=(expected_outcome,expected_release,Some(fault.cause)){return Err("activity.outcome");}
+    if expected_release==Release::Unknown&&o.next.is_none(){return Err("activity.next");}
+    checks::route_result(run,o,false,g)?;
+    checks::activity_release_result(run,o,true)
+}
+fn a_mutation(release:Release,g:bool,reason:&str,mutate:impl FnOnce(&mut ActivityObserved)) {
+    let (run,mut o)=a_control(release,g);
+    assert_eq!(a_verify(&run,&o,g),Ok(()));mutate(&mut o);
+    assert_eq!(a_verify(&run,&o,g),Err(reason));
+}
+fn edit_control(candidate:Candidate)->(rt::Run,ActivityObserved,ResponseEdit) {
+    let edit=ResponseEdit::WrongExpert("other-expert".into());
+    let (run,o)=activity_control(None,true,Some(edit.clone()),candidate);
+    (run,o,edit)
+}
+fn edit_verify(run:&rt::Run,o:&ActivityObserved,edit:&ResponseEdit)->checks::Verdict {
+    checks::route_result(run,o,true,true)?;
+    checks::response_result(run,o,Some(edit))?;
+    checks::activity_release_result(run,o,false)
+}
+fn edit_mutation(candidate:Candidate,reason:&str,mutate:impl FnOnce(&mut ActivityObserved)) {
+    let (run,mut o,edit)=edit_control(candidate);
+    assert_eq!(edit_verify(&run,&o,&edit),Ok(()));mutate(&mut o);
+    assert_eq!(edit_verify(&run,&o,&edit),Err(reason));
+}
+
+/// Synthetic raw OS lifecycle. No system command or process injection occurs.
+fn lifecycle_control(mode:OsMode)->(OsEvidence,Vec<OsRecord>) {
+    let (plan,e,scope)=os_control();checks::check_os(&plan,&e,&scope);
+    let mut rows=vec![];
+    let mut add=|at_ms,boundary|rows.push(OsRecord{at_ms,scope:plan.scope.clone(),invocation:e.allocated_invocation.clone(),boundary});
+    add(2,OsBoundary::StartTerminal(e.start_job.clone()));
+    if mode==OsMode::ParentAbnormal {
+        add(10,OsBoundary::AbnormalDelivered(e.parent.clone(),true));add(11,OsBoundary::ParentExited(e.parent.clone(),ExitObservation::Exited(17)));add(12,OsBoundary::Stop);
+    } else {add(10,OsBoundary::Stop);add(11,OsBoundary::ParentExited(e.parent.clone(),ExitObservation::Exited(0)));}
+    if mode==OsMode::ChildAliveAtCheck {add(15,OsBoundary::ChildInterim(e.child.clone(),true,Some((Release::Unknown,Slot::Busy,false))));}
+    add(20,OsBoundary::ChildExited(e.child.clone()));add(20,OsBoundary::StopTerminal(e.stop_job.clone()));add(21,OsBoundary::Complete(e.facts.clone()));
+    add(22,OsBoundary::SocketRemoved);add(22,OsBoundary::ReservationReleased);
+    add(23,OsBoundary::Confirmed);add(23,OsBoundary::Ready);add(24,OsBoundary::Reported);
+    (e,rows)
+}
+fn os_mutation(mode:OsMode,reason:&str,mutate:impl FnOnce(&mut Vec<OsRecord>)) {
+    let (e,mut rows)=lifecycle_control(mode);
+    assert_eq!(checks::os_lifecycle_result(mode,&e,&rows),Ok(()));mutate(&mut rows);
+    assert_eq!(checks::os_lifecycle_result(mode,&e,&rows),Err(reason));
+}
+
+/// Raw write bytes and separately specified client-read boundary. The
+/// synthetic evidence is not a substitute for actual fixture socket reads.
+fn wire_control(declared:bool,n:usize)->(WireRequest,Reply,Vec<u8>,WireReceive,Option<WireResult>) {
+    let req=wire_request(Api::Health,19);let body=sized_body(n);
+    let mut reply=Reply::normal(body.clone());reply.declared=declared.then_some(n);
+    if !declared {reply.fragments=body.chunks(65536).map(|b|b.to_vec()).collect();}
+    let mut header=b"HTTP/1.1 200 fixture\r\nConnection: close\r\nContent-Type: application/json\r\n".to_vec();
+    if declared {header.extend(format!("Content-Length: {n}\r\n").bytes());}header.extend(b"\r\n");
+    let mut sent=header.clone();
+    let early=declared&&n>LIMIT;let oversize=n>LIMIT;
+    if !early {sent.extend(&body);}
+    let prefix=if early{vec![]}else{body[..n.min(LIMIT)].to_vec()};
+    let boundary_byte=if oversize&&!early{Some(body[LIMIT])}else{None};
+    let r=WireReceive{operation:req.operation,header,prefix:prefix.clone(),boundary_byte,
+        decoded_count:prefix.len()+usize::from(boundary_byte.is_some()),retained_peak:prefix.len(),
+        end:if early{WireEnd::DeclaredLimit}else if oversize{WireEnd::BodyLimit}else{WireEnd::Complete}};
+    let result=(!oversize).then_some(WireResult{operation:req.operation,body});
+    (req,reply,sent,r,result)
+}
+fn wire_mutation(reason:&str,mutate:impl FnOnce(&mut WireReceive)) {
+    let (req,reply,sent,mut r,result)=wire_control(false,LIMIT+1);
+    assert_eq!(checks::wire_receive_result(&req,&reply,&sent,&r,result.as_ref(),LIMIT),Ok(()));
+    mutate(&mut r);
+    assert_eq!(checks::wire_receive_result(&req,&reply,&sent,&r,result.as_ref(),LIMIT),Err(reason));
+}
+
+/// RT-T04-H41: 予定完全証拠60099、期限60100、証拠→後処理→確定→報告 (受理).
+#[test]
+fn rt_t04_h41_scheduled_before() {
+    let(i,o,r)=disruption_control(Disruption::LateStart,Some(60099));assert_eq!(checks::disruption_result(&i,&o,r),Ok(()));
+}
+
+/// RT-T04-H42: 予定完全証拠60100、UNKNOWN、READYなし (受理).
+#[test]
+fn rt_t04_h42_scheduled_equal() {
+    let(i,o,r)=disruption_control(Disruption::LateStart,Some(60100));assert_eq!(checks::disruption_result(&i,&o,r),Ok(()));
+}
+
+/// RT-T04-H43: 予定完全証拠60101、期限内UNKNOWN報告、後着は外部観測のみ (受理).
+#[test]
+fn rt_t04_h43_scheduled_after() {
+    let(i,o,r)=disruption_control(Disruption::LateStart,Some(60101));assert_eq!(checks::disruption_result(&i,&o,r),Ok(()));
+}
+
+/// RT-T04-H44: 完全証拠なしの正規UNKNOWN・隔離、予定の欠落刺激あり (受理).
+#[test]
+fn rt_t04_h44_no_complete() {
+    let(i,o,r)=disruption_control(Disruption::MissingOwner,None);assert_eq!(checks::disruption_result(&i,&o,r),Ok(()));
+}
+
+/// RT-T04-H45: 60099予定に加え200で完全証拠・CONFIRMEDを早期報告 (拒否).
+#[test]
+fn rt_t04_h45_early_extra_proof() {
+    disruption_mutation(Disruption::LateStart,Some(60099),"stimulus.plan",|o|{let mut s=o.stimuli[1].clone();s.id=4;s.at_ms=200;
+        o.stimuli.insert(1,s);o.stimuli[2].trace_before=o.trace.len();
+        for row in &mut o.trace[4..]{row.at_ms=200;}o.proof_reads[0].1=4;o.reported_ms=200;});
+}
+
+/// RT-T04-H46: 予定された完全証拠を削除 (拒否).
+#[test]
+fn rt_t04_h46_scheduled_proof_missing() {
+    disruption_mutation(Disruption::LateStart,Some(60099),"stimulus.plan",|o|{o.stimuli.pop();});
+}
+
+/// RT-T04-H47: 完全証拠なしの刺激に未予定の完全証拠を追加（報告後でも） (拒否).
+#[test]
+fn rt_t04_h47_unexpected_complete() {
+    disruption_mutation(Disruption::MissingOwner,None,"stimulus.plan",|o|{o.stimuli.push(StimulusRecord{id:8,at_ms:60101,owner:o.stimuli[0].owner.clone(),stimulus:Stimulus::Proof(checks::full_facts()),trace_before:o.trace.len()});});
+}
+
+/// RT-T04-H48: 監督中断の実観測だけ欠落 (拒否).
+#[test]
+fn rt_t04_h48_no_supervision_fault() {
+    disruption_mutation(Disruption::SupervisionInterrupted,None,"stimulus.plan",|o|o.stimuli.clear());
+}
+
+/// RT-T04-H49: 通信中断を別種の中断に差し替え (拒否).
+#[test]
+fn rt_t04_h49_wrong_communication_fault() {
+    disruption_mutation(Disruption::CommunicationInterrupted,Some(200),"stimulus.plan",|o|o.stimuli[0].stimulus=Stimulus::SupervisionLost);
+}
+
+/// RT-T04-H50: 所有確認不能予定だが観測は所有確認成功 (拒否).
+#[test]
+fn rt_t04_h50_owner_not_missing() {
+    disruption_mutation(Disruption::MissingOwner,None,"stimulus.plan",|o|o.stimuli[0].stimulus=Stimulus::OwnerProbe(true));
+}
+
+/// RT-T04-H51: cgroup.events欠落予定だが有効原データあり (拒否).
+#[test]
+fn rt_t04_h51_events_not_missing() {
+    disruption_mutation(Disruption::MissingCgroupEvents,None,"stimulus.plan",|o|o.stimuli[0].stimulus=Stimulus::EventsProbe(Some(b"populated 0\n".to_vec())));
+}
+
+/// RT-T04-H52: 子終結未確認予定だが独立観測で終結確認済み (拒否).
+#[test]
+fn rt_t04_h52_child_not_missing() {
+    disruption_mutation(Disruption::MissingChildTermination,None,"stimulus.plan",|o|o.stimuli[0].stimulus=Stimulus::ChildProbe(Some(false)));
+}
+
+/// RT-T04-H53: 停止受付のみの予定に対し受付観測がない (拒否).
+#[test]
+fn rt_t04_h53_ack_not_observed() {
+    disruption_mutation(Disruption::StopAckOnly,None,"stimulus.plan",|o|o.stimuli.clear());
+}
+
+/// RT-T04-H54: 予定時刻一致、証拠の内容または採取元相関のみ不一致 (拒否).
+#[test]
+fn rt_t04_h54_proof_payload_mismatch() {
+    disruption_mutation(Disruption::LateStart,Some(60099),"stimulus.payload",|o|{if let ReleaseEvent::Proof(f)=&mut o.trace[4].event{f.clients_done=false;}});
+    disruption_mutation(Disruption::LateStart,Some(60099),"stimulus.identity",|o|o.stimuli[1].owner.invocation="other".into());
+}
+
+/// RT-T04-H55: 予定完全証拠の配達より前に受理 (拒否).
+#[test]
+fn rt_t04_h55_accept_before_stimulus() {
+    disruption_mutation(Disruption::LateStart,Some(60099),"stimulus.causality",|o|o.stimuli[1].trace_before=8);
+}
+
+/// RT-T04-H56: 期限後の証拠で確定済みUNKNOWNをREADY／CONFIRMEDに変更 (拒否).
+#[test]
+fn rt_t04_h56_late_changes_report() {
+    disruption_mutation(Disruption::LateStart,Some(60101),"release.ready",|o|{o.trace.push(TimedEvent{at_ms:60101,owner:o.stimuli[0].owner.clone(),event:ReleaseEvent::Ready});o.trace.push(TimedEvent{at_ms:60101,owner:o.stimuli[0].owner.clone(),event:ReleaseEvent::Reported(Release::Confirmed,Some(Error::BackendFailure))});});
+}
+
+/// RT-T04-H57: I02-024の正規G・B未実行・完全解放の独立観測 (受理).
+#[test]
+fn rt_t04_h57_a_failure_confirmed() {
+    let(run,o)=a_control(Release::Confirmed,true);assert_eq!(a_verify(&run,&o,true),Ok(()));
+}
+
+/// RT-T04-H58: I02-025の正規G・B未実行・証拠不足・次活動拒否 (受理).
+#[test]
+fn rt_t04_h58_a_failure_unknown() {
+    let(run,o)=a_control(Release::Unknown,true);assert_eq!(a_verify(&run,&o,true),Ok(()));assert!(o.next.is_some());
+}
+
+/// RT-T04-H59: 配送R1の送信元のみ改変 (拒否).
+#[test]
+fn rt_t04_h59_root_sender() {
+    a_mutation(Release::Confirmed,true,"route.root.sender",|o|o.first.delivered_requests[0].sender=rt::expert("other"));
+}
+
+/// RT-T04-H60: 配送R1の宛先のみ改変 (拒否).
+#[test]
+fn rt_t04_h60_root_recipient() {
+    a_mutation(Release::Confirmed,true,"route.root.recipient",|o|o.first.delivered_requests[0].recipient="other".into());
+}
+
+/// RT-T04-H61: 配送R1の種別のみ改変 (拒否).
+#[test]
+fn rt_t04_h61_root_kind() {
+    a_mutation(Release::Confirmed,true,"route.root.kind",|o|o.first.delivered_requests[0].kind=Kind::Evaluate);
+}
+
+/// RT-T04-H62: 配送R1の対象成果物のみ改変 (拒否).
+#[test]
+fn rt_t04_h62_root_target() {
+    a_mutation(Release::Confirmed,true,"route.root.target",|o|o.first.delivered_requests[0].target=Some(rt::r(9)));
+}
+
+/// RT-T04-H63: 配送R1の親要求のみ改変 (拒否).
+#[test]
+fn rt_t04_h63_root_parent() {
+    a_mutation(Release::Confirmed,true,"route.root.parent",|o|o.first.delivered_requests[0].parent=Some(rt::r(9)));
+}
+
+/// RT-T04-H64: 配送R1の期限を0又は上限外（0と上限外は各独立mutation） (拒否).
+#[test]
+fn rt_t04_h64_root_deadline() {
+    for d in [0,1001] {a_mutation(Release::Confirmed,true,"route.root.deadline",|o|o.first.delivered_requests[0].deadline=d);}
+}
+
+/// RT-T04-H65: 配送R1の実行／活動／番号を不一致にする（各独立mutation） (拒否).
+#[test]
+fn rt_t04_h65_root_ref() {
+    for id in [rt::Ref{execution:"other".into(),..rt::r(1)},rt::Ref{activity:99,..rt::r(1)},rt::r(9)] {a_mutation(Release::Confirmed,true,"route.root.ref",|o|o.first.delivered_requests[0].id=id);}
+}
+
+/// RT-T04-H66: R1以外の受理イベントのみ追加 (拒否).
+#[test]
+fn rt_t04_h66_extra_acceptance() {
+    a_mutation(Release::Confirmed,true,"route.acceptance",|o|o.first.events.push(Event::RequestAccepted(rt::r(99))));
+}
+
+/// RT-T04-H67: 呼出し一覧・入力はAのみ、BのCallイベントのみ追加 (拒否).
+#[test]
+fn rt_t04_h67_b_call_event() {
+    a_mutation(Release::Confirmed,true,"route.b.unexecuted",|o|{let mut c=o.first.calls[1].clone();c.person=Person::B;o.first.events.push(Event::Call(c));});
+}
+
+/// RT-T04-H68: BのInferAcceptedイベントのみ追加 (拒否).
+#[test]
+fn rt_t04_h68_b_infer_event() {
+    a_mutation(Release::Confirmed,true,"route.b.unexecuted",|o|o.first.events.push(Event::InferAccepted(Person::B,rt::r(2),rt::r(99))));
+}
+
+/// RT-T04-H69: Gなし異常経路でAのInferAcceptedのみ追加 (拒否).
+#[test]
+fn rt_t04_h69_unaccepted_g() {
+    a_mutation(Release::Confirmed,false,"g.unaccepted",|o|o.first.events.push(Event::InferAccepted(Person::A,rt::r(1),rt::r(11))));
+}
+
+/// RT-T04-H70: AのINFER実開始と正常受理の順序逆転 (拒否).
+#[test]
+fn rt_t04_h70_infer_order() {
+    a_mutation(Release::Confirmed,true,"g.order",|o|{let a=o.first.events.iter().position(|e|matches!(e,Event::Call(c) if c.stage==Stage::Infer)).unwrap();let b=o.first.events.iter().position(|e|matches!(e,Event::InferAccepted(..))).unwrap();o.first.events.swap(a,b);});
+}
+
+/// RT-T04-H71: 実行開始済みI02-024/025の所有割当記録なし（各独立fixture） (拒否).
+#[test]
+fn rt_t04_h71_release_owner_missing() {
+    for r in [Release::Confirmed,Release::Unknown] {a_mutation(r,true,"activity.owner",|o|o.release_owners.clear());}
+}
+
+/// RT-T04-H72: 実行開始済みI02-024/025の解放journalなし（各独立fixture） (拒否).
+#[test]
+fn rt_t04_h72_release_trace_missing() {
+    for r in [Release::Confirmed,Release::Unknown] {a_mutation(r,true,"activity.trace",|o|o.release_trace.clear());}
+}
+
+/// RT-T04-H73: 成立しない完全証拠をCONFIRMEDにする (拒否).
+#[test]
+fn rt_t04_h73_release_evidence_mismatch() {
+    a_mutation(Release::Confirmed,true,"release.evidence",|o|{for row in &mut o.release_trace{if let ReleaseEvent::Proof(f)=&mut row.event{f.clients_done=false;}}});
+}
+
+/// RT-T04-H74: UNKNOWN後、次活動のBackend.beginが実行された (拒否).
+#[test]
+fn rt_t04_h74_unknown_next_begin() {
+    a_mutation(Release::Unknown,true,"activity.next",|o|o.next_backend_begins=1);
+}
+
+/// RT-T04-H75: 独立解放報告と活動報告の相関・原因不一致 (拒否).
+#[test]
+fn rt_t04_h75_report_trace_mismatch() {
+    a_mutation(Release::Confirmed,true,"release.report",|o|{let row=o.release_trace.last_mut().unwrap();row.event=ReleaseEvent::Reported(Release::Confirmed,Some(Error::TerminationUnknown));});
+}
+
+/// RT-T04-H76: 停止対象／実操作IDの相関不一致 (拒否).
+#[test]
+fn rt_t04_h76_stop_trace_mismatch() {
+    a_mutation(Release::Confirmed,true,"activity.stop",|o|o.first.stop_requests[0]=rt::r(999));
+}
+
+/// RT-T04-H77: 未割当境界で元artifactなし、正規R2、単一フィールドのみ改変・拒否 (受理).
+#[test]
+fn rt_t04_h77_edit_before_allocation() {
+    let(run,o,edit)=edit_control(Candidate::Unallocated);assert_eq!(edit_verify(&run,&o,&edit),Ok(()));
+}
+
+/// RT-T04-H78: 確保済み候補境界で独立記録されたartifact候補と一致、単一改変・拒否、E未登録 (受理).
+#[test]
+fn rt_t04_h78_edit_allocated_candidate() {
+    let(run,o,edit)=edit_control(Candidate::Allocated(rt::r(8)));assert_eq!(edit_verify(&run,&o,&edit),Ok(()));
+}
+
+/// RT-T04-H79: 正常のreport tasks/artifacts/inference配列だけを並べ替え、実journal不変 (受理).
+#[test]
+fn rt_t04_h79_report_permuted() {
+    let(run,mut o)=activity_control(None,true,None,Candidate::Allocated(rt::r(2)));verify_normal(&run,None,&o);o.first.report.tasks.reverse();o.first.report.artifacts.reverse();o.first.report.inference.reverse();o.first.report.responses.reverse();verify_normal(&run,None,&o);
+}
+
+/// RT-T04-H80: 実配送R2の送信元のみ改変 (拒否).
+#[test]
+fn rt_t04_h80_r2_sender() {
+    edit_mutation(Candidate::Unallocated,"route.child.sender",|o|o.first.delivered_requests[1].sender=rt::Actor::Root);
+}
+
+/// RT-T04-H81: 実配送R2の宛先のみ改変 (拒否).
+#[test]
+fn rt_t04_h81_r2_recipient() {
+    edit_mutation(Candidate::Unallocated,"route.child.recipient",|o|o.first.delivered_requests[1].recipient="other".into());
+}
+
+/// RT-T04-H82: 実配送R2の対象Gのみ改変 (拒否).
+#[test]
+fn rt_t04_h82_r2_target() {
+    edit_mutation(Candidate::Unallocated,"route.child.target",|o|o.first.delivered_requests[1].target=Some(rt::r(99)));
+}
+
+/// RT-T04-H83: 実配送R2の親要求のみ改変 (拒否).
+#[test]
+fn rt_t04_h83_r2_parent() {
+    edit_mutation(Candidate::Unallocated,"route.child.parent",|o|o.first.delivered_requests[1].parent=None);
+}
+
+/// RT-T04-H84: 実配送R2の要求参照のみ改変 (拒否).
+#[test]
+fn rt_t04_h84_r2_id() {
+    edit_mutation(Candidate::Unallocated,"route.child.ref",|o|o.first.delivered_requests[1].id=rt::r(99));
+}
+
+/// RT-T04-H85: 応答改変経路に別の要求受理のみ追加 (拒否).
+#[test]
+fn rt_t04_h85_r2_extra_accept() {
+    edit_mutation(Candidate::Unallocated,"route.acceptance",|o|o.first.events.push(Event::RequestAccepted(rt::r(99))));
+}
+
+/// RT-T04-H86: 未割当境界に根拠のない候補IDを追加 (拒否).
+#[test]
+fn rt_t04_h86_unexpected_candidate() {
+    edit_mutation(Candidate::Unallocated,"response.candidate",|o|{o.response_sources[0].envelope.artifact=Some(rt::r(8));o.raw_responses[0].original.artifact=Some(rt::r(8));o.raw_responses[0].received.artifact=Some(rt::r(8));});
+}
+
+/// RT-T04-H87: 独立確保記録と原本artifact IDが異なる（受信後との比較だけは通る） (拒否).
+#[test]
+fn rt_t04_h87_candidate_mismatch() {
+    edit_mutation(Candidate::Allocated(rt::r(8)),"response.candidate",|o|{o.response_sources[0].envelope.artifact=Some(rt::r(9));o.raw_responses[0].original.artifact=Some(rt::r(9));o.raw_responses[0].received.artifact=Some(rt::r(9));});
+}
+
+/// RT-T04-H88: report内に同一IDの重複項目（件数を維持して別項目欠落） (拒否).
+#[test]
+fn rt_t04_h88_report_duplicate() {
+    for mutation in 0..3 {
+        let(run,mut o)=activity_control(None,true,None,Candidate::Allocated(rt::r(2)));
+        assert_eq!(checks::route_result(&run,&o,true,true),Ok(()));
+        let reason=match mutation {
+            0=>{o.first.report.artifacts[1]=o.first.report.artifacts[0].clone();"report.artifacts"},
+            1=>{o.first.report.tasks[1]=o.first.report.tasks[0].clone();"report.tasks"},
+            _=>{o.first.report.inference[1]=o.first.report.inference[0].clone();"report.inference"}
+        };
+        assert_eq!(checks::route_result(&run,&o,true,true),Err(reason));
+    }
+}
+
+/// RT-T04-H89: reportだけでなく実登録／配送／INFER順が逆転 (拒否).
+#[test]
+fn rt_t04_h89_journal_reordered() {
+    for mutation in 0..4 {
+        let(run,mut o)=activity_control(None,true,None,Candidate::Allocated(rt::r(2)));
+        assert_eq!(checks::route_result(&run,&o,true,true),Ok(()));
+        let reason=match mutation {
+            0=>{o.first.artifact_registrations.reverse();"journal.registrations"},
+            1=>{o.first.delivered_requests.reverse();"route.root.ref"},
+            2=>{let a=o.first.events.iter().position(|e|matches!(e,Event::InferAccepted(Person::A,..))).unwrap();let b=o.first.events.iter().position(|e|matches!(e,Event::InferAccepted(Person::B,..))).unwrap();o.first.events.swap(a,b);"g.order"},
+            _=>{o.inference_records.reverse();"journal.inference"}
+        };
+        assert_eq!(checks::route_result(&run,&o,true,true),Err(reason));
+    }
+}
+
+/// RT-T04-H90: 正常停止・独立所有scopeと親子の実終結証拠の合成記録 (受理).
+#[test]
+fn rt_t04_h90_normal_os_observation() {
+    let(e,rows)=lifecycle_control(OsMode::NormalStop);assert_eq!(checks::os_lifecycle_result(OsMode::NormalStop,&e,&rows),Ok(()));
+}
+
+/// RT-T04-H91: 親の異常刺激、実終了理由、同じ子・後処理の正規合成記録 (受理).
+#[test]
+fn rt_t04_h91_abnormal_os_observation() {
+    let(e,rows)=lifecycle_control(OsMode::ParentAbnormal);assert_eq!(checks::os_lifecycle_result(OsMode::ParentAbnormal,&e,&rows),Ok(()));
+}
+
+/// RT-T04-H92: 子生存時の独立未確定観測→子終結→完全解放の合成記録 (受理).
+#[test]
+fn rt_t04_h92_child_interim_valid() {
+    let(e,rows)=lifecycle_control(OsMode::ChildAliveAtCheck);assert_eq!(checks::os_lifecycle_result(OsMode::ChildAliveAtCheck,&e,&rows),Ok(()));
+}
+
+/// RT-T04-H93: 正常停止時の終了理由を異常停止ケースに使用 (拒否).
+#[test]
+fn rt_t04_h93_normal_as_abnormal() {
+    os_mutation(OsMode::ParentAbnormal,"os.exit_reason",|rows|{if let OsBoundary::ParentExited(_,status)=&mut rows[2].boundary{*status=ExitObservation::Exited(0);}});
+}
+
+/// RT-T04-H94: 途中観測の子のPID開始時刻またはInvocationIDのみ差替え（独立mutation） (拒否).
+#[test]
+fn rt_t04_h94_interim_child_identity() {
+    for mutation in 0..2 {os_mutation(OsMode::ChildAliveAtCheck,"os.interim.identity",|rows|{if let OsBoundary::ChildInterim(child,..)=&mut rows[3].boundary{if mutation==0{child.start_ticks+=1;}else{child.invocation="other".into();}}});}
+}
+
+/// RT-T04-H95: 子生存時の未確定状態の観測が欠落 (拒否).
+#[test]
+fn rt_t04_h95_interim_missing() {
+    os_mutation(OsMode::ChildAliveAtCheck,"os.interim.missing",|rows|{if let OsBoundary::ChildInterim(_,_,state)=&mut rows[3].boundary{*state=None;}});
+}
+
+/// RT-T04-H96: 途中観測時の子が生存していない (拒否).
+#[test]
+fn rt_t04_h96_interim_child_dead() {
+    os_mutation(OsMode::ChildAliveAtCheck,"os.interim.alive",|rows|{if let OsBoundary::ChildInterim(_,alive,_)=&mut rows[3].boundary{*alive=false;}});
+}
+
+/// RT-T04-H97: 途中観測を完全解放確定の後に置く (拒否).
+#[test]
+fn rt_t04_h97_interim_after_release() {
+    os_mutation(OsMode::ChildAliveAtCheck,"os.interim.order",|rows|{let mut r=rows.remove(3);r.at_ms=25;rows.push(r);});
+}
+
+/// RT-T04-H98: 異常刺激が実行されていない、又は通常停止の後に作った記録 (拒否).
+#[test]
+fn rt_t04_h98_abnormal_not_delivered() {
+    os_mutation(OsMode::ParentAbnormal,"os.abnormal",|rows|{rows.remove(1);});os_mutation(OsMode::ParentAbnormal,"os.abnormal",|rows|{let mut r=rows.remove(1);r.at_ms=13;rows.insert(3,r);});
+}
+
+/// RT-T04-H99: 実受信した宣言長262145を根拠に本文受信前に拒否 (受理).
+#[test]
+fn rt_t04_h99_declared_oversize_early() {
+    let(req,reply,sent,r,result)=wire_control(true,LIMIT+1);assert_eq!(checks::wire_receive_result(&req,&reply,&sent,&r,result.as_ref(),LIMIT),Ok(()));
+}
+
+/// RT-T04-H100: 長さなし分割本文、262144まで保持＋1 byte境界を実取得して拒否 (受理).
+#[test]
+fn rt_t04_h100_stream_oversize_valid() {
+    let(req,reply,sent,r,result)=wire_control(false,LIMIT+1);assert_eq!(checks::wire_receive_result(&req,&reply,&sent,&r,result.as_ref(),LIMIT),Ok(()));
+}
+
+/// RT-T04-H101: 長さなしの262144 byte全体・正常終端・正常受理の合成観測 (受理).
+#[test]
+fn rt_t04_h101_stream_exact_limit() {
+    let(req,reply,sent,r,result)=wire_control(false,LIMIT);assert_eq!(checks::wire_receive_result(&req,&reply,&sent,&r,result.as_ref(),LIMIT),Ok(()));
+}
+
+/// RT-T04-H102: 長さなし分割超過ケースでheaderのみ観測、本文未取得 (拒否).
+#[test]
+fn rt_t04_h102_stream_header_only() {
+    wire_mutation("wire.boundary",|r|{r.prefix.clear();r.boundary_byte=None;r.decoded_count=0;});
+}
+
+/// RT-T04-H103: 送信側262145 bytesだが受信側が上限以下しか観測していない (拒否).
+#[test]
+fn rt_t04_h103_stream_write_only() {
+    wire_mutation("wire.boundary",|r|{r.boundary_byte=None;r.decoded_count=LIMIT;});
+}
+
+/// RT-T04-H104: 上限超過でなくタイムアウト／別の理由による拒否 (拒否).
+#[test]
+fn rt_t04_h104_stream_wrong_reason() {
+    wire_mutation("wire.reason",|r|r.end=WireEnd::Timeout);wire_mutation("wire.reason",|r|r.end=WireEnd::Other);
+}
+
+/// RT-T04-H105: 上限検出したが保持量262144超 (拒否).
+#[test]
+fn rt_t04_h105_stream_retention_over() {
+    wire_mutation("wire.retention",|r|r.retained_peak=LIMIT+1);
+}
+
+/// RT-T04-H106: 長さなし指定に対し実受信headerにContent-Lengthあり (拒否).
+#[test]
+fn rt_t04_h106_stream_declared_added() {
+    wire_mutation("wire.declared",|r|{r.header.truncate(r.header.len()-2);r.header.extend(b"Content-Length: 262145\r\n\r\n");});
+}
+
+/// RT-T04-H107: 実取得した境界部分が独立した送信fixtureのprefixと不一致 (拒否).
+#[test]
+fn rt_t04_h107_stream_payload_mismatch() {
+    wire_mutation("wire.payload",|r|r.boundary_byte=Some(b'!'));
 }

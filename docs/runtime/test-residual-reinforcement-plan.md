@@ -3,7 +3,7 @@
 # RT-T05-06 残留検出力補強設計・対照試験仕様
 
 作成日: 2027-01-02 JST  
-状態: 利用者の「OK」によりRR01～06の限定補強方針および具体化に着手。2027-01-02 JST、利用者の「OK」により本文の補強条件・対照試験仕様を承認。RT-T05-06-BのA側テストコード・独立対照9件・gate名集合を変更し静的照合を完了。[先行作成 §13](test-implementation.md)参照。RT-T05-06-Cを利用者の「OK」で承認し、[固定runner RT-T03-004の準備PASS・証跡保全](../../verification/runtime/test-first-evidence/t05-06-c-result.md)を完了。RT-T05-06-DのI側補強コード作成は確認待ち、未実施。  
+状態: 利用者の「OK」によりRR01～06の限定補強方針および具体化に着手。2027-01-02 JST、利用者の「OK」により本文の補強条件・対照試験仕様を承認。RT-T05-06-BのA側テストコード・独立対照9件・gate名集合を変更し静的照合を完了。[先行作成 §13](test-implementation.md)参照。RT-T05-06-Cを利用者の「OK」で承認し、[固定runner RT-T03-004の準備PASS・証跡保全](../../verification/runtime/test-first-evidence/t05-06-c-result.md)を完了。RT-T05-06-Dを利用者の「OK」「進めて」で承認し、I側補強コード・独立対照67件・gate名集合を作成、[静的照合](../../verification/runtime/test-first-evidence/t05-06-d/static-review.log)を完了。RT-T05-06-E固定runner再検証は確認待ち、未実施。  
 基準: develop `6d0dad2a3584b025e39c5bf56dee34e1f810e110`、main `fd66c44d06614c88da66abdc18e18958d6ffbe81`。  
 正本: [RT-05内部契約](internal-contract.md)、[RT-07バックエンド詳細設計](backend-design.md)、[RT-08テスト仕様](test-spec.md)、[RT-T05-05再レビュー](test-integration-re-review.md)。  
 判定: 製品実装移行HOLDを維持。

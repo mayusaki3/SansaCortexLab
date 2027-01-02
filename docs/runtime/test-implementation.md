@@ -231,6 +231,21 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 
 [RT-T05-06-C結果](../../verification/runtime/test-first-evidence/t05-06-c-result.md) 準備PASS（要求RT-T03-004、run 53245038451）。固定環境、--frozen、依存0、収集420件、fixture6/6、旧補強43/43、新H50～58の9/9（正規2・異常7）、gate7/7、警告0。旧製品362名・個別判定JSON byte一致、全BLOCKED（exit101）、製品PASS／実assertion 0、製品coverage未測定。入力10hash、ZIP公式digest／内部13hash、独立gate再実行の全14ファイル一致を確認して別保全。RT-T05-06-DのI側RR01/03/04/05/06補強コード・独立対照67件は確認待ち。実結線・製品実装への移行はHOLD継続。
 
+
+## 15. RT-T05-06-D RR01/03/04/05/06 I側テスト補強（静的照合）
+
+利用者の「OK」「進めて」により、[承認済み残留補強設計・対照試験仕様](test-residual-reinforcement-plan.md) §2.2/2.4～2.7、§3.2に限定して作成。基準develop `42e2dfa04ce10ef624e33fdebe226a8062dc5719`。製品向け74件（全体796、単体722）と製品番号・期待結果・case-index・未接続targetを維持する。
+
+- RR01: I05の完全証拠を時刻・raw値付き計画／完全証拠なし／非固定観測として区別。実配達・欠落probe・遅着起動と証拠readのID・順序を対応付け、追加／欠落／改変、受理前の因果順、期限末端以降の確定変更を拒否する。正常／異常の共通解放検査では、停止・完全証拠・後処理・READY・報告を区別し、正常解放報告の前または異常解放の後の次開始を拒否する。
+- RR03: 実R1の参照・信頼済みRoute・期限・受理予算・実配送・Gの登録履歴、A異常時のB非実行を比較。実LOAD／owner割当、cleanup起点と固定猶予、時刻付き停止記録、解放・活動報告、次Backend.beginを照合する。未開始の確認と開始不明を区別し、開始不明をPASSにしない。
+- RR04: R2配送・親子／G相関とA解放後のB開始、実B送信の原本・候補の独立未割当／割当観測・受信変異・重複受理と親解除を検査する。report tasks/artifacts/responses/inferenceは一意キー・全記録一致（並べ替え可）、実配送・登録・呼出し・inference観測は順序を維持する。
+- RR05: 固定OS driverの実停止、親の異常刺激の実配達と終了状態、同じscope/InvocationID/プロセス開始時刻、親子・ジョブ終結、子の途中生存／未確定状態、後処理と報告を区別する。既存の意図的拒否と環境不足NOT_RUN、および外部canary確認を維持。
+- RR06: Unix fixtureの実write accepted byte・offset・単調時刻記録を結合し、独立受信spyのheader・展開済みprefix・境界byte・取得数・保持量・終端／拒否理由と比較する。宣言長超過の早期拒否と長さなし分割の上限+1実取得を区別する。不完全本文と正常終端も分離。
+
+テスト専用型の追加、共有検査器の明示的拒否理由、H41～107（正規15・異常52）の合成記録。異常対照は正規記録を同じ検査器で先に受理し、個別のmutationを指定理由で拒否する。旧H02/H03は実write記録の照合を追加。旧H07～17は異常遅着・再停止経路と正常次開始の対照を分離（異常解放後の次開始を正規としない）；旧番号を維持。
+
+[静的照合スクリプト](../../verification/runtime/test-first-evidence/t05-06-d/static-review.py)・[ログ](../../verification/runtime/test-first-evidence/t05-06-d/static-review.log)：既存74製品名・本体byte一致、旧H01～40名維持、新67名の承認仕様一致、gateのREINFORCEMENTのみ34→101、Python gate構文・AST照合、固定入力の不変、製品向け共有検査への接続を確認。総収集予定181件（製品74、fixture6、旧補強34、新補強67）。本段階ではRust compiler/Cargoが利用できず、実コンパイル・収集・対照実行・固定runner・製品coverage未実施。結果はRT-T05-06-Eで別に保全する。実OS driverの方式・権限・独立HTTP受信観測の実現性は実結線前に別途確認が必要。製品実装移行HOLD継続。
+
 ---
 
 [Project Sansa](https://github.com/mayusaki3/ProjectSansa) > [SansaCortexLab](../../README.md) > [最小AI実行環境・テスト仕様](test-spec.md) > Runtimeテストコード先行作成

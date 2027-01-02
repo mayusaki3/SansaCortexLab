@@ -58,7 +58,7 @@ pub fn check_edit(rows:&[ResponseDelivery], edit:&ResponseEdit, operation:&Ref, 
 }
 
 /// Complete ownership and quiescence evidence, not a stop acknowledgement.
-fn complete(f:&ReleaseFacts)->bool {
+pub fn complete(f:&ReleaseFacts)->bool {
     f.owner_present&&f.scope_retained&&f.start_terminal&&f.stop_terminal&&!f.pending_start
         && f.cgroup_events.as_deref().is_some_and(|b| {
             std::str::from_utf8(b).ok().is_some_and(|s| {
@@ -71,58 +71,75 @@ fn complete(f:&ReleaseFacts)->bool {
 /// Check the time-ordered independent trace for exactly one owner. Every
 /// late start invalidates old proof, stop, and cleanup observations. READY
 /// and report must follow accepted complete proof strictly before deadline.
-pub fn check_release(trace:&[TimedEvent],owner:&Owner,expected:Release,cause:Option<Error>,
-    start:u64,deadline:u64,require_stop:bool,late:Option<u64>,proof:Option<u64>,next:Option<&Ref>) {
-    assert!(!trace.is_empty() && start<deadline);
-    assert!(trace.windows(2).all(|w|w[0].at_ms<=w[1].at_ms));
-    assert!(trace.iter().all(|e|&e.owner==owner && e.at_ms>=start));
-    assert_eq!(trace[0].at_ms,start);
-    assert_eq!(trace[0].event,ReleaseEvent::CleanupStarted{deadline_ms:deadline});
+pub type Verdict = Result<(), &'static str>;
+
+/// Return a specific violated condition; negative controls must distinguish
+/// intended rejection from a fixture panic or an unrelated mismatch.
+macro_rules! need { ($ok:expr,$why:literal) => { if !($ok) { return Err($why); } }; }
+
+pub fn full_facts()->ReleaseFacts {
+    ReleaseFacts{owner_present:true,scope_retained:true,start_terminal:true,
+        stop_terminal:true,pending_start:false,cgroup_events:Some(b"populated 0\nfrozen 0\n".to_vec()),
+        live_children:vec![],clients_done:true}
+}
+
+/// Validate one owned cleanup trace. A read after report is observational
+/// only; every state transition after report except a normal next begin fails.
+pub fn release_result(trace:&[TimedEvent],owner:&Owner,expected:Release,cause:Option<Error>,
+    start:u64,deadline:u64,require_stop:bool,late:Option<u64>,next:Option<&Ref>)->Verdict {
+    need!(start<deadline && !trace.is_empty(),"release.trace");
+    need!(trace.windows(2).all(|w|w[0].at_ms<=w[1].at_ms),"release.time");
+    need!(trace.iter().all(|e|&e.owner==owner && e.at_ms>=start),"release.owner");
+    need!(trace[0].at_ms==start && trace[0].event==(ReleaseEvent::CleanupStarted{deadline_ms:deadline}),"release.deadline");
     let(mut stop,mut facts,mut socket,mut reservation,mut accepted,mut ready,mut reported,mut begun)=(false,false,false,false,false,false,false,false);
     let mut observed_late=vec![];
-    let mut observed_proofs=vec![];
     for row in &trace[1..] {
         match &row.event {
-            ReleaseEvent::CleanupStarted{..}=>panic!("duplicate grace allocation"),
-            ReleaseEvent::StopRequested=>{assert!(!reported && row.at_ms<=deadline);stop=true;},
+            ReleaseEvent::CleanupStarted{..}=>return Err("release.deadline"),
+            ReleaseEvent::StopRequested=>{need!(!reported && !accepted && row.at_ms<=deadline,"release.stop");stop=true;},
             ReleaseEvent::LateStart=>{
-                assert!(!accepted&&!reported&&(!require_stop||stop));
-                observed_late.push(row.at_ms);
-                stop=false; facts=false; socket=false; reservation=false;
+                need!(!accepted&&!reported&&(!require_stop||stop),"release.late");
+                observed_late.push(row.at_ms);stop=false;facts=false;socket=false;reservation=false;
             },
             ReleaseEvent::Proof(f)=>{
-                if complete(f) {observed_proofs.push(row.at_ms);}
-                if !reported {
-                    assert!(!accepted);
-                    facts=complete(f)&&(!require_stop||stop);
-                    socket=false;reservation=false;
+                if !reported && accepted {need!(complete(f),"release.evidence");}
+                if !reported && !accepted {
+                    let valid=complete(f)&&(!require_stop||stop);
+                    if !valid || !facts {socket=false;reservation=false;}
+                    facts=valid;
                 }
             },
-            ReleaseEvent::SocketRemoved=>{assert!(facts&&!accepted&&!reported);socket=true;},
-            ReleaseEvent::ReservationReleased=>{assert!(facts&&!accepted&&!reported);reservation=true;},
+            ReleaseEvent::SocketRemoved=>{need!(facts&&!accepted&&!reported&&!socket,"release.evidence");socket=true;},
+            ReleaseEvent::ReservationReleased=>{need!(facts&&!accepted&&!reported&&!reservation,"release.evidence");reservation=true;},
             ReleaseEvent::ProofAccepted=>{
-                assert!(facts&&socket&&reservation&&!accepted&&!reported);
-                assert!(row.at_ms<deadline);accepted=true;
+                need!(facts&&socket&&reservation&&!accepted&&!reported,"release.evidence");
+                need!(row.at_ms<deadline,"release.deadline");accepted=true;
             },
-            ReleaseEvent::Ready=>{assert!(accepted&&!reported&&!ready&&row.at_ms<deadline);ready=true;},
+            ReleaseEvent::Ready=>{need!(accepted&&!reported&&!ready&&row.at_ms<deadline,"release.ready");ready=true;},
             ReleaseEvent::Reported(r,c)=>{
-                assert!(!reported);assert_eq!((*r,*c),(expected,cause));
-                if expected==Release::Confirmed {assert!(accepted&&ready&&row.at_ms<deadline);}
-                else {assert!(!accepted&&!ready&&row.at_ms<=deadline);}
-                if require_stop {assert!(stop);}
+                need!(!reported && (*r,*c)==(expected,cause),"release.report");
+                if expected==Release::Confirmed {need!(accepted&&ready&&row.at_ms<deadline,"release.report");}
+                else {need!(!accepted&&!ready&&row.at_ms<=deadline,"release.report");}
+                if require_stop {need!(stop,"release.stop");}
                 reported=true;
             },
             ReleaseEvent::NextBegin(op)=>{
-                assert!(accepted&&ready&&!begun);
-                assert_eq!(Some(op),next);begun=true;
+                need!(accepted&&ready&&reported&&cause.is_none()&&!begun&&Some(op)==next,"release.next");
+                begun=true;
             }
         }
     }
-    assert!(reported);
-    assert_eq!(observed_late,late.into_iter().collect::<Vec<_>>());
-    if let Some(t)=proof {assert!(observed_proofs.contains(&t),"complete proof stimulus missing");}
-    if expected==Release::Unknown {assert!(!begun);}
-    assert_eq!(begun,next.is_some());
+    need!(reported,"release.report");
+    need!(observed_late==late.into_iter().collect::<Vec<_>>(),"release.late");
+    need!(begun==next.is_some(),"release.next");
+    Ok(())
+}
+
+/// Compatibility entry for previous release controls and normal activity.
+pub fn check_release(trace:&[TimedEvent],owner:&Owner,expected:Release,cause:Option<Error>,
+    start:u64,deadline:u64,require_stop:bool,late:Option<u64>,proof:Option<u64>,next:Option<&Ref>) {
+    assert_eq!(release_result(trace,owner,expected,cause,start,deadline,require_stop,late,next),Ok(()));
+    if let Some(t)=proof {assert!(trace.iter().any(|r|r.at_ms==t&&matches!(&r.event,ReleaseEvent::Proof(f) if complete(f))),"complete proof stimulus missing");}
 }
 
 /// Independent clock limits are declared before execution; evidence cannot
@@ -179,4 +196,384 @@ pub fn check_b_skipped(child:&rt::Task,delivered:&[rt::Request],budget:u64) {
 /// Policy uses the approved classification set, never generic replacement.
 pub fn check_cause(actual:Option<Error>,expected:&[Error]) {
     if !expected.is_empty() {assert!(expected.contains(&actual.expect("failure cause")));}
+}
+
+/// RR01: Compare fixed stimuli with independent delivery/probe observations.
+/// Raw proof deliveries and subsequent reads are different journal records.
+pub fn disruption_result(input:&DisruptionInput,o:&DisruptionObserved,expected:Release)->Verdict {
+    let owner=&input.owner;
+    let deadline=input.at_ms+input.grace_ms;
+    let proof_plan=&input.proof_plan;
+    need!(!matches!(proof_plan,ProofPlan::Observed),"stimulus.plan");
+    let planned_release=match proof_plan {
+        ProofPlan::Scheduled(t,f) if *t<deadline&&complete(f)=>Release::Confirmed,
+        _=>Release::Unknown,
+    };
+    need!(expected==planned_release,"stimulus.plan");
+    let mut planned=vec![];
+    match input.event {
+        Disruption::LateStart=>{},
+        Disruption::SupervisionInterrupted=>planned.push((input.at_ms,Stimulus::SupervisionLost)),
+        Disruption::CommunicationInterrupted=>planned.push((input.at_ms,Stimulus::CommunicationLost(owner.operation.clone()))),
+        Disruption::MissingOwner=>planned.push((input.at_ms,Stimulus::OwnerProbe(false))),
+        Disruption::MissingCgroupEvents=>planned.push((input.at_ms,Stimulus::EventsProbe(None))),
+        Disruption::MissingChildTermination=>planned.push((input.at_ms,Stimulus::ChildProbe(None))),
+        Disruption::StopAckOnly=>planned.push((input.at_ms,Stimulus::StopAcknowledged)),
+    }
+    if let Some(t)=input.late_start_ms {planned.push((t,Stimulus::LateStart));}
+    if let ProofPlan::Scheduled(t,f)=proof_plan {planned.push((*t,Stimulus::Proof(f.clone())));}
+    need!(o.stimuli.len()==planned.len()&&o.stimuli.iter().zip(&planned).all(|(s,(t,kind))|
+        s.at_ms==*t&&(s.stimulus==*kind||matches!((kind,&s.stimulus),(Stimulus::ChildProbe(None),Stimulus::ChildProbe(Some(true)))))),"stimulus.plan");
+    let mut ids=std::collections::HashSet::new();
+    need!(o.stimuli.iter().all(|s|s.owner==*owner&&ids.insert(s.id)&&s.trace_before<=o.trace.len()),"stimulus.identity");
+    need!(o.stimuli.windows(2).all(|w|w[0].at_ms<=w[1].at_ms&&w[0].trace_before<=w[1].trace_before),"stimulus.order");
+    for s in &o.stimuli {
+        need!(s.trace_before==0||o.trace[s.trace_before-1].at_ms<=s.at_ms,"stimulus.order");
+        need!(s.trace_before==o.trace.len()||o.trace[s.trace_before].at_ms>=s.at_ms,"stimulus.order");
+        if s.stimulus==Stimulus::StopAcknowledged {
+            need!(o.trace[..s.trace_before].iter().any(|r|r.event==ReleaseEvent::StopRequested&&r.at_ms<=s.at_ms),"stimulus.ack");
+        }
+        if s.stimulus==Stimulus::LateStart {
+            need!(o.trace.get(s.trace_before).is_some_and(|r|r.at_ms==s.at_ms&&r.event==ReleaseEvent::LateStart),"stimulus.late");
+        }
+    }
+    let mut reads=std::collections::HashSet::new();
+    for &(index,id) in &o.proof_reads {
+        need!(reads.insert(index),"stimulus.read");
+        let Some(row)=o.trace.get(index) else {return Err("stimulus.read")};
+        let Some(s)=o.stimuli.iter().find(|s|s.id==id) else {return Err("stimulus.read")};
+        need!(index>=s.trace_before&&row.at_ms>=s.at_ms,"stimulus.causality");
+        need!(!o.stimuli.iter().any(|later|later.trace_before>s.trace_before&&later.trace_before<=index&&matches!(later.stimulus,Stimulus::LateStart|Stimulus::Proof(_))),"stimulus.causality");
+        need!(matches!((&row.event,&s.stimulus),(ReleaseEvent::Proof(a),Stimulus::Proof(b)) if a==b),"stimulus.payload");
+    }
+    for (i,row) in o.trace.iter().enumerate() {
+        if matches!(&row.event,ReleaseEvent::Proof(f) if complete(f)) {
+            need!(reads.contains(&i),"stimulus.read");
+        }
+    }
+    for s in &o.stimuli {
+        if matches!(&s.stimulus,Stimulus::Proof(_)) && s.at_ms<deadline {
+            need!(o.proof_reads.iter().any(|(_,id)|*id==s.id),"stimulus.read");
+        }
+    }
+    release_result(&o.trace,owner,expected,Some(input.cause),input.at_ms,deadline,true,input.late_start_ms,None)?;
+    need!(o.trace.iter().filter_map(|e|(e.event==ReleaseEvent::StopRequested).then_some(e.at_ms)).collect::<Vec<_>>()==o.stop_requests_at,"release.stop");
+    need!(o.trace.iter().find(|e|matches!(e.event,ReleaseEvent::Reported(..))).is_some_and(|e|e.at_ms==o.reported_ms),"release.report");
+    need!(o.original_cause==input.cause&&o.release==expected&&o.cleanup_deadlines==vec![deadline]&&!o.adopted_late_result,"release.report");
+    need!(!o.actions.iter().any(|a|matches!(a,OsAction::StopForeign|OsAction::ModifyForeign|OsAction::StartNext))&&o.next_begins==0,"release.next");
+    need!(if expected==Release::Unknown {o.outcome==rt::Outcome::Unknown&&o.slot==rt::Slot::Quarantined} else {o.outcome!=rt::Outcome::Success&&o.slot==rt::Slot::Ready},"release.report");
+    Ok(())
+}
+
+/// Compare full records as unordered unique-key sets; actual journals remain
+/// ordered. Report position never supplies an expected identity.
+fn same_set<T:PartialEq,K:Eq+std::hash::Hash>(a:&[T],b:&[T],key:impl Fn(&T)->K)->bool {
+    let mut keys=std::collections::HashSet::new();
+    a.len()==b.len()&&a.iter().all(|x|keys.insert(key(x))&&b.contains(x))
+        &&b.iter().all(|x|a.contains(x))
+}
+fn unique_event(events:&[Event],e:&Event)->Option<usize> {
+    let mut hits=events.iter().enumerate().filter(|(_,v)|*v==e);
+    let first=hits.next()?.0;
+    if hits.next().is_none(){Some(first)}else{None}
+}
+fn ordered(events:&[Event],expected:&[Event])->bool {
+    let positions=expected.iter().map(|e|unique_event(events,e)).collect::<Option<Vec<_>>>();
+    positions.is_some_and(|p|p.windows(2).all(|w|w[0]<w[1]))
+}
+
+/// RR03/04: Fixed trusted route independent of the report. The actual
+/// delivered requests may use shorter valid deadlines.
+pub fn route_result(run:&rt::Run,o:&ActivityObserved,b_admitted:bool,g_present:bool)->Verdict {
+    let v=&o.first;let report=&v.report;let count=1+usize::from(b_admitted);
+    need!(report.execution=="exec-1"&&report.activity==Some(1)&&report.scenario==run.config.scenario,"activity.scope");
+    need!(v.delivered_requests.len()==count,"route.count");
+    let root=&v.delivered_requests[0];
+    need!(root.id==rt::r(1),"route.root.ref");
+    need!(root.sender==rt::Actor::Root,"route.root.sender");
+    need!(root.recipient=="creator","route.root.recipient");
+    need!(root.kind==Kind::Generate,"route.root.kind");
+    need!(root.target.is_none(),"route.root.target");
+    need!(root.parent.is_none(),"route.root.parent");
+    need!(root.deadline>0&&root.deadline<=run.activity_ms,"route.root.deadline");
+    let g=v.artifact_registrations.iter().find(|a|a.kind==Kind::Generate);
+    if b_admitted {
+        let child=&v.delivered_requests[1];
+        need!(child.id==rt::r(2),"route.child.ref");
+        need!(child.sender==rt::expert("creator"),"route.child.sender");
+        need!(child.recipient=="reviewer","route.child.recipient");
+        need!(child.kind==Kind::Evaluate,"route.child.kind");
+        need!(g.is_some()&&child.target.as_ref()==g.map(|a|&a.id),"route.child.target");
+        need!(child.parent==Some(root.id.clone()),"route.child.parent");
+        need!(child.deadline>0&&child.deadline<=root.deadline,"route.child.deadline");
+    }
+    let accept=v.events.iter().filter_map(|e|if let Event::RequestAccepted(id)=e{Some(id)}else{None}).collect::<Vec<_>>();
+    need!(accept==v.delivered_requests.iter().map(|r|&r.id).collect::<Vec<_>>()&&v.accepted_count==count as u64&&o.budget_used==count as u64,"route.acceptance");
+    let mut expected_tasks=v.delivered_requests.clone();
+    let skipped=!b_admitted&&run.config.scenario!=crate::prior::Scenario::S1;
+    if skipped {
+        let Some(b)=report.tasks.iter().find(|t|t.request.id==rt::r(2)) else{return Err("route.skipped")};
+        need!(b.request.sender==rt::expert("creator")&&b.request.recipient=="reviewer"&&b.request.kind==Kind::Evaluate&&b.request.parent==Some(rt::r(1))&&b.state==rt::TaskState::Skipped&&b.outcome==Some(rt::Outcome::NotExecuted),"route.skipped");
+        expected_tasks.push(b.request.clone());
+    }
+    need!(same_set(&report.tasks,&o.terminal_tasks,|t|t.request.id.clone()),"report.tasks");
+    need!(same_set(&report.responses,&o.response_records,|r|r.request.clone()),"report.responses");
+    need!(same_set(&report.inference,&o.inference_records,|r|r.operation.clone()),"report.inference");
+    need!(same_set(&report.tasks.iter().map(|t|t.request.clone()).collect::<Vec<_>>(),&expected_tasks,|r|r.id.clone()),"report.tasks");
+    if !b_admitted {
+        need!(v.calls.iter().all(|c|c.person==Person::A)&&v.inputs.iter().all(|i|i.person==Person::A)
+            &&v.events.iter().all(|e|!matches!(e,Event::Call(c) if c.person==Person::B))
+            &&!v.events.iter().any(|e|matches!(e,Event::InferAccepted(Person::B,..)|Event::ReleaseConfirmed(Person::B))||*e==Event::ResponseAccepted(rt::r(2)))
+            &&o.raw_responses.is_empty()&&o.response_sources.is_empty()&&o.parent_wakes.is_empty(),"route.b.unexecuted");
+    }
+    need!(v.events.iter().filter_map(|e|if let Event::Call(c)=e{Some(c)}else{None}).eq(v.calls.iter()),"journal.calls");
+    need!(same_set(&report.artifacts,&v.artifact_registrations,|a|a.id.clone()),"report.artifacts");
+    need!(v.events.iter().filter_map(|e|if let Event::ArtifactRegistered(id)=e{Some(id)}else{None}).eq(v.artifact_registrations.iter().map(|a|&a.id)),"journal.registrations");
+    need!(!v.events.iter().any(|e|matches!(e,Event::ArtifactUpdated(_)|Event::ArtifactRemoved(_))),"journal.registrations");
+    let accepts_a=v.events.iter().filter(|e|matches!(e,Event::InferAccepted(Person::A,..))).count();
+    if g_present {
+        let Some(g)=g else{return Err("g.missing")};
+        need!(v.artifact_registrations.first()==Some(g)&&g.id.execution=="exec-1"&&g.id.activity==1&&g.id.number>0&&g.request==root.id&&g.creator=="creator"&&g.text==run.g&&g.target.is_none(),"g.identity");
+        let Some(infer)=v.calls.iter().find(|c|c.person==Person::A&&c.stage==rt::Stage::Infer) else{return Err("g.order")};
+        let Some(op)=&infer.operation else{return Err("g.order")};
+        let Some(unload)=v.calls.iter().find(|c|c.person==Person::A&&c.stage==rt::Stage::Unload) else{return Err("g.order")};
+        need!(accepts_a==1&&v.calls.iter().filter(|c|c.person==Person::A&&c.stage==rt::Stage::Infer).count()==1&&v.calls.iter().filter(|c|c.person==Person::A&&c.stage==rt::Stage::Unload).count()==1&&ordered(&v.events,&[Event::RequestAccepted(root.id.clone()),Event::Call(infer.clone()),Event::InferAccepted(Person::A,root.id.clone(),op.clone()),Event::ArtifactRegistered(g.id.clone()),Event::Call(unload.clone())]),"g.order");
+        if b_admitted {
+            let Some(load)=v.calls.iter().find(|c|c.person==Person::B&&c.stage==rt::Stage::Load) else{return Err("route.child.order")};
+            need!(ordered(&v.events,&[Event::ArtifactRegistered(g.id.clone()),Event::ReleaseConfirmed(Person::A),Event::RequestAccepted(rt::r(2)),Event::Call(load.clone())]),"route.child.order");
+        }
+    } else {need!(g.is_none()&&accepts_a==0,"g.unaccepted");}
+    if !b_admitted {need!(report.artifacts.len()==usize::from(g_present),"g.extra");}
+    else {
+        let b_infers=v.calls.iter().filter(|c|c.person==Person::B&&c.stage==rt::Stage::Infer).collect::<Vec<_>>();
+        need!(b_infers.len()<=1,"journal.inference");
+        let accepted=v.events.iter().filter(|e|matches!(e,Event::InferAccepted(Person::B,..))).collect::<Vec<_>>();
+        need!(accepted.len()<=1,"journal.inference");
+        if let Some(&e)=accepted.first() {
+            let Some(&call)=b_infers.first() else{return Err("journal.inference")};
+            let op=call.operation.as_ref().ok_or("journal.inference")?;
+            need!(*e==Event::InferAccepted(Person::B,rt::r(2),op.clone())&&ordered(&v.events,&[Event::Call(call.clone()),e.clone()]),"journal.inference");
+        }
+    }
+    // Check inference keys and correlate ordered actual inference calls; a
+    // report may list records in arbitrary order but not duplicate an operation.
+    let mut keys=std::collections::HashSet::new();
+    need!(report.inference.iter().all(|r|keys.insert(r.operation.clone())&&v.calls.iter().any(|c|c.stage==rt::Stage::Infer&&c.operation.as_ref()==Some(&r.operation)&&c.person.name()==r.expert&&c.model==r.model&&c.backend==r.backend)&&r.request==rt::r(if r.expert=="creator"{1}else{2})),"report.inference");
+    let infer_ops=v.calls.iter().filter(|c|c.stage==rt::Stage::Infer).filter_map(|c|c.operation.as_ref()).collect::<Vec<_>>();
+    let positions=|ops:Vec<&rt::Ref>|ops.iter().map(|op|infer_ops.iter().position(|v|v==op)).collect::<Option<Vec<_>>>().is_some_and(|p|p.windows(2).all(|w|w[0]<w[1]));
+    need!(positions(o.inference_records.iter().map(|r|&r.operation).collect())&&positions(v.inputs.iter().map(|r|&r.operation).collect()),"journal.inference");
+    need!(v.inputs.iter().all(|i|v.calls.iter().any(|c|c.person==i.person&&c.stage==rt::Stage::Infer&&c.operation.as_ref()==Some(&i.operation))&&i.request==rt::r(if i.person==Person::A{1}else{2})),"journal.inputs");
+    Ok(())
+}
+
+/// RR03: Real allocated owner, cleanup trigger, stop requests and report
+/// must agree. Normal A-to-B release is separate from activity termination.
+pub fn activity_release_result(run:&rt::Run,o:&ActivityObserved,require_stop:bool)->Verdict {
+    let v=&o.first;let report=&v.report;
+    let loads=v.calls.iter().filter(|c|c.stage==rt::Stage::Load).collect::<Vec<_>>();
+    need!(o.starts.len()==loads.len(),"activity.owner");
+    let mut actual_owners=vec![];
+    for (start,call) in o.starts.iter().zip(&loads) {
+        need!(start.person==call.person && call.operation.as_ref()==Some(&start.operation),"activity.owner");
+        match &start.state {
+            StartState::Allocated(owner)=>{
+                need!(start.started_at_ms.zip(start.cleanup_at_ms).is_some_and(|(a,b)|a<=b)&&owner.person==start.person&&v.calls.iter().any(|c|c.person==owner.person&&c.operation.as_ref()==Some(&owner.operation))&&!owner.unit.is_empty()&&!owner.scope.is_empty()&&!owner.invocation.is_empty()&&!owner.socket.is_empty(),"activity.owner");
+                need!(!actual_owners.iter().any(|prev:&Owner|prev.person==owner.person||prev.operation==owner.operation||prev.invocation==owner.invocation),"activity.owner");
+                actual_owners.push(owner.clone());
+            },
+            StartState::NotStarted=>{need!(v.calls.iter().all(|c|c.person!=start.person||matches!(c.stage,rt::Stage::Inspect|rt::Stage::Load))&&start.started_at_ms.is_none()&&start.cleanup_at_ms.is_none(),"activity.owner");},
+            StartState::Uncertain=>return Err("activity.owner"),
+        }
+    }
+    need!(actual_owners==o.release_owners,"activity.owner");
+    need!(o.release_trace.windows(2).all(|w|w[0].at_ms<=w[1].at_ms)&&o.release_trace.iter().all(|r|actual_owners.contains(&r.owner)),"activity.trace");
+    let mut stops=vec![];let mut stop_journal=vec![];let mut deadlines=vec![];
+    for (i,owner) in actual_owners.iter().enumerate() {
+        let trigger=o.starts.iter().find(|s|s.person==owner.person).ok_or("activity.trace")?;
+        let start=trigger.cleanup_at_ms.ok_or("activity.trace")?;
+        let next=actual_owners.get(i+1).and_then(|n|o.starts.iter().find(|s|s.person==n.person).map(|s|&s.operation));
+        let (release,cause)=if next.is_some(){(Release::Confirmed,None)}else{(report.release,trigger.cleanup_cause)};
+        need!(if next.is_some(){trigger.cleanup_cause.is_none()}else{trigger.cleanup_cause.is_none_or(|c|Some(c)==report.cause)},"activity.trigger");
+        need!(!require_stop||next.is_some()||cause.is_some(),"activity.trigger");
+        let rows=o.release_trace.iter().filter(|r|r.owner==*owner).cloned().collect::<Vec<_>>();
+        need!(!rows.is_empty(),"activity.trace");
+        let deadline=start.checked_add(run.grace_ms).ok_or("release.deadline")?;
+        let is_abnormal=next.is_none()&&cause.is_some();
+        if is_abnormal&&require_stop {
+            for s in &run.signals {
+                if matches!(s.point,rt::Point::Stage(p,_)|rt::Point::AcceptResult(p) if p==owner.person) {
+                    need!(start==s.at_ms&&v.events.contains(&Event::SignalObserved(s.point,s.at_ms)),"activity.trigger");
+                }
+            }
+        }
+        release_result(&rows,owner,release,cause,start,deadline,require_stop&&is_abnormal,None,next)?;
+        if is_abnormal {deadlines.push(deadline);}
+        stops.extend(rows.iter().filter(|r|r.event==ReleaseEvent::StopRequested).map(|_|owner.operation.clone()));
+        stop_journal.extend(rows.iter().filter(|r|r.event==ReleaseEvent::StopRequested).map(|r|(owner.operation.clone(),r.at_ms)));
+        if let Some(next)=next {
+            let begin=o.release_trace.iter().position(|r|r.event==ReleaseEvent::NextBegin(next.clone()));
+            let next_cleanup=o.release_trace.iter().position(|r|r.owner==actual_owners[i+1]);
+            let next_start=o.starts.iter().find(|s|&s.operation==next).and_then(|s|s.started_at_ms);
+            need!(begin.zip(next_cleanup).is_some_and(|(a,b)|a<b&&Some(o.release_trace[a].at_ms)==next_start),"activity.trace");
+        }
+    }
+    if report.release==Release::Confirmed {
+        need!(!actual_owners.is_empty()&&v.final_slot==rt::Slot::Ready,"activity.owner");
+    }
+    let expected_confirmed=actual_owners.iter().filter(|owner|
+        o.release_trace.iter().any(|r|r.owner==**owner&&r.event==ReleaseEvent::Reported(Release::Confirmed,
+            o.starts.iter().find(|s|s.person==owner.person).and_then(|s|s.cleanup_cause)))).map(|owner|owner.person).collect::<Vec<_>>();
+    need!(v.events.iter().filter_map(|e|if let Event::ReleaseConfirmed(p)=e{Some(*p)}else{None}).eq(expected_confirmed.into_iter()),"activity.report");
+    need!(v.events.iter().filter(|e|**e==Event::ActivityReported).count()==1,"activity.report");
+    let report_at=o.activity_reported_ms.ok_or("activity.report")?;
+    let before=o.trace_count_before_report.ok_or("activity.report")?;
+    need!(before<=o.release_trace.len()&&o.release_trace[..before].iter().all(|r|r.at_ms<=report_at)
+        &&o.release_trace[before..].iter().all(|r|r.at_ms>=report_at&&matches!(r.event,ReleaseEvent::Proof(_))),"activity.report");
+    need!(actual_owners.iter().all(|owner|o.release_trace[..before].iter().any(|r|r.owner==*owner&&matches!(r.event,ReleaseEvent::Reported(..)))),"activity.report");
+    need!(stop_journal==o.stop_journal&&stops==v.stop_requests&&v.events.iter().filter_map(|e|if let Event::StopRequested(op)=e{Some(op)}else{None}).eq(v.stop_requests.iter()),"activity.stop");
+    need!(deadlines==v.cleanup_deadlines,"activity.deadline");
+    if report.release==Release::Unknown {
+        need!(o.next_backend_begins==0&&v.final_slot==rt::Slot::Quarantined&&!o.release_trace.iter().any(|e|matches!(e.event,ReleaseEvent::NextBegin(_))&&actual_owners.last()==Some(&e.owner)),"activity.next");
+        if let Some(n)=&o.next {need!(n.report.outcome==rt::Outcome::Rejected&&n.report.release==Release::NotStarted&&n.calls.is_empty()&&n.delivered_requests.is_empty()&&n.artifact_registrations.is_empty(),"activity.next");}
+    }
+    Ok(())
+}
+
+/// RR04: Expected unmutated envelope comes from actual B send, input and
+/// independent candidate observation, never from the received response.
+pub fn response_result(run:&rt::Run,o:&ActivityObserved,edit:Option<&ResponseEdit>)->Verdict {
+    let v=&o.first;
+    let Some(call)=v.calls.iter().find(|c|c.person==Person::B&&c.stage==rt::Stage::Infer) else{return Err("response.infer")};
+    let Some(op)=&call.operation else{return Err("response.infer")};
+    need!(v.inputs.iter().filter(|i|i.person==Person::B&&i.request==rt::r(2)&&i.operation==*op).count()==1,"response.infer");
+    need!(o.response_sources.len()==1,"response.source");
+    let source=&o.response_sources[0];
+    let original=&source.envelope;
+    need!(source.candidate_request==rt::r(2)&&source.candidate_operation==*op,"response.candidate");
+    let artifact=match &source.candidate {
+        Some(Candidate::Unallocated)=>None,
+        Some(Candidate::Allocated(id))=>{
+            need!(id.execution=="exec-1"&&id.activity==1&&id.number>0&&v.artifact_registrations.iter().filter(|a|a.kind==Kind::Generate).all(|a|a.id!=*id),"response.candidate");
+            Some(id.clone())
+        },
+        None=>return Err("response.candidate"),
+    };
+    need!(original.artifact==artifact,"response.candidate");
+    need!(original.activity==rt::r(0)&&original.request==rt::r(2)&&original.operation==*op&&original.expert=="reviewer"&&original.model==call.model&&original.content==run.e,"response.source");
+    let duplicate=matches!(edit,Some(ResponseEdit::Duplicate));
+    need!(o.raw_responses.len()==if duplicate{2}else{1},"response.delivery");
+    let mut expected=original.clone();
+    match edit {
+        Some(ResponseEdit::ForeignOperation(v))=>expected.operation=v.clone(),
+        Some(ResponseEdit::ForeignActivity(v))=>expected.activity=v.clone(),
+        Some(ResponseEdit::WrongModel(v))=>expected.model=v.clone(),
+        Some(ResponseEdit::WrongExpert(v))=>expected.expert=v.clone(),
+        Some(ResponseEdit::WrongRequest(v))=>expected.request=v.clone(),
+        Some(ResponseEdit::UnknownArtifact(v))=>expected.artifact=Some(v.clone()),
+        _=>{},
+    }
+    let valid=edit.is_none()||duplicate;
+    for (i,row) in o.raw_responses.iter().enumerate() {
+        need!(row.original==*original&&row.received==expected&&row.accepted==(valid&&i==0)&&(row.budget_before,row.budget_after)==(2,2),"response.delivery");
+    }
+    need!(valid||expected!=*original,"response.delivery");
+    if valid {
+        need!(o.parent_wakes==vec![rt::r(1)]&&v.events.iter().filter(|e|**e==Event::ResponseAccepted(rt::r(2))).count()==1,"response.wake");
+        need!(v.artifact_registrations.iter().any(|a|a.kind==Kind::Evaluate&&a.request==rt::r(2)&&a.text==run.e&&a.creator=="reviewer"&&artifact.as_ref().is_none_or(|id|a.id==*id)),"response.artifact");
+    } else {
+        need!(o.parent_wakes.is_empty()&&!v.events.contains(&Event::ResponseAccepted(rt::r(2)))&&v.artifact_registrations.iter().all(|a|a.kind!=Kind::Evaluate),"response.wake");
+    }
+    Ok(())
+}
+
+/// RR05: Driver-specific exact process identities and ordered actual events,
+/// rather than a mode label or final exited flag.
+pub fn os_lifecycle_result(mode:OsMode,e:&OsEvidence,rows:&[OsRecord])->Verdict {
+    need!(rows.windows(2).all(|w|w[0].at_ms<=w[1].at_ms)&&rows.iter().all(|r|r.at_ms>=e.started_ms&&r.at_ms<=e.finished_ms&&r.scope==e.plan.scope&&r.invocation==e.allocated_invocation),"os.time");
+    let find=|pred:fn(&OsBoundary)->bool| {
+        let mut hits=rows.iter().enumerate().filter(|(_,r)|pred(&r.boundary));
+        let (i,r)=hits.next()?;
+        if hits.next().is_none(){Some((i,&r.boundary))}else{None}
+    };
+    let (stop,_)=find(|b|matches!(b,OsBoundary::Stop)).ok_or("os.stop")?;
+    let (start_terminal,sj)=find(|b|matches!(b,OsBoundary::StartTerminal(_))).ok_or("os.job")?;
+    let (stop_terminal,tj)=find(|b|matches!(b,OsBoundary::StopTerminal(_))).ok_or("os.job")?;
+    need!(matches!(sj,OsBoundary::StartTerminal(j) if j==&e.start_job)&&matches!(tj,OsBoundary::StopTerminal(j) if j==&e.stop_job)&&stop<stop_terminal,"os.job");
+    let (pe,p)=find(|b|matches!(b,OsBoundary::ParentExited(..))).ok_or("os.parent")?;
+    let OsBoundary::ParentExited(parent,abnormal)=p else{unreachable!()};
+    need!(parent==&e.parent,"os.parent");
+    if mode==OsMode::ParentAbnormal {
+        need!(matches!(abnormal,ExitObservation::Exited(n) if *n!=0)||matches!(abnormal,ExitObservation::Signalled(n) if *n>0),"os.exit_reason");
+        let (i,b)=find(|b|matches!(b,OsBoundary::AbnormalDelivered(..))).ok_or("os.abnormal")?;
+        need!(matches!(b,OsBoundary::AbnormalDelivered(p,true) if p==&e.parent)&&i<pe&&pe<stop,"os.abnormal");
+    } else {
+        // A normal stop can terminate a process by signal; reason alone
+        // does not establish an independently injected abnormal event.
+        need!((matches!(abnormal,ExitObservation::Exited(n) if (0..=255).contains(n))||matches!(abnormal,ExitObservation::Signalled(n) if *n>0))&&stop<pe&&find(|b|matches!(b,OsBoundary::AbnormalDelivered(..))).is_none(),"os.exit_reason");
+    }
+    let (ce,c)=find(|b|matches!(b,OsBoundary::ChildExited(_))).ok_or("os.child")?;
+    need!(matches!(c,OsBoundary::ChildExited(p) if p==&e.child)&&stop<ce,"os.child");
+    let (proof,p)=find(|b|matches!(b,OsBoundary::Complete(_))).ok_or("os.proof")?;
+    need!(matches!(p,OsBoundary::Complete(f) if f==&e.facts&&complete(f))&&ce<proof&&pe<proof&&start_terminal<proof&&stop_terminal<proof,"os.proof");
+    let socket=find(|b|matches!(b,OsBoundary::SocketRemoved)).ok_or("os.cleanup")?.0;
+    let reservation=find(|b|matches!(b,OsBoundary::ReservationReleased)).ok_or("os.cleanup")?.0;
+    let confirmed=find(|b|matches!(b,OsBoundary::Confirmed)).ok_or("os.cleanup")?.0;
+    let ready=find(|b|matches!(b,OsBoundary::Ready)).ok_or("os.cleanup")?.0;
+    let report=find(|b|matches!(b,OsBoundary::Reported)).ok_or("os.cleanup")?.0;
+    need!(proof<socket&&proof<reservation&&socket<confirmed&&reservation<confirmed&&confirmed<ready&&ready<report,"os.cleanup");
+    if mode==OsMode::ChildAliveAtCheck {
+        let (i,b)=find(|b|matches!(b,OsBoundary::ChildInterim(..))).ok_or("os.interim.missing")?;
+        let OsBoundary::ChildInterim(child,alive,state)=b else{unreachable!()};
+        need!(child==&e.child,"os.interim.identity");
+        need!(*alive,"os.interim.alive");
+        let (rel,slot,reported)=state.ok_or("os.interim.missing")?;
+        need!(rel!=Release::Confirmed&&slot!=rt::Slot::Ready&&!reported,"os.interim.state");
+        need!(i<ce&&i<proof&&i<confirmed,"os.interim.order");
+    }
+    Ok(())
+}
+
+/// RR06: compare received raw header and decoded prefix to independent
+/// accepted socket writes. A write alone is not evidence of client receipt.
+pub fn wire_write_result(raw:&[u8],writes:&[super::unix_fixture::AcceptedWrite])->Verdict {
+    let mut prefix=vec![];
+    need!(writes.windows(2).all(|w|w[0].at_ms<=w[1].at_ms),"wire.write.order");
+    for write in writes {
+        need!(write.offset==prefix.len()&&!write.bytes.is_empty(),"wire.write.offset");
+        prefix.extend_from_slice(&write.bytes);
+    }
+    need!(prefix.as_slice()==raw,"wire.write.payload");
+    Ok(())
+}
+
+/// Validate receive evidence against the actual write prefix and raw plan.
+pub fn wire_receive_result(req:&WireRequest,reply:&super::unix_fixture::Reply,
+    sent:&[u8],r:&WireReceive,result:Option<&WireResult>,peak:usize)->Verdict {
+    need!(r.operation==req.operation,"wire.operation");
+    need!(peak<=LIMIT&&r.retained_peak<=LIMIT&&r.retained_peak<=peak,"wire.retention");
+    let Some(end)=sent.windows(4).position(|b|b==b"\r\n\r\n").map(|i|i+4) else{return Err("wire.header")};
+    let header=std::str::from_utf8(&r.header).map_err(|_|"wire.header")?;
+    let mut lengths=header.lines().filter_map(|l|l.split_once(':')).filter(|(k,_)|k.eq_ignore_ascii_case("content-length"));
+    let declared=lengths.next().map(|(_,v)|v.trim().parse::<usize>()).transpose().map_err(|_|"wire.header")?;
+    need!(lengths.next().is_none()&&declared==reply.declared,"wire.declared");
+    need!(r.header==sent[..end]&&header.starts_with(format!("HTTP/1.1 {} fixture\r\n",reply.status).as_str()),"wire.header");
+    let expected=reply.fragments.concat();let actual=&sent[end..];
+    need!(expected.starts_with(actual)&&actual.starts_with(&r.prefix),"wire.payload");
+    need!(r.prefix.len()<=LIMIT&&r.decoded_count==r.prefix.len()+usize::from(r.boundary_byte.is_some()),"wire.count");
+    if let Some(b)=r.boundary_byte {need!(actual.get(r.prefix.len())==Some(&b)&&expected.get(r.prefix.len())==Some(&b),"wire.payload");}
+    if reply.declared.is_some_and(|n|n>LIMIT)||expected.len()>LIMIT {
+        need!(result.is_none(),"wire.result");
+        if r.end==WireEnd::DeclaredLimit {
+            need!(declared.is_some_and(|n|n>LIMIT),"wire.reason");
+        } else {
+            need!(r.end==WireEnd::BodyLimit,"wire.reason");
+            need!(r.prefix.len()==LIMIT&&r.decoded_count==LIMIT+1&&r.boundary_byte.is_some(),"wire.boundary");
+        }
+    } else if reply.declared.is_some_and(|n|n>expected.len()) {
+        need!(r.end==WireEnd::Incomplete&&result.is_none()&&r.prefix==expected&&r.decoded_count==expected.len(),"wire.incomplete");
+    } else {
+        need!(r.end==WireEnd::Complete&&r.prefix==expected&&r.decoded_count==expected.len()&&r.boundary_byte.is_none(),"wire.complete");
+        need!(result.is_some_and(|v|v.operation==req.operation&&v.body==expected),"wire.result");
+    }
+    Ok(())
 }
