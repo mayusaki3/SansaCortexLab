@@ -1,0 +1,88 @@
+t01: index/source/list/results/blocked 142; inputs 9 (current matches 8); evidence 13; fixture 5; reinforcement 0; gate 7; warnings 6; gate replay byte-identical
+t02: index/source/list/results/blocked 218; inputs 11 (current matches 7); evidence 13; fixture 6; reinforcement 0; gate 7; warnings 12; gate replay byte-identical
+t03-001: index/source/list/results/blocked 359; inputs 10 (current matches 4); evidence 13; fixture 6; reinforcement 0; gate 7; warnings 16; gate replay byte-identical
+t03-002: index/source/list/results/blocked 360; inputs 10 (current matches 4); evidence 13; fixture 6; reinforcement 0; gate 7; warnings 0; gate replay byte-identical
+t04: index/source/list/results/blocked 71; inputs 20 (current matches 10); evidence 14; fixture 6; reinforcement 0; gate 7; warnings 0; gate replay byte-identical
+t05-01: index/source/list/results/blocked 142; inputs 9 (current matches 9); evidence 13; fixture 5; reinforcement 0; gate 7; warnings 6; gate replay byte-identical
+t05-02: index/source/list/results/blocked 218; inputs 11 (current matches 11); evidence 13; fixture 6; reinforcement 23; gate 7; warnings 12; gate replay byte-identical
+t05-03: index/source/list/results/blocked 362; inputs 10 (current matches 6); evidence 13; fixture 6; reinforcement 43; gate 7; warnings 0; gate replay byte-identical
+t05-04-first: index/source/list/results/blocked 74; inputs 21 (current matches 14); evidence 14; fixture 6; reinforcement 34; gate 7; warnings 0; gate replay byte-identical
+t05-04: index/source/list/results/blocked 74; inputs 21 (current matches 15); evidence 14; fixture 6; reinforcement 34; gate 7; warnings 0; gate replay byte-identical
+t05-06-c: index/source/list/results/blocked 362; inputs 10 (current matches 10); evidence 13; fixture 6; reinforcement 52; gate 7; warnings 0; gate replay byte-identical
+t05-06-e: index/source/list/results/blocked 74; inputs 21 (current matches 21); evidence 14; fixture 6; reinforcement 101; gate 7; warnings 0; gate replay byte-identical
+t05-06-c: retained 411 names; exactly 9 approved additions
+t05-06-e: retained 114 names; exactly 67 approved additions
+Coverage controls: 19 + 26; identical to T04-003
+RT-R01 existing test families: A07,A08,A09,A10,A11,A12,A13,A14,A15,A16,A17,I01,I03,U17,U18,U19,U27
+RT-R02 existing test families: A01,A02,A03,A04,A08,U03,U04
+RT-R03 existing test families: I01,U01,U02,U03,U04,U05,U06,U14,U18
+RT-R04 existing test families: A12,A18,I01,U06,U14,U18
+RT-R05 existing test families: I01,I02,U05,U09,U10,U11,U12,U13,U18,U27
+RT-R06 existing test families: A05,A06,A09,I02,I03,I04,I05,U02,U09,U10,U11,U12,U15
+RT-R07 existing test families: A07,A17,A18,A19,A20,A21,A22,A23,I02,I03,I04,I05,U06,U11,U12,U13,U19,U20,U21,U22,U23,U24,U25
+RT-R08 existing test families: A04,A05,A06,A18,A19,A20,A21,A22,A23,I04,U06,U18,U22
+RT-R09 existing test families: I01,U02,U04,U09,U14,U16,U17,U18
+RT-R10 existing test families: I01,I02,U10,U13,U16,U18,U19,U25
+RT-R11 existing test families: A01,A08,A22,I06,U05,U16,U25,U26
+RT-R12 existing test families: A05,A06,A09,A19,A20,A21,A22,A23,I04,I05,I06
+A01   7 manifest
+A02  15 file
+A03   6 hash
+A04  12 resources
+A05   9 start
+A06  15 start
+A07   9 load
+A08  12 load
+A09  12 http
+A10  17 body
+A11 111 json
+A12  10 infer
+A13  11 infer
+A14   2 infer
+A15  14 completion
+A16  12 completion
+A17  31 timing
+A18   9 sessions
+A19  10 cleanup
+A20  13 cleanup
+A21  10 cleanup
+A22  10 measure
+A23   5 cleanup
+I01   6 activity
+I02  26 activity
+I03  19 wire
+I04   6 os,os_plan
+I05  12 disruption
+I06   5 coverage
+U01  33 registry
+U02   7 registry
+U03   9 scenario
+U04  11 scenario
+U05  16 allocate
+U06   5 conflict
+U07  33 input
+U08  28 composition,output
+U09  19 dispatch
+U10  10 dispatch
+U11  10 dispatch
+U12  10 dispatch,respond
+U13  14 respond
+U14   4 run
+U15   8 run
+U16   4 run
+U17   1 run
+U18   2 run
+U19  31 run
+U20  11 run
+U21  38 run
+U22  17 timing
+U23  10 stop
+U24   3 recovery
+U25  16 aggregate
+U26   5 public_record
+U27   5 run
+CURRENT FILES: 250
+ALL RUNS: 12 inputs 163 evidence 160
+LATEST RUNS: input 51 evidence 53 fixture 23 reinforcement 176 gate 28
+TOTAL: 796 unique cases / 56 specification families; original 791 preserved; additions: RT-A06-014,RT-A06-015,RT-I02-024,RT-I02-025,RT-I02-026
+PASS: structural/evidence review ONLY; no product assertion, semantic approval or coverage measurement.

@@ -1,0 +1,1220 @@
+[
+  {
+    "name": "t01",
+    "id": {
+      "commit": "868ca0eebcebe1af9bf9dbdfba2b8fa505b3c0c5",
+      "run_id": "52321301632",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "868ca0eebcebe1af9bf9dbdfba2b8fa505b3c0c5",
+      "id": 52321301632,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-first.yml"
+    },
+    "files": [
+      {
+        "sha": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+        "staged": ".gitignore",
+        "path": "verification/runtime/contract-tests/.gitignore",
+        "blob": "b83d22266ac8aa2f8df2edef68082c789727841d"
+      },
+      {
+        "sha": "53e8f18a8e432ef46fa0a6e8e27f49647f36cc32d34ca0ecae07d72c84cb6f11",
+        "staged": "Cargo.lock",
+        "path": "verification/runtime/contract-tests/Cargo.lock",
+        "blob": "df49155dfd62f37b9b28d34c6f24d45b6914d6ed"
+      },
+      {
+        "sha": "90c2e6e7e2156c6aacf7de0f5b36a9e77f11d3a05c05b9f1b4f2c68e4a5beb06",
+        "staged": "Cargo.toml",
+        "path": "verification/runtime/contract-tests/Cargo.toml",
+        "blob": "9164d369901363b403e58e9f6d7aded9b105dda5"
+      },
+      {
+        "sha": "811a52521e9359796e66e912513e6b0d1803ed7751673c77e0c28e63d6bb243a",
+        "staged": "case-index.json",
+        "path": "verification/runtime/contract-tests/case-index.json",
+        "blob": "351e965615cbae463c997bfc826257526073a380"
+      },
+      {
+        "sha": "3ba581c4793c5bcfd6f05994d0a03ccc3fb6f28bd3a95180a8dcc0d126f061fa",
+        "staged": "t01-request.json",
+        "path": "verification/runtime/contract-tests/t01-request.json",
+        "blob": "d888280927bbc2c9586f0808967db3dc4f01f4bd"
+      },
+      {
+        "sha": "49a0fbcfa679eaa375fbbb1d23c2244c2af159fb1a177a194ed934b1405de654",
+        "staged": "tests/runtime_u01_u08.rs",
+        "path": "verification/runtime/contract-tests/tests/runtime_u01_u08.rs",
+        "blob": "40d4e09a0caa9aef0f69805c4fb27fa7170f49ea"
+      },
+      {
+        "sha": "62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306",
+        "staged": "tests/support/mod.rs",
+        "path": "verification/runtime/contract-tests/tests/support/mod.rs",
+        "blob": "b926535af5b2f32b797135eb719777685ed72678"
+      },
+      {
+        "sha": "2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9",
+        "staged": "tests/support/target.rs",
+        "path": "verification/runtime/contract-tests/tests/support/target.rs",
+        "blob": "97ed83ceed00f8e1f0ab9a1a1425c656b68d25d1"
+      },
+      {
+        "sha": "3140dd6179f7f1fc4edad85823ac6014eab27a3f2dd9e45ba84dd8d75f148471",
+        "staged": "verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests/verify-preimplementation.py",
+        "blob": "55a287a21b98d17b37cd228df2b8a8627e9ce2aa"
+      }
+    ]
+  },
+  {
+    "name": "t02",
+    "id": {
+      "commit": "1d57c014d2859e2cc849898ec7c1c14e48c392d1",
+      "run_id": "52332595129",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "1d57c014d2859e2cc849898ec7c1c14e48c392d1",
+      "id": 52332595129,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-control.yml"
+    },
+    "files": [
+      {
+        "sha": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+        "staged": "contract-tests-u09-u27/.gitignore",
+        "path": "verification/runtime/contract-tests-u09-u27/.gitignore",
+        "blob": "b83d22266ac8aa2f8df2edef68082c789727841d"
+      },
+      {
+        "sha": "e64def4a3d0d676d8d03b136ec224ec56e7733aba6b63c90fd88c0c5865b07b9",
+        "staged": "contract-tests-u09-u27/Cargo.lock",
+        "path": "verification/runtime/contract-tests-u09-u27/Cargo.lock",
+        "blob": "20ca1f4ffe738b44951b5376da2571b4e3ac8f8f"
+      },
+      {
+        "sha": "d43dd27eb56d5bf4a66879adf2dd7d06506e7aa6700508110175a32e7e0ae4f4",
+        "staged": "contract-tests-u09-u27/Cargo.toml",
+        "path": "verification/runtime/contract-tests-u09-u27/Cargo.toml",
+        "blob": "37817a0bfe7c95681b86208347207cb55702ab04"
+      },
+      {
+        "sha": "1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc",
+        "staged": "contract-tests-u09-u27/case-index.json",
+        "path": "verification/runtime/contract-tests-u09-u27/case-index.json",
+        "blob": "85b6663ec24764aadbe228d1b15c145c1dbb4d6c"
+      },
+      {
+        "sha": "96e18544e7e9cfd3b80249e8e0b75805d2dd38f49c27a9c97c6700ea98ef7d29",
+        "staged": "contract-tests-u09-u27/t02-request.json",
+        "path": "verification/runtime/contract-tests-u09-u27/t02-request.json",
+        "blob": "07bf4b71e0ce10f9f73404d92ead6f0f61aabd73"
+      },
+      {
+        "sha": "5f5a39cea3c93ebde3bd66e185f8ed72ef311136131dd7be38cbe749b39e275b",
+        "staged": "contract-tests-u09-u27/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/contract.rs",
+        "blob": "5e2643c35002319cf5fd5ac40fb95f6eaa8192f6"
+      },
+      {
+        "sha": "5d687c90161afeabdea8ae8cb2a25731bd0510d52ad2d590bbeea8eca07de631",
+        "staged": "contract-tests-u09-u27/tests/runtime_u09_u27.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/runtime_u09_u27.rs",
+        "blob": "807ef445f577f16d0070e2aa64c17542961cbf2f"
+      },
+      {
+        "sha": "2ac8cba70c211b567fbb10e8ea354b94aeb91ee2509f292496dc7a48b8a41466",
+        "staged": "contract-tests-u09-u27/tests/target.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/target.rs",
+        "blob": "71ff7f38fee477ab329535eecbe326026bf6a012"
+      },
+      {
+        "sha": "17661454175ea30277731f4c22ecc6071787fef74b87718ebf1543c6f82023fd",
+        "staged": "contract-tests-u09-u27/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-u09-u27/verify-preimplementation.py",
+        "blob": "d70e3e679585903e68ee8596a90949f8639b8db0"
+      },
+      {
+        "sha": "62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306",
+        "staged": "contract-tests/tests/support/mod.rs",
+        "path": "verification/runtime/contract-tests/tests/support/mod.rs",
+        "blob": "b926535af5b2f32b797135eb719777685ed72678"
+      },
+      {
+        "sha": "2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9",
+        "staged": "contract-tests/tests/support/target.rs",
+        "path": "verification/runtime/contract-tests/tests/support/target.rs",
+        "blob": "97ed83ceed00f8e1f0ab9a1a1425c656b68d25d1"
+      }
+    ]
+  },
+  {
+    "name": "t03-001",
+    "id": {
+      "commit": "9caef1b03e9c5ff44193527362ef2834a0ad5897",
+      "run_id": "52399591234",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "9caef1b03e9c5ff44193527362ef2834a0ad5897",
+      "id": 52399591234,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-backend.yml"
+    },
+    "files": [
+      {
+        "sha": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+        "staged": "contract-tests-a01-a23/.gitignore",
+        "path": "verification/runtime/contract-tests-a01-a23/.gitignore",
+        "blob": "b83d22266ac8aa2f8df2edef68082c789727841d"
+      },
+      {
+        "sha": "cf5e7cac9c5ac97901a5b3492e504b98f5d1fa4c1d64a931b334787b5310f689",
+        "staged": "contract-tests-a01-a23/Cargo.lock",
+        "path": "verification/runtime/contract-tests-a01-a23/Cargo.lock",
+        "blob": "492ef45fcd054fe488364cc9208c424ac14816a7"
+      },
+      {
+        "sha": "3e927e5171893159c79fb0a320af7602dad5130b91095fb4c0233ea9368fbd13",
+        "staged": "contract-tests-a01-a23/Cargo.toml",
+        "path": "verification/runtime/contract-tests-a01-a23/Cargo.toml",
+        "blob": "45679af9c668a22526e1e222dbaeaec9936fb91a"
+      },
+      {
+        "sha": "ea26a01f6533bf9fa11c323252801a9a7b4bd60af3e5e5fd3ad0b8077b9fc5f2",
+        "staged": "contract-tests-a01-a23/case-index.json",
+        "path": "verification/runtime/contract-tests-a01-a23/case-index.json",
+        "blob": "7f52a0095b7759e570bcc6b1210397ae689bb45c"
+      },
+      {
+        "sha": "1aabb23339225386f3aa48d3c2e09e3337a0d57470bf333919757e0ea8c10e93",
+        "staged": "contract-tests-a01-a23/t03-request.json",
+        "path": "verification/runtime/contract-tests-a01-a23/t03-request.json",
+        "blob": "dd5dd1a25ab77ece340a652ae7a6d9b8f58a83d0"
+      },
+      {
+        "sha": "d5c45a1e8407515ef0109a5abba9b4ead59856798bb763b1eb3ec9ac33e3ed1d",
+        "staged": "contract-tests-a01-a23/tests/backend_a01_a23.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/backend_a01_a23.rs",
+        "blob": "a342c4d9d2ce37f758706847dbe5eedbccce33e1"
+      },
+      {
+        "sha": "c1f77a8c0c3ade3d82e4bcd2f16b27ec0abc4f57b1574de4ab8c43160491f7d2",
+        "staged": "contract-tests-a01-a23/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/contract.rs",
+        "blob": "d01b5dff98511fb351a7ffa168188b4a17d3fb1b"
+      },
+      {
+        "sha": "abba0c3f4941c150faf84b2b544f2dbfed1768f4d87151253b13f36007a340ce",
+        "staged": "contract-tests-a01-a23/tests/fixtures.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/fixtures.rs",
+        "blob": "b43bc5c8f9c25d1d4e04cf7f2f0e22cf1efb0f71"
+      },
+      {
+        "sha": "cbbe869c014aa3107c9511cfdb1f49473951938dc7fc56d1e33d80f7034b2420",
+        "staged": "contract-tests-a01-a23/tests/target.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/target.rs",
+        "blob": "46c6bc00b7ca146cd4b9806900a8028398697e56"
+      },
+      {
+        "sha": "464fe03ead707c9d10839a1cbf33cb9b2c031f7b33e56c5da2fdc4e84d18ca3d",
+        "staged": "contract-tests-a01-a23/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-a01-a23/verify-preimplementation.py",
+        "blob": "4c57c9ede9a9fa98d9a5de0c103040506b995510"
+      }
+    ]
+  },
+  {
+    "name": "t03-002",
+    "id": {
+      "commit": "5405f2bf1a6fa7ffaba3c8659f77216a35bba88d",
+      "run_id": "52399924698",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "5405f2bf1a6fa7ffaba3c8659f77216a35bba88d",
+      "id": 52399924698,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-backend.yml"
+    },
+    "files": [
+      {
+        "sha": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+        "staged": "contract-tests-a01-a23/.gitignore",
+        "path": "verification/runtime/contract-tests-a01-a23/.gitignore",
+        "blob": "b83d22266ac8aa2f8df2edef68082c789727841d"
+      },
+      {
+        "sha": "cf5e7cac9c5ac97901a5b3492e504b98f5d1fa4c1d64a931b334787b5310f689",
+        "staged": "contract-tests-a01-a23/Cargo.lock",
+        "path": "verification/runtime/contract-tests-a01-a23/Cargo.lock",
+        "blob": "492ef45fcd054fe488364cc9208c424ac14816a7"
+      },
+      {
+        "sha": "3e927e5171893159c79fb0a320af7602dad5130b91095fb4c0233ea9368fbd13",
+        "staged": "contract-tests-a01-a23/Cargo.toml",
+        "path": "verification/runtime/contract-tests-a01-a23/Cargo.toml",
+        "blob": "45679af9c668a22526e1e222dbaeaec9936fb91a"
+      },
+      {
+        "sha": "ad2e0bc92743fd774e314992fd4dd14f330a82477cf22f79d621bca3d6c09dda",
+        "staged": "contract-tests-a01-a23/case-index.json",
+        "path": "verification/runtime/contract-tests-a01-a23/case-index.json",
+        "blob": "c09b0af89a3ce1887ffa3cc8b8c24cc6d5545d70"
+      },
+      {
+        "sha": "8e15852e439eb5634ec350f250868b8304eb89594a3ecd65e4a4e6c076fb7ef3",
+        "staged": "contract-tests-a01-a23/t03-request.json",
+        "path": "verification/runtime/contract-tests-a01-a23/t03-request.json",
+        "blob": "5b77782eb871106bd3aa05c0dc48c2497e0d2839"
+      },
+      {
+        "sha": "6d72cae294209d4056df6722f326fb8e4c230219da88e3aa6f879258e40de221",
+        "staged": "contract-tests-a01-a23/tests/backend_a01_a23.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/backend_a01_a23.rs",
+        "blob": "ff220ec95d455d797e9a2c152f6493c0ffa658e3"
+      },
+      {
+        "sha": "c1f77a8c0c3ade3d82e4bcd2f16b27ec0abc4f57b1574de4ab8c43160491f7d2",
+        "staged": "contract-tests-a01-a23/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/contract.rs",
+        "blob": "d01b5dff98511fb351a7ffa168188b4a17d3fb1b"
+      },
+      {
+        "sha": "abba0c3f4941c150faf84b2b544f2dbfed1768f4d87151253b13f36007a340ce",
+        "staged": "contract-tests-a01-a23/tests/fixtures.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/fixtures.rs",
+        "blob": "b43bc5c8f9c25d1d4e04cf7f2f0e22cf1efb0f71"
+      },
+      {
+        "sha": "cbbe869c014aa3107c9511cfdb1f49473951938dc7fc56d1e33d80f7034b2420",
+        "staged": "contract-tests-a01-a23/tests/target.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/target.rs",
+        "blob": "46c6bc00b7ca146cd4b9806900a8028398697e56"
+      },
+      {
+        "sha": "bb4e7f5e080df6f05c0de643c72342bd55a5efc700e0ca175d0eb7d9b76e71c6",
+        "staged": "contract-tests-a01-a23/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-a01-a23/verify-preimplementation.py",
+        "blob": "3cd6b89d13d963fca30f20cec8d5f2d3ca62c031"
+      }
+    ]
+  },
+  {
+    "name": "t04",
+    "id": {
+      "commit": "510dbcbd132eec7f17d689e2dd9af9da76874a15",
+      "run_id": "52405086798",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "510dbcbd132eec7f17d689e2dd9af9da76874a15",
+      "id": 52405086798,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-integration.yml"
+    },
+    "files": [
+      {
+        "sha": "59072a1a5e8d4bdff21135386f8b5cbea2831e86f5e95cec7d50651eb63d5dff",
+        "staged": "calibration/full.json",
+        "path": "verification/runtime/build-preparation/p04-evidence/full.json",
+        "blob": "3d97a5a7a9a5bacba092ff7be63f1c1a82b61c8e"
+      },
+      {
+        "sha": "809e322de1490586e316c7c73cb9913434f704e179937e149f1b75302df25614",
+        "staged": "calibration/partial.json",
+        "path": "verification/runtime/build-preparation/p04-evidence/partial.json",
+        "blob": "0e0b78076d251855a638be0779017b5480ea35ff"
+      },
+      {
+        "sha": "ad2e0bc92743fd774e314992fd4dd14f330a82477cf22f79d621bca3d6c09dda",
+        "staged": "contract-tests-a01-a23/case-index.json",
+        "path": "verification/runtime/contract-tests-a01-a23/case-index.json",
+        "blob": "c09b0af89a3ce1887ffa3cc8b8c24cc6d5545d70"
+      },
+      {
+        "sha": "337613937fda3acd2ba7834aa3e1b1eacfe04c9cafb336dfd6dfb7b6827d8f3e",
+        "staged": "contract-tests-i01-i06/.gitignore",
+        "path": "verification/runtime/contract-tests-i01-i06/.gitignore",
+        "blob": "6a506175ae19e034156b8108066d99b938d2090c"
+      },
+      {
+        "sha": "6f90b63f592746dab5d4b07bc3a15877e46ca6b42f7265887515f662f8ebaf0d",
+        "staged": "contract-tests-i01-i06/Cargo.lock",
+        "path": "verification/runtime/contract-tests-i01-i06/Cargo.lock",
+        "blob": "f4389929934f8e1c6bf24708df9ff7d2e4555ba0"
+      },
+      {
+        "sha": "1f647f8ba83b74d0db0d2dbc58a1ab99d72385e497b37d1f78dcade88259c9c6",
+        "staged": "contract-tests-i01-i06/Cargo.toml",
+        "path": "verification/runtime/contract-tests-i01-i06/Cargo.toml",
+        "blob": "e10968e79dd83e2b4f972770536888d7e4fb7f23"
+      },
+      {
+        "sha": "e0bf88366a12dfc06ccccdf262315744a0fa5950fc7ebec4deeba8613a6407a3",
+        "staged": "contract-tests-i01-i06/case-index.json",
+        "path": "verification/runtime/contract-tests-i01-i06/case-index.json",
+        "blob": "6c877be5a5a9989531c1d9aac3fdb30c21d8a6e9"
+      },
+      {
+        "sha": "39ba393a292a8fe1b28ddc54de7ee6801a44a824e2e2388e9a206483ae85d46d",
+        "staged": "contract-tests-i01-i06/fixture_process.py",
+        "path": "verification/runtime/contract-tests-i01-i06/fixture_process.py",
+        "blob": "1e86814252917c897f46826fe5f8f649e0da49d6"
+      },
+      {
+        "sha": "d34c6bbefd2200e49c60e7840f22477c5723478e9d3cc1324dceb340b2190594",
+        "staged": "contract-tests-i01-i06/t04-request.json",
+        "path": "verification/runtime/contract-tests-i01-i06/t04-request.json",
+        "blob": "a66f10c2fb1540ec5214510b61ea3bcc0cc7578d"
+      },
+      {
+        "sha": "a6f09e0b52102dfc25d37938ec3e11663807d9b164f7448f10cbf7c45877f45a",
+        "staged": "contract-tests-i01-i06/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/contract.rs",
+        "blob": "bb65b661fbc51da9eabc5459b48aabf03a9ebe82"
+      },
+      {
+        "sha": "5f0b0cb9840c8cb407823ca22d69ef7f1a390013f04d6192ce7b62a3275a69b1",
+        "staged": "contract-tests-i01-i06/tests/integration_i01_i06.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs",
+        "blob": "4bbb162c542940b02471b9c373ae6a4953e62ba4"
+      },
+      {
+        "sha": "9e8360f508253f427401d967b59cba293e03cd27bad5c057a9425da5bd32a0d9",
+        "staged": "contract-tests-i01-i06/tests/target.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/target.rs",
+        "blob": "01fab2dc07968855340ca3d9e41997b3d41ec0b1"
+      },
+      {
+        "sha": "143dc8e7162335e5ea2eb0d0d425be6b946ea20173c153dbb34ea9f79994f268",
+        "staged": "contract-tests-i01-i06/tests/unix_fixture.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/unix_fixture.rs",
+        "blob": "f0a4e56ecf18507f84ac4d4cfa8f0b436d85fff1"
+      },
+      {
+        "sha": "6f515eebd876a738a33ac3fbb16d9df9e8cd7d42b94e2fa5caabb21c222985ae",
+        "staged": "contract-tests-i01-i06/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-i01-i06/verify-preimplementation.py",
+        "blob": "0f52bd5b505b11ac120984092d80609873d1d8ad"
+      },
+      {
+        "sha": "2accf91f869154433aa4abad15391a5022f5d6d63867cf7088f695fdb3065d14",
+        "staged": "contract-tests-i01-i06/verify-unit-coverage.py",
+        "path": "verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py",
+        "blob": "56d9518df19b2f0499e4ae8b138562034797d046"
+      },
+      {
+        "sha": "1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc",
+        "staged": "contract-tests-u09-u27/case-index.json",
+        "path": "verification/runtime/contract-tests-u09-u27/case-index.json",
+        "blob": "85b6663ec24764aadbe228d1b15c145c1dbb4d6c"
+      },
+      {
+        "sha": "5f5a39cea3c93ebde3bd66e185f8ed72ef311136131dd7be38cbe749b39e275b",
+        "staged": "contract-tests-u09-u27/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/contract.rs",
+        "blob": "5e2643c35002319cf5fd5ac40fb95f6eaa8192f6"
+      },
+      {
+        "sha": "811a52521e9359796e66e912513e6b0d1803ed7751673c77e0c28e63d6bb243a",
+        "staged": "contract-tests/case-index.json",
+        "path": "verification/runtime/contract-tests/case-index.json",
+        "blob": "351e965615cbae463c997bfc826257526073a380"
+      },
+      {
+        "sha": "62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306",
+        "staged": "contract-tests/tests/support/mod.rs",
+        "path": "verification/runtime/contract-tests/tests/support/mod.rs",
+        "blob": "b926535af5b2f32b797135eb719777685ed72678"
+      },
+      {
+        "sha": "2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9",
+        "staged": "contract-tests/tests/support/target.rs",
+        "path": "verification/runtime/contract-tests/tests/support/target.rs",
+        "blob": "97ed83ceed00f8e1f0ab9a1a1425c656b68d25d1"
+      }
+    ]
+  },
+  {
+    "name": "t05-01",
+    "id": {
+      "commit": "7a935e919e8f091e785b00427a1c43ac5cac52ad",
+      "run_id": "53140960423",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "7a935e919e8f091e785b00427a1c43ac5cac52ad",
+      "id": 53140960423,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-first.yml"
+    },
+    "files": [
+      {
+        "sha": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+        "staged": ".gitignore",
+        "path": "verification/runtime/contract-tests/.gitignore",
+        "blob": "b83d22266ac8aa2f8df2edef68082c789727841d"
+      },
+      {
+        "sha": "53e8f18a8e432ef46fa0a6e8e27f49647f36cc32d34ca0ecae07d72c84cb6f11",
+        "staged": "Cargo.lock",
+        "path": "verification/runtime/contract-tests/Cargo.lock",
+        "blob": "df49155dfd62f37b9b28d34c6f24d45b6914d6ed"
+      },
+      {
+        "sha": "90c2e6e7e2156c6aacf7de0f5b36a9e77f11d3a05c05b9f1b4f2c68e4a5beb06",
+        "staged": "Cargo.toml",
+        "path": "verification/runtime/contract-tests/Cargo.toml",
+        "blob": "9164d369901363b403e58e9f6d7aded9b105dda5"
+      },
+      {
+        "sha": "811a52521e9359796e66e912513e6b0d1803ed7751673c77e0c28e63d6bb243a",
+        "staged": "case-index.json",
+        "path": "verification/runtime/contract-tests/case-index.json",
+        "blob": "351e965615cbae463c997bfc826257526073a380"
+      },
+      {
+        "sha": "ccf3fa1f44f3e2b90ecc112368500ac8b3255ac4a66971c325701141ebdcda37",
+        "staged": "t01-request.json",
+        "path": "verification/runtime/contract-tests/t01-request.json",
+        "blob": "c547580830acb4d443059898bf258ca0bc90a7a3"
+      },
+      {
+        "sha": "49a0fbcfa679eaa375fbbb1d23c2244c2af159fb1a177a194ed934b1405de654",
+        "staged": "tests/runtime_u01_u08.rs",
+        "path": "verification/runtime/contract-tests/tests/runtime_u01_u08.rs",
+        "blob": "40d4e09a0caa9aef0f69805c4fb27fa7170f49ea"
+      },
+      {
+        "sha": "62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306",
+        "staged": "tests/support/mod.rs",
+        "path": "verification/runtime/contract-tests/tests/support/mod.rs",
+        "blob": "b926535af5b2f32b797135eb719777685ed72678"
+      },
+      {
+        "sha": "2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9",
+        "staged": "tests/support/target.rs",
+        "path": "verification/runtime/contract-tests/tests/support/target.rs",
+        "blob": "97ed83ceed00f8e1f0ab9a1a1425c656b68d25d1"
+      },
+      {
+        "sha": "3140dd6179f7f1fc4edad85823ac6014eab27a3f2dd9e45ba84dd8d75f148471",
+        "staged": "verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests/verify-preimplementation.py",
+        "blob": "55a287a21b98d17b37cd228df2b8a8627e9ce2aa"
+      }
+    ]
+  },
+  {
+    "name": "t05-02",
+    "id": {
+      "commit": "56d8e68720bd263c9b329ffe3e932e39959e9d70",
+      "run_id": "53166806318",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "56d8e68720bd263c9b329ffe3e932e39959e9d70",
+      "id": 53166806318,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-control.yml"
+    },
+    "files": [
+      {
+        "sha": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+        "staged": "contract-tests-u09-u27/.gitignore",
+        "path": "verification/runtime/contract-tests-u09-u27/.gitignore",
+        "blob": "b83d22266ac8aa2f8df2edef68082c789727841d"
+      },
+      {
+        "sha": "e64def4a3d0d676d8d03b136ec224ec56e7733aba6b63c90fd88c0c5865b07b9",
+        "staged": "contract-tests-u09-u27/Cargo.lock",
+        "path": "verification/runtime/contract-tests-u09-u27/Cargo.lock",
+        "blob": "20ca1f4ffe738b44951b5376da2571b4e3ac8f8f"
+      },
+      {
+        "sha": "d43dd27eb56d5bf4a66879adf2dd7d06506e7aa6700508110175a32e7e0ae4f4",
+        "staged": "contract-tests-u09-u27/Cargo.toml",
+        "path": "verification/runtime/contract-tests-u09-u27/Cargo.toml",
+        "blob": "37817a0bfe7c95681b86208347207cb55702ab04"
+      },
+      {
+        "sha": "1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc",
+        "staged": "contract-tests-u09-u27/case-index.json",
+        "path": "verification/runtime/contract-tests-u09-u27/case-index.json",
+        "blob": "85b6663ec24764aadbe228d1b15c145c1dbb4d6c"
+      },
+      {
+        "sha": "e83db5f57d14242dd0e74f2cf39b4bb08d3d7ce803a77581cbaaf76a4ea5bd41",
+        "staged": "contract-tests-u09-u27/t02-request.json",
+        "path": "verification/runtime/contract-tests-u09-u27/t02-request.json",
+        "blob": "927fe9d40cf93e4ca2044a351df340b0e9f87227"
+      },
+      {
+        "sha": "8b45daf0bbf4816adc013b539074a5365d5a65718bb19f5cc6cd04eb9630ae66",
+        "staged": "contract-tests-u09-u27/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/contract.rs",
+        "blob": "ca1b5de0e629b3ace923f9102c588fea721fe919"
+      },
+      {
+        "sha": "5420f8d512dc9f40f3c9ce221ee3916504815314325a62f44604bc9945bdd92f",
+        "staged": "contract-tests-u09-u27/tests/runtime_u09_u27.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/runtime_u09_u27.rs",
+        "blob": "02b570045ab4524a3b6fcef559346df98eb41633"
+      },
+      {
+        "sha": "2ac8cba70c211b567fbb10e8ea354b94aeb91ee2509f292496dc7a48b8a41466",
+        "staged": "contract-tests-u09-u27/tests/target.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/target.rs",
+        "blob": "71ff7f38fee477ab329535eecbe326026bf6a012"
+      },
+      {
+        "sha": "e4c4661ce0d11b8c874c852e8e1c079b72ec5053c6b46a0d3890eda97e471308",
+        "staged": "contract-tests-u09-u27/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-u09-u27/verify-preimplementation.py",
+        "blob": "45d1defcdce8281a688212818c1f5d3b7a8e0e9e"
+      },
+      {
+        "sha": "62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306",
+        "staged": "contract-tests/tests/support/mod.rs",
+        "path": "verification/runtime/contract-tests/tests/support/mod.rs",
+        "blob": "b926535af5b2f32b797135eb719777685ed72678"
+      },
+      {
+        "sha": "2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9",
+        "staged": "contract-tests/tests/support/target.rs",
+        "path": "verification/runtime/contract-tests/tests/support/target.rs",
+        "blob": "97ed83ceed00f8e1f0ab9a1a1425c656b68d25d1"
+      }
+    ]
+  },
+  {
+    "name": "t05-03",
+    "id": {
+      "commit": "6c018cb6fd8761ba339f897ef2d230d4ba120fc4",
+      "run_id": "53168830524",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "6c018cb6fd8761ba339f897ef2d230d4ba120fc4",
+      "id": 53168830524,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-backend.yml"
+    },
+    "files": [
+      {
+        "sha": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+        "staged": "contract-tests-a01-a23/.gitignore",
+        "path": "verification/runtime/contract-tests-a01-a23/.gitignore",
+        "blob": "b83d22266ac8aa2f8df2edef68082c789727841d"
+      },
+      {
+        "sha": "cf5e7cac9c5ac97901a5b3492e504b98f5d1fa4c1d64a931b334787b5310f689",
+        "staged": "contract-tests-a01-a23/Cargo.lock",
+        "path": "verification/runtime/contract-tests-a01-a23/Cargo.lock",
+        "blob": "492ef45fcd054fe488364cc9208c424ac14816a7"
+      },
+      {
+        "sha": "3e927e5171893159c79fb0a320af7602dad5130b91095fb4c0233ea9368fbd13",
+        "staged": "contract-tests-a01-a23/Cargo.toml",
+        "path": "verification/runtime/contract-tests-a01-a23/Cargo.toml",
+        "blob": "45679af9c668a22526e1e222dbaeaec9936fb91a"
+      },
+      {
+        "sha": "21205905d253661544e1c7fbc768c768a74b982e605c052b673753c21f1a5b14",
+        "staged": "contract-tests-a01-a23/case-index.json",
+        "path": "verification/runtime/contract-tests-a01-a23/case-index.json",
+        "blob": "5bb75ef2e2c86f32c69877d7dc9ed0605753a6a1"
+      },
+      {
+        "sha": "d50201a7c2cf91fcfaae4bfaa4fec2e4c361bc0c8a3ea90fc17d327d7339fd44",
+        "staged": "contract-tests-a01-a23/t03-request.json",
+        "path": "verification/runtime/contract-tests-a01-a23/t03-request.json",
+        "blob": "d7012e7063fe149300052c9e7c51b841aa2dfee6"
+      },
+      {
+        "sha": "00bd673a61d3ebf369f5605082a9b78fc0d806b525f06a4c96ac5d2959400da9",
+        "staged": "contract-tests-a01-a23/tests/backend_a01_a23.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/backend_a01_a23.rs",
+        "blob": "71bbd0b751cac46cced213d2fbc08fdf7c243a1a"
+      },
+      {
+        "sha": "f6b199a38c7a908bdf718fea8ec8f91bfa8d808b2db10c135ff0755206e227cc",
+        "staged": "contract-tests-a01-a23/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/contract.rs",
+        "blob": "0c27e8854dab0c8542c17c57bcd7fdf94669d8ce"
+      },
+      {
+        "sha": "127d3a83baf5ecd9952957b599cd8b008eb0828dcba06484dbf2f638e02ea964",
+        "staged": "contract-tests-a01-a23/tests/fixtures.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/fixtures.rs",
+        "blob": "1166bf3190f88d52bb1f531e757d77ec6e09bfca"
+      },
+      {
+        "sha": "cbbe869c014aa3107c9511cfdb1f49473951938dc7fc56d1e33d80f7034b2420",
+        "staged": "contract-tests-a01-a23/tests/target.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/target.rs",
+        "blob": "46c6bc00b7ca146cd4b9806900a8028398697e56"
+      },
+      {
+        "sha": "16721860534d496e8eeaf1fbd663cce81c6aaa83483b810f849b48ba9d5ad0cc",
+        "staged": "contract-tests-a01-a23/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-a01-a23/verify-preimplementation.py",
+        "blob": "500d6d14c5d4d0856fd3f596faa120e9dd64dd12"
+      }
+    ]
+  },
+  {
+    "name": "t05-04-first",
+    "id": {
+      "commit": "c6752dc06410632371420c697bbe1f2cff2b8334",
+      "run_id": "53171055421",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "c6752dc06410632371420c697bbe1f2cff2b8334",
+      "id": 53171055421,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-integration.yml"
+    },
+    "files": [
+      {
+        "sha": "59072a1a5e8d4bdff21135386f8b5cbea2831e86f5e95cec7d50651eb63d5dff",
+        "staged": "calibration/full.json",
+        "path": "verification/runtime/build-preparation/p04-evidence/full.json",
+        "blob": "3d97a5a7a9a5bacba092ff7be63f1c1a82b61c8e"
+      },
+      {
+        "sha": "809e322de1490586e316c7c73cb9913434f704e179937e149f1b75302df25614",
+        "staged": "calibration/partial.json",
+        "path": "verification/runtime/build-preparation/p04-evidence/partial.json",
+        "blob": "0e0b78076d251855a638be0779017b5480ea35ff"
+      },
+      {
+        "sha": "21205905d253661544e1c7fbc768c768a74b982e605c052b673753c21f1a5b14",
+        "staged": "contract-tests-a01-a23/case-index.json",
+        "path": "verification/runtime/contract-tests-a01-a23/case-index.json",
+        "blob": "5bb75ef2e2c86f32c69877d7dc9ed0605753a6a1"
+      },
+      {
+        "sha": "337613937fda3acd2ba7834aa3e1b1eacfe04c9cafb336dfd6dfb7b6827d8f3e",
+        "staged": "contract-tests-i01-i06/.gitignore",
+        "path": "verification/runtime/contract-tests-i01-i06/.gitignore",
+        "blob": "6a506175ae19e034156b8108066d99b938d2090c"
+      },
+      {
+        "sha": "6f90b63f592746dab5d4b07bc3a15877e46ca6b42f7265887515f662f8ebaf0d",
+        "staged": "contract-tests-i01-i06/Cargo.lock",
+        "path": "verification/runtime/contract-tests-i01-i06/Cargo.lock",
+        "blob": "f4389929934f8e1c6bf24708df9ff7d2e4555ba0"
+      },
+      {
+        "sha": "1f647f8ba83b74d0db0d2dbc58a1ab99d72385e497b37d1f78dcade88259c9c6",
+        "staged": "contract-tests-i01-i06/Cargo.toml",
+        "path": "verification/runtime/contract-tests-i01-i06/Cargo.toml",
+        "blob": "e10968e79dd83e2b4f972770536888d7e4fb7f23"
+      },
+      {
+        "sha": "bf03c0a1da16aad31003627838c850bddf2fa4f66b3059c6826912b39d222e17",
+        "staged": "contract-tests-i01-i06/case-index.json",
+        "path": "verification/runtime/contract-tests-i01-i06/case-index.json",
+        "blob": "4ebaf9a8105fdde1f54b727b207b852911270832"
+      },
+      {
+        "sha": "39ba393a292a8fe1b28ddc54de7ee6801a44a824e2e2388e9a206483ae85d46d",
+        "staged": "contract-tests-i01-i06/fixture_process.py",
+        "path": "verification/runtime/contract-tests-i01-i06/fixture_process.py",
+        "blob": "1e86814252917c897f46826fe5f8f649e0da49d6"
+      },
+      {
+        "sha": "69261baeeb160be87a74fb266e352e62abbbb57e0d5c52f86f1c790ab0815111",
+        "staged": "contract-tests-i01-i06/t04-request.json",
+        "path": "verification/runtime/contract-tests-i01-i06/t04-request.json",
+        "blob": "f4f04248f658b48260a3bab1f165f789451dbd7a"
+      },
+      {
+        "sha": "80b77025b55a0d09a1bf55d1bca8b3b2dfedaac2351527fe1e7ca5f1c402d10e",
+        "staged": "contract-tests-i01-i06/tests/checks.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/checks.rs",
+        "blob": "a42f4e09503654df230a59e6afb580a38a71aca2"
+      },
+      {
+        "sha": "228aede2cc027f1fcebd355ad63bd793def68a35db49ec400ae0d932676290df",
+        "staged": "contract-tests-i01-i06/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/contract.rs",
+        "blob": "e4f139293b11b5fceba2dd26a97d6c90c1063de4"
+      },
+      {
+        "sha": "c6e2114f98d474bab78e750d55a078f51af208056f362e29ced50d9cfd7724ab",
+        "staged": "contract-tests-i01-i06/tests/integration_i01_i06.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs",
+        "blob": "f3404944a5369948668daff5f9f6925473466dda"
+      },
+      {
+        "sha": "53b4c72d754cb895820377697c1f5832619fd3137f074328b269917f4e398e8e",
+        "staged": "contract-tests-i01-i06/tests/target.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/target.rs",
+        "blob": "2e76785ff33e777cc3eb39784862ea70a98754dc"
+      },
+      {
+        "sha": "53458ec9f6d576b9ce53e450cd5df06961d566db10821603f1e201b4966e1e06",
+        "staged": "contract-tests-i01-i06/tests/unix_fixture.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/unix_fixture.rs",
+        "blob": "5a8af86c5811abed3c29561693f28633e57eb615"
+      },
+      {
+        "sha": "2ec8ff2e3e122cb7c7a1a98b8026ca2a33e166a8a10e093ba940e7eb0360a794",
+        "staged": "contract-tests-i01-i06/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-i01-i06/verify-preimplementation.py",
+        "blob": "899ab4845d13ae6ac2847ca9cfc5083fc1e16788"
+      },
+      {
+        "sha": "50622e576b264322125bd96927190ba532c26398a23c3c96b6ff73de46cb04ef",
+        "staged": "contract-tests-i01-i06/verify-unit-coverage.py",
+        "path": "verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py",
+        "blob": "0edce791371de0d7c37b93298b7bddf027770f2b"
+      },
+      {
+        "sha": "1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc",
+        "staged": "contract-tests-u09-u27/case-index.json",
+        "path": "verification/runtime/contract-tests-u09-u27/case-index.json",
+        "blob": "85b6663ec24764aadbe228d1b15c145c1dbb4d6c"
+      },
+      {
+        "sha": "8b45daf0bbf4816adc013b539074a5365d5a65718bb19f5cc6cd04eb9630ae66",
+        "staged": "contract-tests-u09-u27/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/contract.rs",
+        "blob": "ca1b5de0e629b3ace923f9102c588fea721fe919"
+      },
+      {
+        "sha": "811a52521e9359796e66e912513e6b0d1803ed7751673c77e0c28e63d6bb243a",
+        "staged": "contract-tests/case-index.json",
+        "path": "verification/runtime/contract-tests/case-index.json",
+        "blob": "351e965615cbae463c997bfc826257526073a380"
+      },
+      {
+        "sha": "62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306",
+        "staged": "contract-tests/tests/support/mod.rs",
+        "path": "verification/runtime/contract-tests/tests/support/mod.rs",
+        "blob": "b926535af5b2f32b797135eb719777685ed72678"
+      },
+      {
+        "sha": "2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9",
+        "staged": "contract-tests/tests/support/target.rs",
+        "path": "verification/runtime/contract-tests/tests/support/target.rs",
+        "blob": "97ed83ceed00f8e1f0ab9a1a1425c656b68d25d1"
+      }
+    ]
+  },
+  {
+    "name": "t05-04",
+    "id": {
+      "commit": "116098e1b918fedf850c39d7ef504a07b264c7c2",
+      "run_id": "53171492308",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "116098e1b918fedf850c39d7ef504a07b264c7c2",
+      "id": 53171492308,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-integration.yml"
+    },
+    "files": [
+      {
+        "sha": "59072a1a5e8d4bdff21135386f8b5cbea2831e86f5e95cec7d50651eb63d5dff",
+        "staged": "calibration/full.json",
+        "path": "verification/runtime/build-preparation/p04-evidence/full.json",
+        "blob": "3d97a5a7a9a5bacba092ff7be63f1c1a82b61c8e"
+      },
+      {
+        "sha": "809e322de1490586e316c7c73cb9913434f704e179937e149f1b75302df25614",
+        "staged": "calibration/partial.json",
+        "path": "verification/runtime/build-preparation/p04-evidence/partial.json",
+        "blob": "0e0b78076d251855a638be0779017b5480ea35ff"
+      },
+      {
+        "sha": "21205905d253661544e1c7fbc768c768a74b982e605c052b673753c21f1a5b14",
+        "staged": "contract-tests-a01-a23/case-index.json",
+        "path": "verification/runtime/contract-tests-a01-a23/case-index.json",
+        "blob": "5bb75ef2e2c86f32c69877d7dc9ed0605753a6a1"
+      },
+      {
+        "sha": "337613937fda3acd2ba7834aa3e1b1eacfe04c9cafb336dfd6dfb7b6827d8f3e",
+        "staged": "contract-tests-i01-i06/.gitignore",
+        "path": "verification/runtime/contract-tests-i01-i06/.gitignore",
+        "blob": "6a506175ae19e034156b8108066d99b938d2090c"
+      },
+      {
+        "sha": "6f90b63f592746dab5d4b07bc3a15877e46ca6b42f7265887515f662f8ebaf0d",
+        "staged": "contract-tests-i01-i06/Cargo.lock",
+        "path": "verification/runtime/contract-tests-i01-i06/Cargo.lock",
+        "blob": "f4389929934f8e1c6bf24708df9ff7d2e4555ba0"
+      },
+      {
+        "sha": "1f647f8ba83b74d0db0d2dbc58a1ab99d72385e497b37d1f78dcade88259c9c6",
+        "staged": "contract-tests-i01-i06/Cargo.toml",
+        "path": "verification/runtime/contract-tests-i01-i06/Cargo.toml",
+        "blob": "e10968e79dd83e2b4f972770536888d7e4fb7f23"
+      },
+      {
+        "sha": "bf03c0a1da16aad31003627838c850bddf2fa4f66b3059c6826912b39d222e17",
+        "staged": "contract-tests-i01-i06/case-index.json",
+        "path": "verification/runtime/contract-tests-i01-i06/case-index.json",
+        "blob": "4ebaf9a8105fdde1f54b727b207b852911270832"
+      },
+      {
+        "sha": "39ba393a292a8fe1b28ddc54de7ee6801a44a824e2e2388e9a206483ae85d46d",
+        "staged": "contract-tests-i01-i06/fixture_process.py",
+        "path": "verification/runtime/contract-tests-i01-i06/fixture_process.py",
+        "blob": "1e86814252917c897f46826fe5f8f649e0da49d6"
+      },
+      {
+        "sha": "3ca11b51107858114e7d0dd32104253d624c7531ec626ec9f5fbb548130bc31e",
+        "staged": "contract-tests-i01-i06/t04-request.json",
+        "path": "verification/runtime/contract-tests-i01-i06/t04-request.json",
+        "blob": "567093dc21cdc7d9c82e03b4901be55e2267e6d9"
+      },
+      {
+        "sha": "80b77025b55a0d09a1bf55d1bca8b3b2dfedaac2351527fe1e7ca5f1c402d10e",
+        "staged": "contract-tests-i01-i06/tests/checks.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/checks.rs",
+        "blob": "a42f4e09503654df230a59e6afb580a38a71aca2"
+      },
+      {
+        "sha": "228aede2cc027f1fcebd355ad63bd793def68a35db49ec400ae0d932676290df",
+        "staged": "contract-tests-i01-i06/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/contract.rs",
+        "blob": "e4f139293b11b5fceba2dd26a97d6c90c1063de4"
+      },
+      {
+        "sha": "ec85f7c5ec0979e4e6807f5287541906ad296e0546da45b4c2730c9648177604",
+        "staged": "contract-tests-i01-i06/tests/integration_i01_i06.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs",
+        "blob": "59d8a311d0865c9afc8a72107ad45c6619435092"
+      },
+      {
+        "sha": "53b4c72d754cb895820377697c1f5832619fd3137f074328b269917f4e398e8e",
+        "staged": "contract-tests-i01-i06/tests/target.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/target.rs",
+        "blob": "2e76785ff33e777cc3eb39784862ea70a98754dc"
+      },
+      {
+        "sha": "53458ec9f6d576b9ce53e450cd5df06961d566db10821603f1e201b4966e1e06",
+        "staged": "contract-tests-i01-i06/tests/unix_fixture.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/unix_fixture.rs",
+        "blob": "5a8af86c5811abed3c29561693f28633e57eb615"
+      },
+      {
+        "sha": "2ec8ff2e3e122cb7c7a1a98b8026ca2a33e166a8a10e093ba940e7eb0360a794",
+        "staged": "contract-tests-i01-i06/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-i01-i06/verify-preimplementation.py",
+        "blob": "899ab4845d13ae6ac2847ca9cfc5083fc1e16788"
+      },
+      {
+        "sha": "96cad4e450e3ff8ae727c996b87707875cdc0d80d84a973ed7fc96c79e26876a",
+        "staged": "contract-tests-i01-i06/verify-unit-coverage.py",
+        "path": "verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py",
+        "blob": "26fef7e9abdd6ee7b11afdce365f704c47ecc717"
+      },
+      {
+        "sha": "1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc",
+        "staged": "contract-tests-u09-u27/case-index.json",
+        "path": "verification/runtime/contract-tests-u09-u27/case-index.json",
+        "blob": "85b6663ec24764aadbe228d1b15c145c1dbb4d6c"
+      },
+      {
+        "sha": "8b45daf0bbf4816adc013b539074a5365d5a65718bb19f5cc6cd04eb9630ae66",
+        "staged": "contract-tests-u09-u27/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/contract.rs",
+        "blob": "ca1b5de0e629b3ace923f9102c588fea721fe919"
+      },
+      {
+        "sha": "811a52521e9359796e66e912513e6b0d1803ed7751673c77e0c28e63d6bb243a",
+        "staged": "contract-tests/case-index.json",
+        "path": "verification/runtime/contract-tests/case-index.json",
+        "blob": "351e965615cbae463c997bfc826257526073a380"
+      },
+      {
+        "sha": "62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306",
+        "staged": "contract-tests/tests/support/mod.rs",
+        "path": "verification/runtime/contract-tests/tests/support/mod.rs",
+        "blob": "b926535af5b2f32b797135eb719777685ed72678"
+      },
+      {
+        "sha": "2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9",
+        "staged": "contract-tests/tests/support/target.rs",
+        "path": "verification/runtime/contract-tests/tests/support/target.rs",
+        "blob": "97ed83ceed00f8e1f0ab9a1a1425c656b68d25d1"
+      }
+    ]
+  },
+  {
+    "name": "t05-06-c",
+    "id": {
+      "commit": "c58747ace664434a993eda824dc9c27e3f85e6b6",
+      "run_id": "53245038451",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "c58747ace664434a993eda824dc9c27e3f85e6b6",
+      "id": 53245038451,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-backend.yml"
+    },
+    "files": [
+      {
+        "sha": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+        "staged": "contract-tests-a01-a23/.gitignore",
+        "path": "verification/runtime/contract-tests-a01-a23/.gitignore",
+        "blob": "b83d22266ac8aa2f8df2edef68082c789727841d"
+      },
+      {
+        "sha": "cf5e7cac9c5ac97901a5b3492e504b98f5d1fa4c1d64a931b334787b5310f689",
+        "staged": "contract-tests-a01-a23/Cargo.lock",
+        "path": "verification/runtime/contract-tests-a01-a23/Cargo.lock",
+        "blob": "492ef45fcd054fe488364cc9208c424ac14816a7"
+      },
+      {
+        "sha": "3e927e5171893159c79fb0a320af7602dad5130b91095fb4c0233ea9368fbd13",
+        "staged": "contract-tests-a01-a23/Cargo.toml",
+        "path": "verification/runtime/contract-tests-a01-a23/Cargo.toml",
+        "blob": "45679af9c668a22526e1e222dbaeaec9936fb91a"
+      },
+      {
+        "sha": "21205905d253661544e1c7fbc768c768a74b982e605c052b673753c21f1a5b14",
+        "staged": "contract-tests-a01-a23/case-index.json",
+        "path": "verification/runtime/contract-tests-a01-a23/case-index.json",
+        "blob": "5bb75ef2e2c86f32c69877d7dc9ed0605753a6a1"
+      },
+      {
+        "sha": "a8d3d0a38d8457cb74e661fc517781127e2e36b443cc6fb57199fc6b61525932",
+        "staged": "contract-tests-a01-a23/t03-request.json",
+        "path": "verification/runtime/contract-tests-a01-a23/t03-request.json",
+        "blob": "bee5124d5800adadb6a6ab0addb6fd65300b448b"
+      },
+      {
+        "sha": "b11ac0d1e58dfdc7b8481a4b58063342d7ee9d2bcebacedcc973e1d0aef5c6b3",
+        "staged": "contract-tests-a01-a23/tests/backend_a01_a23.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/backend_a01_a23.rs",
+        "blob": "1ec4415b229e7762d627f4e203e860c21caf1105"
+      },
+      {
+        "sha": "3ace6598a237e3e2453f4223a681230d317cad738ef00f64838919b1491cf38f",
+        "staged": "contract-tests-a01-a23/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/contract.rs",
+        "blob": "14b5a64dd398b3596251b19c08603dbdb0f2b7fc"
+      },
+      {
+        "sha": "127d3a83baf5ecd9952957b599cd8b008eb0828dcba06484dbf2f638e02ea964",
+        "staged": "contract-tests-a01-a23/tests/fixtures.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/fixtures.rs",
+        "blob": "1166bf3190f88d52bb1f531e757d77ec6e09bfca"
+      },
+      {
+        "sha": "cbbe869c014aa3107c9511cfdb1f49473951938dc7fc56d1e33d80f7034b2420",
+        "staged": "contract-tests-a01-a23/tests/target.rs",
+        "path": "verification/runtime/contract-tests-a01-a23/tests/target.rs",
+        "blob": "46c6bc00b7ca146cd4b9806900a8028398697e56"
+      },
+      {
+        "sha": "21c4f272959da15673fd0da3251b99e8549a370ebd5debfd90771fe2e237dab9",
+        "staged": "contract-tests-a01-a23/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-a01-a23/verify-preimplementation.py",
+        "blob": "ffaef6780c1924a24a0241d0b2d74f9cc11ee9d9"
+      }
+    ]
+  },
+  {
+    "name": "t05-06-e",
+    "id": {
+      "commit": "6ba691116839c8e54c358f49d27358c8497c7819",
+      "run_id": "53265226415",
+      "attempt": "1",
+      "image_version": "20261129.29.1"
+    },
+    "run": {
+      "head": "6ba691116839c8e54c358f49d27358c8497c7819",
+      "id": 53265226415,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "branch": "develop",
+      "workflow": ".github/workflows/runtime-test-integration.yml"
+    },
+    "files": [
+      {
+        "sha": "59072a1a5e8d4bdff21135386f8b5cbea2831e86f5e95cec7d50651eb63d5dff",
+        "staged": "calibration/full.json",
+        "path": "verification/runtime/build-preparation/p04-evidence/full.json",
+        "blob": "3d97a5a7a9a5bacba092ff7be63f1c1a82b61c8e"
+      },
+      {
+        "sha": "809e322de1490586e316c7c73cb9913434f704e179937e149f1b75302df25614",
+        "staged": "calibration/partial.json",
+        "path": "verification/runtime/build-preparation/p04-evidence/partial.json",
+        "blob": "0e0b78076d251855a638be0779017b5480ea35ff"
+      },
+      {
+        "sha": "21205905d253661544e1c7fbc768c768a74b982e605c052b673753c21f1a5b14",
+        "staged": "contract-tests-a01-a23/case-index.json",
+        "path": "verification/runtime/contract-tests-a01-a23/case-index.json",
+        "blob": "5bb75ef2e2c86f32c69877d7dc9ed0605753a6a1"
+      },
+      {
+        "sha": "337613937fda3acd2ba7834aa3e1b1eacfe04c9cafb336dfd6dfb7b6827d8f3e",
+        "staged": "contract-tests-i01-i06/.gitignore",
+        "path": "verification/runtime/contract-tests-i01-i06/.gitignore",
+        "blob": "6a506175ae19e034156b8108066d99b938d2090c"
+      },
+      {
+        "sha": "6f90b63f592746dab5d4b07bc3a15877e46ca6b42f7265887515f662f8ebaf0d",
+        "staged": "contract-tests-i01-i06/Cargo.lock",
+        "path": "verification/runtime/contract-tests-i01-i06/Cargo.lock",
+        "blob": "f4389929934f8e1c6bf24708df9ff7d2e4555ba0"
+      },
+      {
+        "sha": "1f647f8ba83b74d0db0d2dbc58a1ab99d72385e497b37d1f78dcade88259c9c6",
+        "staged": "contract-tests-i01-i06/Cargo.toml",
+        "path": "verification/runtime/contract-tests-i01-i06/Cargo.toml",
+        "blob": "e10968e79dd83e2b4f972770536888d7e4fb7f23"
+      },
+      {
+        "sha": "bf03c0a1da16aad31003627838c850bddf2fa4f66b3059c6826912b39d222e17",
+        "staged": "contract-tests-i01-i06/case-index.json",
+        "path": "verification/runtime/contract-tests-i01-i06/case-index.json",
+        "blob": "4ebaf9a8105fdde1f54b727b207b852911270832"
+      },
+      {
+        "sha": "39ba393a292a8fe1b28ddc54de7ee6801a44a824e2e2388e9a206483ae85d46d",
+        "staged": "contract-tests-i01-i06/fixture_process.py",
+        "path": "verification/runtime/contract-tests-i01-i06/fixture_process.py",
+        "blob": "1e86814252917c897f46826fe5f8f649e0da49d6"
+      },
+      {
+        "sha": "e318f2bce5a1be2ef2b0c8939f60547f4d0fcff47ebe374baaa1805134e04a3f",
+        "staged": "contract-tests-i01-i06/t04-request.json",
+        "path": "verification/runtime/contract-tests-i01-i06/t04-request.json",
+        "blob": "02a27734396cd97bd4ab6b631e2f8d6790299594"
+      },
+      {
+        "sha": "0f2435593da6df5c022c89f3d9c6b7bd0b2a4f92d443c7dd54aa140d8286c777",
+        "staged": "contract-tests-i01-i06/tests/checks.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/checks.rs",
+        "blob": "6bd58babcb035b4c37b4af614864947a4795d782"
+      },
+      {
+        "sha": "1c2cc08a280047576e8061a5d43bfdc0514c5e622687808db397479e5f66d690",
+        "staged": "contract-tests-i01-i06/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/contract.rs",
+        "blob": "7e98418534240a6ff516e8002fd8ac5478d71d73"
+      },
+      {
+        "sha": "29e9a9874019336f60229f7de68298cdf21e29078f785fa7835208dae6d69757",
+        "staged": "contract-tests-i01-i06/tests/integration_i01_i06.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs",
+        "blob": "a0b8ae1304738245ade31a4c185b46d33fbc7480"
+      },
+      {
+        "sha": "53b4c72d754cb895820377697c1f5832619fd3137f074328b269917f4e398e8e",
+        "staged": "contract-tests-i01-i06/tests/target.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/target.rs",
+        "blob": "2e76785ff33e777cc3eb39784862ea70a98754dc"
+      },
+      {
+        "sha": "58c9d1fd899be1da18002b374c4738297dd5294c8f99c508dbffcefcb1bbf275",
+        "staged": "contract-tests-i01-i06/tests/unix_fixture.rs",
+        "path": "verification/runtime/contract-tests-i01-i06/tests/unix_fixture.rs",
+        "blob": "b89d75ac0c401adbdf44fa4c2143bc7d5c1c4853"
+      },
+      {
+        "sha": "b2abdbc6d20f9cf244e055d1690dbed92e1f94274dd1ec04991b377bec1b4362",
+        "staged": "contract-tests-i01-i06/verify-preimplementation.py",
+        "path": "verification/runtime/contract-tests-i01-i06/verify-preimplementation.py",
+        "blob": "d2906bf2da487ea3cce1f343b8c443953b87ee7d"
+      },
+      {
+        "sha": "96cad4e450e3ff8ae727c996b87707875cdc0d80d84a973ed7fc96c79e26876a",
+        "staged": "contract-tests-i01-i06/verify-unit-coverage.py",
+        "path": "verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py",
+        "blob": "26fef7e9abdd6ee7b11afdce365f704c47ecc717"
+      },
+      {
+        "sha": "1ceb391dbe1b6329a91992981b1c56c307b80de098d13394acb7bd1d380eabbc",
+        "staged": "contract-tests-u09-u27/case-index.json",
+        "path": "verification/runtime/contract-tests-u09-u27/case-index.json",
+        "blob": "85b6663ec24764aadbe228d1b15c145c1dbb4d6c"
+      },
+      {
+        "sha": "8b45daf0bbf4816adc013b539074a5365d5a65718bb19f5cc6cd04eb9630ae66",
+        "staged": "contract-tests-u09-u27/tests/contract.rs",
+        "path": "verification/runtime/contract-tests-u09-u27/tests/contract.rs",
+        "blob": "ca1b5de0e629b3ace923f9102c588fea721fe919"
+      },
+      {
+        "sha": "811a52521e9359796e66e912513e6b0d1803ed7751673c77e0c28e63d6bb243a",
+        "staged": "contract-tests/case-index.json",
+        "path": "verification/runtime/contract-tests/case-index.json",
+        "blob": "351e965615cbae463c997bfc826257526073a380"
+      },
+      {
+        "sha": "62a3ada67b4865956001b5183ad0fb40f17f23fb5f1fc893776dc1132a29b306",
+        "staged": "contract-tests/tests/support/mod.rs",
+        "path": "verification/runtime/contract-tests/tests/support/mod.rs",
+        "blob": "b926535af5b2f32b797135eb719777685ed72678"
+      },
+      {
+        "sha": "2a06a049b6f530c3ad4fef8de3a13ef8e62574b16c72de76a407e2d8da9c3ac9",
+        "staged": "contract-tests/tests/support/target.rs",
+        "path": "verification/runtime/contract-tests/tests/support/target.rs",
+        "blob": "97ed83ceed00f8e1f0ab9a1a1425c656b68d25d1"
+      }
+    ]
+  }
+]

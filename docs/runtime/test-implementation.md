@@ -251,6 +251,12 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 
 [RT-T05-06-E結果](../../verification/runtime/test-first-evidence/t05-06-e-result.md) 準備PASS（要求RT-T04-004、run 53265226415）。固定環境、--frozen、依存0、収集181件、fixture6/6、旧補強34/34、新H41～107の67/67（正規15・異常52）、gate7/7、coverage旧19/19＋補強26/26期待一致、警告0。旧製品74名・個別判定JSON byte一致、全BLOCKED（exit101）、製品PASS／実assertion 0、製品coverage未測定。入力21hash、ZIP公式digest／内部14hash、両gate独立再実行の全15ファイル一致を確認して別保全。RT-T05-06-F統合再レビューは確認待ち。実結線・製品実装への移行はHOLD継続。
 
+
+## 17. RT-T05-06-F 統合再レビュー
+
+[統合再レビュー結果](test-residual-reinforcement-review.md)。基準develop 8c5c7ccec993c3bc4051069b80ff344fa0c350c7。現行250ファイルのGit blob、12 runの延べ163入力hash・160内部証跡hash、保存gate独立再実行のbyte一致、全796製品名・最新fixture23/23・補強176/176・gate28/28・coverage対照45/45を照合。従前RR01～06の具体的反例に対する補強は確認したが、FR01（R2実配送のA解放との順相関不足）、FR02（正常停止の異常配達重複を不在扱い）、FR03（HTTP受信journalの別操作漏れ）の静的反例を記録。構造・証跡PASS、残留検出力HOLD。製品796/796 BLOCKED、実assertion 0、製品coverage未測定。追加Rust実行・新規Actionsなし。限定再補強の設計案確認待ち、製品実装移行HOLD。
+
+
 ---
 
 [Project Sansa](https://github.com/mayusaki3/ProjectSansa) > [SansaCortexLab](../../README.md) > [最小AI実行環境・テスト仕様](test-spec.md) > Runtimeテストコード先行作成
