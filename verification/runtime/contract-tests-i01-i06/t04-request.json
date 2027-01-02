@@ -1,7 +1,7 @@
 {
-  "id": "RT-T04-003",
+  "id": "RT-T04-004",
   "date": "2027-01-02",
-  "scope": "RT-T05-04 strict exact identity, complete inventory and wire evidence recheck",
+  "scope": "RT-T05-06-E fixed-runner recheck of RR01/03/04/05/06 integration preparation controls",
   "product": false,
   "azure": false,
   "models": false,
