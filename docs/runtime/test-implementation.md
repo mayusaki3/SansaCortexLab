@@ -225,7 +225,11 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 - 旧対照H01～49の名前と検査意図を保持。H07～32/H48～49の合成記録の境界・ID・必要な位置指定を更新。H10/11は正常次LOAD対照であるため、先行fixtureのDeadline原因を正常原因なしに修正し、markerに加えて実CreateUnitと独立開始記録を追加（異常cleanup後の再開始は承認済み契約に反する）。H32の遅着再停止対照も独立開始記録を追加。旧証跡には変更なし。
 - 新H50～58は設計の完全名・刺激に一致。H50正規cleanup（所有InspectUnitの許容含む）、H51停止前HTTPの破棄（完全証拠前とUNKNOWN報告後の2合成経路）、H52～56は5 endpointそれぞれ停止後の新規開始、H57新CreateUnit、H58独立記録欠落の各方向。負対照は正規fixtureの受理を先に確認し、各異常の具体的な拒否理由を要求する。H52～57は3記録に同じ不正開始を入れた上で拒否させる。
 - [A準備gate](../../verification/runtime/contract-tests-a01-a23/verify-preimplementation.py)はREINFORCEMENTの完全名集合だけを追補（43→52）。既存製品362、fixture6、補強52、総収集420予定。合成対照は製品PASSを表さない。
-- [静的照合スクリプト](../../verification/runtime/test-first-evidence/t05-06-b/static-review.py)と[ログ](../../verification/runtime/test-first-evidence/t05-06-b/static-review.log)を保全。既存362名・テスト本体byte一致、旧H49名維持、新9名一致、case-index、target/fixture/依存/要求/Workflow byte一致、gate ASTのREINFORCEMENT以外不変・Python構文検査、A cleanup/session共通検査への接続を確認。実行環境にRust compiler/Cargoがないこと、また今回の承認は静的確認までであることからRustのコンパイル、対照実行、固定runner、新規製品assertion／coverageは未実施。実際の独立開始／HTTP終結記録の採取は実結線段階に確認する。次工程RT-T05-06-C（要求RT-T03-004）確認待ち。
+- [静的照合スクリプト](../../verification/runtime/test-first-evidence/t05-06-b/static-review.py)と[ログ](../../verification/runtime/test-first-evidence/t05-06-b/static-review.log)を保全。既存362名・テスト本体byte一致、旧H49名維持、新9名一致、case-index、target/fixture/依存/要求/Workflow byte一致、gate ASTのREINFORCEMENT以外不変・Python構文検査、A cleanup/session共通検査への接続を確認。実行環境にRust compiler/Cargoがないこと、また今回の承認は静的確認までであることからRustのコンパイル、対照実行、固定runner、新規製品assertion／coverageは未実施。実際の独立開始／HTTP終結記録の採取は実結線段階に確認する。次工程RT-T05-06-Cの実行結果は次節。
+
+## 14. RT-T05-06-C RR02 A側固定runner再検証結果
+
+[RT-T05-06-C結果](../../verification/runtime/test-first-evidence/t05-06-c-result.md) 準備PASS（要求RT-T03-004、run 53245038451）。固定環境、--frozen、依存0、収集420件、fixture6/6、旧補強43/43、新H50～58の9/9（正規2・異常7）、gate7/7、警告0。旧製品362名・個別判定JSON byte一致、全BLOCKED（exit101）、製品PASS／実assertion 0、製品coverage未測定。入力10hash、ZIP公式digest／内部13hash、独立gate再実行の全14ファイル一致を確認して別保全。RT-T05-06-DのI側RR01/03/04/05/06補強コード・独立対照67件は確認待ち。実結線・製品実装への移行はHOLD継続。
 
 ---
 

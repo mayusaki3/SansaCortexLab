@@ -3,7 +3,7 @@
 # RT-T05-06 残留検出力補強設計・対照試験仕様
 
 作成日: 2027-01-02 JST  
-状態: 利用者の「OK」によりRR01～06の限定補強方針および具体化に着手。2027-01-02 JST、利用者の「OK」により本文の補強条件・対照試験仕様を承認。RT-T05-06-BのA側テストコード・独立対照9件・gate名集合を変更し静的照合を完了。[先行作成 §13](test-implementation.md)参照。RT-T05-06-Cの固定runner起動は確認待ち、未実施。  
+状態: 利用者の「OK」によりRR01～06の限定補強方針および具体化に着手。2027-01-02 JST、利用者の「OK」により本文の補強条件・対照試験仕様を承認。RT-T05-06-BのA側テストコード・独立対照9件・gate名集合を変更し静的照合を完了。[先行作成 §13](test-implementation.md)参照。RT-T05-06-Cを利用者の「OK」で承認し、[固定runner RT-T03-004の準備PASS・証跡保全](../../verification/runtime/test-first-evidence/t05-06-c-result.md)を完了。RT-T05-06-DのI側補強コード作成は確認待ち、未実施。  
 基準: develop `6d0dad2a3584b025e39c5bf56dee34e1f810e110`、main `fd66c44d06614c88da66abdc18e18958d6ffbe81`。  
 正本: [RT-05内部契約](internal-contract.md)、[RT-07バックエンド詳細設計](backend-design.md)、[RT-08テスト仕様](test-spec.md)、[RT-T05-05再レビュー](test-integration-re-review.md)。  
 判定: 製品実装移行HOLDを維持。
@@ -207,7 +207,7 @@
 | --- | --- | --- |
 | RT-T05-06-A（承認済み） | 基準正本照合、RR01～06観測契約と番号付き対照試験仕様案 | 本文を確認・承認。テストコード未変更 |
 | RT-T05-06-B（静的照合完了・実行未実施） | RR02 A側のテストコード・独立H50～58・検査gate改修 | 既存362名・既存H01～49不変、各条件の静的差分確認。実行の前に確認 |
-| RT-T05-06-C | A側固定runner再収集（候補要求RT-T03-004）、証跡保存 | A362全BLOCKED、fixture6、補強52（旧43＋新9）、gate7、既存警告条件維持、実入力・証跡hash一致。確認 |
+| [RT-T05-06-C（準備PASS）](../../verification/runtime/test-first-evidence/t05-06-c-result.md) | A側固定runner再収集（要求RT-T03-004）、証跡保存 | A362全BLOCKED、fixture6/6、補強52/52（旧43＋新9）、gate7/7、警告0、実入力・証跡hash一致。D進行確認待ち |
 | RT-T05-06-D | I側RR01/03/04/05/06のテストコード・独立H41～107・検査gate改修 | 既存I74名・H01～40・U/Aと共通観測互換性確認。実行前確認 |
 | RT-T05-06-E | I側固定runner再収集（候補要求RT-T04-004）、証跡保存 | I74全BLOCKED、fixture6、補強101（旧34＋新67）、gate7、coverage gate旧19＋26対照一致、既存警告条件維持、入力・証跡hash一致。確認 |
 | RT-T05-06-F | 統合再レビュー | 全796名、旧fixture23、補強176（旧100＋新76）、gate28、coverage対照45、実行当時のSHA・証跡一致、RR01～06の静的反例の拒否と正規受理を照合。未解決・観測限界を列挙。実装移行は別途確認 |
