@@ -1,9 +1,9 @@
 {
-  "id": "RT-T03-003",
+  "id": "RT-T03-004",
   "date": "2027-01-02",
-  "scope": "RT-T05-03: A01-A23 preimplementation reinforcement, release causal evidence, fixed environment, cause classification; synthetic controls only",
+  "scope": "RT-T05-06-C: RR02 A01-A23 fixed-runner preparation recheck; 362 blocked product cases, 6 fixtures and 52 synthetic controls; no product, Azure or models",
   "product": false,
   "azure": false,
   "models": false,
-  "previous": "RT-T03-002"
+  "previous": "RT-T03-003"
 }
