@@ -246,6 +246,11 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 
 [静的照合スクリプト](../../verification/runtime/test-first-evidence/t05-06-d/static-review.py)・[ログ](../../verification/runtime/test-first-evidence/t05-06-d/static-review.log)：既存74製品名・本体byte一致、旧H01～40名維持、新67名の承認仕様一致、gateのREINFORCEMENTのみ34→101、Python gate構文・AST照合、固定入力の不変、製品向け共有検査への接続を確認。総収集予定181件（製品74、fixture6、旧補強34、新補強67）。本段階ではRust compiler/Cargoが利用できず、実コンパイル・収集・対照実行・固定runner・製品coverage未実施。結果はRT-T05-06-Eで別に保全する。実OS driverの方式・権限・独立HTTP受信観測の実現性は実結線前に別途確認が必要。製品実装移行HOLD継続。
 
+
+## 16. RT-T05-06-E I側固定runner再検証結果
+
+[RT-T05-06-E結果](../../verification/runtime/test-first-evidence/t05-06-e-result.md) 準備PASS（要求RT-T04-004、run 53265226415）。固定環境、--frozen、依存0、収集181件、fixture6/6、旧補強34/34、新H41～107の67/67（正規15・異常52）、gate7/7、coverage旧19/19＋補強26/26期待一致、警告0。旧製品74名・個別判定JSON byte一致、全BLOCKED（exit101）、製品PASS／実assertion 0、製品coverage未測定。入力21hash、ZIP公式digest／内部14hash、両gate独立再実行の全15ファイル一致を確認して別保全。RT-T05-06-F統合再レビューは確認待ち。実結線・製品実装への移行はHOLD継続。
+
 ---
 
 [Project Sansa](https://github.com/mayusaki3/ProjectSansa) > [SansaCortexLab](../../README.md) > [最小AI実行環境・テスト仕様](test-spec.md) > Runtimeテストコード先行作成
