@@ -213,7 +213,10 @@ pub struct SessionInput {
 pub struct SessionObserved {
     pub decision: Decision, pub next_started: bool, pub launches: Vec<Session>,
     pub reused_context: bool, pub first_release: Release,
-    /// Actual first-UNLOAD observations and any subsequent LOAD begin.
+    /// Independent start-boundary records for every entry in decision.calls.
+    /// The release journal must agree with these, including preflight and next LOAD.
+    pub operation_starts: Vec<OperationStart>,
+    /// Actual first-UNLOAD observations, with the preceding and next LOAD starts.
     pub release_trace: Vec<ReleaseTrace>,
 }
 /// The observation source must supply each fact independently; a CLI return or
@@ -233,12 +236,30 @@ pub struct ReleaseOwner {
     pub activity_id: u64, pub operation_id: u64,
     pub unit: String, pub scope: String, pub invocation: String, pub socket: String,
 }
+/// Full actual operation-start observation from an independent boundary spy.
+/// id is unique within this observation window (not a product API identifier).
+/// The same id is carried by the independently recorded release journal.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OperationStart {
+    pub id: u64, pub at_ms: u64, pub owner: ReleaseOwner, pub call: Call,
+}
+/// Observed terminal disposition of an already-started HTTP client.
+/// NoResponse means the client actually terminated without receiving a result.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HttpDisposition { Consumed, Discarded, NoResponse }
+
 /// Journal of real observed operations, raw delivered proof, completion
 /// observations, and externally visible state changes. Not a generated
 /// explanation of the result. Every event is captured in actual order.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ReleaseEvent {
-    Operation(Call), ProofObserved(Proof), LateStartObserved,
+    /// Actual boundary before cleanup operations; not inferred from report time.
+    CleanupStarted,
+    /// Operation start, never a delayed result or completion.
+    Operation { id: u64, call: Call },
+    /// Actual terminal event correlated with the earlier HTTP start.
+    HttpFinished { id: u64, api: Api, disposition: HttpDisposition },
+    ProofObserved(Proof), LateStartObserved,
     SocketConfirmed(String), ReservationConfirmed(String), ProofAccepted,
     SlotChanged(Slot), Reported(Release, Option<Error>), NextLoadStarted,
 }
@@ -264,6 +285,9 @@ pub struct CleanupObserved {
     pub next_started: bool, pub grace_allocations: usize, pub error: Option<Error>,
     pub stop_requests: Vec<(String,u64)>,
     pub original_cause: Option<Error>,
+    /// Independent start-boundary records for every entry in calls, not a
+    /// filtered selection of cleanup operations or a copy of release_trace.
+    pub operation_starts: Vec<OperationStart>,
     /// Raw, time-ordered actual observations from independent spies/clock.
     pub release_trace: Vec<ReleaseTrace>,
 }

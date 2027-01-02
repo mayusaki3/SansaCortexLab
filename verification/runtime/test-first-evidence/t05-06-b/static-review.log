@@ -1,0 +1,18 @@
+PASS: 362 existing numbered product names unchanged
+PASS: 362 numbered product test bodies byte-identical
+PASS: case-index matches 362 source names in order
+PASS: case-index byte-identical
+PASS: 6 old fixture +43 old controls+9 exact approved controls / total 420
+PASS: gate complete names and existing counts
+PASS: Python gate AST unchanged except REINFORCEMENT list
+PASS: Python gate syntax (not executed)
+PASS: unchanged: verification/runtime/contract-tests-a01-a23/tests/target.rs
+PASS: unchanged: verification/runtime/contract-tests-a01-a23/tests/fixtures.rs
+PASS: unchanged: verification/runtime/contract-tests-a01-a23/Cargo.toml
+PASS: unchanged: verification/runtime/contract-tests-a01-a23/Cargo.lock
+PASS: unchanged: verification/runtime/contract-tests-a01-a23/t03-request.json
+PASS: unchanged: .github/workflows/runtime-test-backend.yml
+PASS: full journal check reached from cleanup and session
+PASS: explicit boundary, correlated terminal arrival and actual next creation present
+PASS: old filtered call projection removed
+STATIC ONLY: Rust compile and all Rust controls, fixed runner and product coverage NOT RUN

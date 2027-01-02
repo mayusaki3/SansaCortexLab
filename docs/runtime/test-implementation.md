@@ -212,7 +212,20 @@ RT-T01ではU09～U27、A/I/V/Sはコード作成対象外。製品カバレッ�
 | H37～40 | C05/C06/C08、親解除、B配送/予算、誤分類 |
 | C11～16（Python） | 外部pin、レビュー、Cargo入力、commit/features/argv、run/log/raw、完全単体集合、別crate/build.rs、未計測判断の対照 |
 
-[契約型](../../verification/runtime/contract-tests-i01-i06/tests/contract.rs)、[独立検査](../../verification/runtime/contract-tests-i01-i06/tests/checks.rs)、[I実装前テスト](../../verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs)、[coverage gate](../../verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py)。この段階の合成証拠は製品実測を表さない。固定runnerの[最終準備結果](../../verification/runtime/test-first-evidence/t05-04-result.md)はPASS（RT-T04-002/003、74件BLOCKED、旧fixture6、補強対照34、gate7、旧coverage19、最終補強coverage26、警告0）。旧71名・個別判定一致。入力21hash、内部14hashとZIP、再検査結果一致。実測coverageは未実施。RT-T05-05の[統合再レビュー](test-integration-re-review.md)完了（構造・証跡PASS、残留検出力HOLD）。RT-T05-06は利用者の「OK」により設計具体化を開始。[残留補強設計・対照試験仕様案](test-residual-reinforcement-plan.md)の確認待ち。既存796件の製品向けテストは維持。テストコードの補強とrunner起動は未実施。
+[契約型](../../verification/runtime/contract-tests-i01-i06/tests/contract.rs)、[独立検査](../../verification/runtime/contract-tests-i01-i06/tests/checks.rs)、[I実装前テスト](../../verification/runtime/contract-tests-i01-i06/tests/integration_i01_i06.rs)、[coverage gate](../../verification/runtime/contract-tests-i01-i06/verify-unit-coverage.py)。この段階の合成証拠は製品実測を表さない。固定runnerの[最終準備結果](../../verification/runtime/test-first-evidence/t05-04-result.md)はPASS（RT-T04-002/003、74件BLOCKED、旧fixture6、補強対照34、gate7、旧coverage19、最終補強coverage26、警告0）。旧71名・個別判定一致。入力21hash、内部14hashとZIP、再検査結果一致。実測coverageは未実施。RT-T05-05の[統合再レビュー](test-integration-re-review.md)完了（構造・証跡PASS、残留検出力HOLD）。RT-T05-06は利用者の「OK」により設計具体化を開始。[残留補強設計・対照試験仕様](test-residual-reinforcement-plan.md)を利用者が承認。既存796件の製品向けテストは維持。RT-T05-06-BのA側補強は次節。固定runner起動は未実施。
+
+
+## 13. RT-T05-06-B RR02 A側全操作観測・対照試験補強
+
+2027-01-02 JST、利用者の「OK」により[残留補強設計・対照試験仕様 §2.3/3.1](test-residual-reinforcement-plan.md)を承認しA側を補強。基準develop `2e2c05c7df72a2dbd5c9bd05cea5931871748d6f`。実行前の静的差分確認まで実施。製品実装、U/I、既存case-index、target、依存、要求ファイル、Workflow、main、Azure、Studio AIは変更しない。
+
+- [A観測契約](../../verification/runtime/contract-tests-a01-a23/tests/contract.rs)に独立の全開始記録 `OperationStart`（観測窓で一意なid・時刻・owner・call）、`CleanupStarted`、`Operation{id,call}`、`HttpFinished{id,api,disposition}` を定義。既存の `CleanupObserved.calls`／`SessionObserved.decision.calls`、実開始境界の `operation_starts`、因果journalを独立採取する義務を明示。IDはテスト専用観測相関であり製品APIではない。actual owner/時刻は接続点で実観測し、fixtureの期待値をコピーしない。
+- [A検査](../../verification/runtime/contract-tests-a01-a23/tests/backend_a01_a23.rs)の `verify_operation_journal` が全開始を無抽出で照合。`verify_release_trace` が実時刻・同一時刻内の記録順、cleanup境界、所有、実operation開始、HTTP終結、解放証拠を検査。cleanup中の全HTTP・CreateUnit・ReadFile/HashRead・Retryを拒否し、所有範囲の必要な確認（InspectUnit/InspectCgroup）、停止・後処理のみ許容。停止前のHTTPの終結は開始id/owner/apiと相関、遅着結果の消費を拒否。完全証拠受理時の未終結clientを排除し、UNKNOWN報告後の独立したdiscard観測は報告時刻・状態を変更しない。既存の初期原因・猶予・全証拠・再停止の検査を維持。
+- A18のsession共通経路でも全開始記録を照合。開始前拒否でread-only preflightを許容（既知の候補の照合のみ、開始・停止・通信を許可しない）。正常な先行解放の完全証拠・READY・報告後の正規次所有に限り、実次LOAD境界とCreateUnitを両方要求。後続開始を単なるラベルで代用しない。次開始の観測窓はfirstの解放と次startupの実操作まで。
+- 旧対照H01～49の名前と検査意図を保持。H07～32/H48～49の合成記録の境界・ID・必要な位置指定を更新。H10/11は正常次LOAD対照であるため、先行fixtureのDeadline原因を正常原因なしに修正し、markerに加えて実CreateUnitと独立開始記録を追加（異常cleanup後の再開始は承認済み契約に反する）。H32の遅着再停止対照も独立開始記録を追加。旧証跡には変更なし。
+- 新H50～58は設計の完全名・刺激に一致。H50正規cleanup（所有InspectUnitの許容含む）、H51停止前HTTPの破棄（完全証拠前とUNKNOWN報告後の2合成経路）、H52～56は5 endpointそれぞれ停止後の新規開始、H57新CreateUnit、H58独立記録欠落の各方向。負対照は正規fixtureの受理を先に確認し、各異常の具体的な拒否理由を要求する。H52～57は3記録に同じ不正開始を入れた上で拒否させる。
+- [A準備gate](../../verification/runtime/contract-tests-a01-a23/verify-preimplementation.py)はREINFORCEMENTの完全名集合だけを追補（43→52）。既存製品362、fixture6、補強52、総収集420予定。合成対照は製品PASSを表さない。
+- [静的照合スクリプト](../../verification/runtime/test-first-evidence/t05-06-b/static-review.py)と[ログ](../../verification/runtime/test-first-evidence/t05-06-b/static-review.log)を保全。既存362名・テスト本体byte一致、旧H49名維持、新9名一致、case-index、target/fixture/依存/要求/Workflow byte一致、gate ASTのREINFORCEMENT以外不変・Python構文検査、A cleanup/session共通検査への接続を確認。実行環境にRust compiler/Cargoがないこと、また今回の承認は静的確認までであることからRustのコンパイル、対照実行、固定runner、新規製品assertion／coverageは未実施。実際の独立開始／HTTP終結記録の採取は実結線段階に確認する。次工程RT-T05-06-C（要求RT-T03-004）確認待ち。
 
 ---
 

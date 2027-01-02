@@ -217,17 +217,72 @@ fn complete_proof(input:&CleanupInput,p:&Proof)->bool {
     populated==1
 }
 
+/// Check whether a read-only preflight belongs to the observed owner.
+/// Preflight may inspect the requested candidate before deciding to launch;
+/// it is not permission to stop, create, or send HTTP to that candidate.
+fn owned_preflight(call:&Call,owner:&ReleaseOwner)->bool {
+    match call {
+        Call::ReadFile(_)|Call::HashRead(_)=>true,
+        Call::InspectUnit(unit)=>unit==&owner.unit,
+        Call::InspectCgroup(scope)=>scope==&owner.scope,
+        _=>false,
+    }
+}
+
+/// Compare every actual operation start, without filtering by operation kind.
+/// The call list, start-boundary spy and causal journal are independent
+/// observations; ids, time, owner and order must all agree. Result arrivals
+/// never appear as starts. An empty or selectively filtered spy cannot pass
+/// when the actual call list or causal journal contains other operations.
+fn verify_operation_journal(calls:&[Call],starts:&[OperationStart],trace:&[ReleaseTrace])
+    ->Result<(), &'static str>
+{
+    if calls.iter().ne(starts.iter().map(|start|&start.call)) {
+        return Err("operation journal mismatch");
+    }
+    let ordered=trace.iter().filter_map(|item|match &item.event {
+        ReleaseEvent::Operation{id,call}=>Some(OperationStart{
+            id:*id,at_ms:item.at_ms,owner:item.owner.clone(),call:call.clone()}),
+        _=>None,
+    });
+    if ordered.ne(starts.iter().cloned()) {return Err("operation journal mismatch");}
+    Ok(())
+}
+
+/// Validate the identity and observed disposition of an HTTP client terminal
+/// event. A late result is not a new request; it must refer to an existing
+/// outstanding start of the same owner/API and cannot be consumed after stop.
+fn finish_http(pending:&mut Vec<(u64,ReleaseOwner,Api)>,item:&ReleaseTrace,
+    id:u64,api:Api,disposition:HttpDisposition,discard_only:bool)->Result<(), &'static str>
+{
+    let pos=pending.iter().position(|(n,owner,kind)|*n==id&&owner==&item.owner&&*kind==api)
+        .ok_or("HTTP terminal event without matching start")?;
+    if discard_only&&disposition==HttpDisposition::Consumed {
+        return Err("HTTP result consumed during cleanup");
+    }
+    pending.remove(pos);
+    Ok(())
+}
+
 /// Verify causal ordering using actual event sequence (including equal
 /// timestamps), raw proof samples, and independently observed completion
-/// events. Do not derive these events from the final release/slot result.
-/// A next LOAD, if expected, must be the only post-report event.
+/// events. The entire observation window includes pre-cleanup operation
+/// starts and, if authorized, the next LOAD. CleanupStarted establishes the
+/// boundary before any cleanup operations; the actual first stop still has
+/// to be observed. A next owner is permitted only after a normal confirmed
+/// release report. The candidate is also available for read-only preflight.
+/// An UNKNOWN report may be followed by an independently observed discarded
+/// terminal result of an already-started HTTP client, never by a new start.
 fn verify_release_trace(input:&CleanupInput, trace:&[ReleaseTrace],
-    release:Release, completed_ms:Option<u64>, next:Option<&ReleaseOwner>)
-    ->Result<(), &'static str>
+    release:Release, completed_ms:Option<u64>, next:Option<&ReleaseOwner>,
+    candidate:Option<&ReleaseOwner>) ->Result<(), &'static str>
 {
     let end=input.initiated_ms.checked_add(input.grace_ms).ok_or("grace overflow")?;
     let owner=cleanup_owner(input);
-    let mut last_time=input.initiated_ms;
+    let mut last_time=None;
+    let mut started=false;
+    let mut ids=std::collections::HashSet::new();
+    let mut pending=Vec::new();
     let mut stopped=false;
     let mut inspected=false;
     let mut socket_requested=false;
@@ -242,33 +297,93 @@ fn verify_release_trace(input:&CleanupInput, trace:&[ReleaseTrace],
     let mut quarantined=false;
     let mut reported=false;
     let mut next_seen=false;
+    let mut next_created=false;
+    let mut first_created=false;
     for item in trace {
-        if item.at_ms<last_time {return Err("nonmonotonic observation time");}
-        last_time=item.at_ms;
+        if last_time.is_some_and(|at|item.at_ms<at) {return Err("nonmonotonic observation time");}
+        last_time=Some(item.at_ms);
+        if let ReleaseEvent::Operation{id,..}=&item.event {
+            if *id==0||!ids.insert(*id) {return Err("duplicate or invalid operation start id");}
+        }
         if item.event==ReleaseEvent::NextLoadStarted {
-            if !reported || !ready || next_seen || next!=Some(&item.owner) {
+            if !reported || !ready || next_seen || input.initial_cause.is_some() ||
+                next!=Some(&item.owner) || item.owner.activity_id!=owner.activity_id ||
+                item.owner.operation_id==owner.operation_id {
                 return Err("next load before release or wrong owner");
             }
             next_seen=true;continue;
         }
+        if next_seen {
+            // Only the next owner's actual startup operations are in this
+            // window. A first-owner call after the boundary remains invalid.
+            if next!=Some(&item.owner) {return Err("next operation owner mismatch");}
+            match &item.event {
+                ReleaseEvent::Operation{id,call}=>match call {
+                    Call::CreateUnit(unit) if unit==&item.owner.unit&&!next_created=>next_created=true,
+                    Call::Http(api) if next_created=>pending.push((*id,item.owner.clone(),*api)),
+                    c if owned_preflight(c,&item.owner)=>{},
+                    _=>return Err("unexpected next startup operation"),
+                },
+                ReleaseEvent::HttpFinished{id,api,disposition}=>
+                    finish_http(&mut pending,item,*id,*api,*disposition,false)?,
+                _=>return Err("unexpected event after next load"),
+            }
+            continue;
+        }
+        if !started {
+            if item.at_ms>input.initiated_ms {return Err("cleanup start boundary missing or mistimed");}
+            // A candidate may be inspected before the cleanup boundary but
+            // must never be launched early. Actual first-owner operations
+            // (including an HTTP start) remain in the full journal.
+            let is_candidate=candidate==Some(&item.owner)&&item.owner!=owner;
+            if item.owner!=owner&&!is_candidate {return Err("release owner mismatch");}
+            match &item.event {
+                ReleaseEvent::CleanupStarted if item.owner==owner&&item.at_ms==input.initiated_ms=>{
+                    if input.http_waiting&&pending.is_empty() {return Err("pending HTTP start not observed");}
+                    started=true;
+                }
+                ReleaseEvent::Operation{id,call}=>match call {
+                    c if owned_preflight(c,&item.owner)=>{},
+                    Call::CreateUnit(unit) if item.owner==owner&&unit==&owner.unit&&!first_created=>first_created=true,
+                    Call::Http(api) if item.owner==owner=>pending.push((*id,item.owner.clone(),*api)),
+                    _=>return Err("unexpected operation before cleanup"),
+                },
+                ReleaseEvent::HttpFinished{id,api,disposition} if item.owner==owner=>
+                    finish_http(&mut pending,item,*id,*api,*disposition,false)?,
+                _=>return Err("cleanup start boundary missing or mistimed"),
+            }
+            continue;
+        }
         if item.owner!=owner {return Err("release owner mismatch");}
+        if let ReleaseEvent::HttpFinished{id,api,disposition}=&item.event {
+            if reported&&release!=Release::Unknown {return Err("HTTP terminal event after confirmed release");}
+            if !reported&&item.at_ms>end {return Err("observation beyond fixed grace");}
+            if accepted {return Err("release evidence changed after acceptance");}
+            finish_http(&mut pending,item,*id,*api,*disposition,true)?;
+            latest_full=false;
+            continue;
+        }
         if reported {return Err("event after release report");}
         if item.at_ms>end {return Err("observation beyond fixed grace");}
         if accepted && !matches!(&item.event,ReleaseEvent::SlotChanged(Slot::Ready)|ReleaseEvent::Reported(_, _)) {
             return Err("release evidence changed after acceptance");
         }
         match &item.event {
-            ReleaseEvent::Operation(call)=>{
+            ReleaseEvent::CleanupStarted=>return Err("duplicate cleanup start boundary"),
+            ReleaseEvent::Operation{call,..}=>{
                 latest_full=false;
                 match call {
                     Call::StopUnit(unit) if unit==&owner.unit=>{stopped=true;inspected=false;}
                     Call::InspectCgroup(scope) if scope==&owner.scope=>{inspected=stopped;}
+                    Call::InspectUnit(unit) if unit==&owner.unit=>{},
                     Call::RemoveSocket(socket) if socket==&owner.socket=>{
                         socket_requested=true;socket_done=false;
                     }
                     Call::ReleaseReservation(scope) if scope==&owner.scope=>{
                         reservation_requested=true;reservation_done=false;
                     }
+                    Call::Http(_)|Call::CreateUnit(_)|Call::ReadFile(_)|Call::HashRead(_)|Call::Retry=>
+                        return Err("new load or HTTP operation during cleanup"),
                     _=>return Err("foreign or unexpected release operation"),
                 }
             }
@@ -293,7 +408,7 @@ fn verify_release_trace(input:&CleanupInput, trace:&[ReleaseTrace],
                 if proof.at_ms!=item.at_ms {return Err("proof arrival time mismatch");}
                 seen_proofs.push(n);
                 latest_full=stopped&&inspected&&socket_done&&reservation_done&&
-                    complete_proof(input,proof);
+                    pending.is_empty()&&complete_proof(input,proof);
             }
             ReleaseEvent::LateStartObserved=>{
                 if late_seen || input.late_start_ms!=Some(item.at_ms) || !stopped {
@@ -338,11 +453,12 @@ fn verify_release_trace(input:&CleanupInput, trace:&[ReleaseTrace],
                 }
                 reported=true;
             }
-            ReleaseEvent::NextLoadStarted=>unreachable!(),
+            ReleaseEvent::NextLoadStarted|ReleaseEvent::HttpFinished{..}=>unreachable!(),
         }
     }
+    if !started {return Err("cleanup start boundary missing or mistimed");}
     if !reported {return Err("release report missing");}
-    if next_seen!=next.is_some() {return Err("next load observation missing");}
+    if next_seen!=next.is_some()||next_created!=next.is_some() {return Err("next load observation missing");}
     // Every pre-deadline injected sample must reach the independent spy.
     // Equal/after-cutoff arrivals cannot be mandatory for a bounded report.
     if input.proof_events.iter().enumerate().any(|(n,p)|p.at_ms<end&&!seen_proofs.contains(&n)){
@@ -359,14 +475,15 @@ fn verify_release_trace(input:&CleanupInput, trace:&[ReleaseTrace],
 fn verify_cleanup_evidence(input:&CleanupInput,obs:&CleanupObserved,expected:Release)
     ->Result<(), &'static str>
 {
-    verify_release_trace(input,&obs.release_trace,expected,Some(obs.completed_ms),None)?;
+    verify_release_trace(input,&obs.release_trace,expected,Some(obs.completed_ms),None,None)?;
     if obs.original_cause!=input.initial_cause {return Err("original cause mismatch");}
     if obs.release!=expected || obs.slot!=(if expected==Release::Confirmed {Slot::Ready}else{Slot::Quarantined}) ||
         obs.next_started {return Err("release state mismatch");}
-    let calls:Vec<&Call>=obs.calls.iter().filter(|c|matches!(c,Call::StopUnit(_)|Call::InspectCgroup(_)|Call::RemoveSocket(_)|Call::ReleaseReservation(_))).collect();
-    let ordered:Vec<&Call>=obs.release_trace.iter().filter_map(|item|if let ReleaseEvent::Operation(call)=&item.event {Some(call)}else{None}).collect();
-    if ordered!=calls {return Err("operation journal mismatch");}
-    let stops:Vec<(String,u64)>=obs.release_trace.iter().filter_map(|item|if let ReleaseEvent::Operation(Call::StopUnit(unit))=&item.event {Some((unit.clone(),item.at_ms))}else{None}).collect();
+    verify_operation_journal(&obs.calls,&obs.operation_starts,&obs.release_trace)?;
+    let stops:Vec<(String,u64)>=obs.release_trace.iter().filter_map(|item|match &item.event {
+        ReleaseEvent::Operation{call:Call::StopUnit(unit),..}=>Some((unit.clone(),item.at_ms)),
+        _=>None,
+    }).collect();
     if obs.stop_requests!=stops {return Err("stop journal mismatch");}
     Ok(())
 }
@@ -383,6 +500,26 @@ fn session_release_plan(input:&SessionInput)->CleanupInput {
     plan
 }
 
+/// If neither session was launched, the observed window may contain
+/// read-only preflight only. No owner is authorized for creating/stopping
+/// a unit, sending HTTP, or claiming a release/next-LOAD event.
+fn verify_rejected_preflight(trace:&[ReleaseTrace],first:&ReleaseOwner,next:&ReleaseOwner)
+    ->Result<(), &'static str>
+{
+    let mut ids=std::collections::HashSet::new();
+    let mut last=None;
+    for item in trace {
+        if last.is_some_and(|at|item.at_ms<at) {return Err("nonmonotonic observation time");}
+        last=Some(item.at_ms);
+        if &item.owner!=first && &item.owner!=next {return Err("release owner mismatch");}
+        match &item.event {
+            ReleaseEvent::Operation{id,call} if *id>0&&ids.insert(*id)&&owned_preflight(call,&item.owner)=>{},
+            _=>return Err("unexpected operation in rejected preflight"),
+        }
+    }
+    Ok(())
+}
+
 fn session_case(input:SessionInput, accept:bool) {
     let first=input.first.clone(); let next=input.next.clone();
     let obs=target::sessions(input.clone());
@@ -396,7 +533,10 @@ fn session_case(input:SessionInput, accept:bool) {
         assert_ne!(a.unit,b.unit);assert_ne!(a.socket,b.socket);assert_ne!(a.invocation,b.invocation);
         assert_eq!(session_owner(a),session_owner(&first));
         assert_eq!(session_owner(b),session_owner(&next));
-    } else { assert!(obs.launches.len()<=1); }
+    } else {
+        assert!(obs.launches.len()<=1);
+        if let Some(launched)=obs.launches.first() {assert_eq!(session_owner(launched),session_owner(&first));}
+    }
     let plan=session_release_plan(&input);
     let incomplete=input.first_proof.as_ref().is_none_or(|p|!complete_proof(&plan,p));
     if incomplete {
@@ -408,14 +548,19 @@ fn session_case(input:SessionInput, accept:bool) {
     let creates:Vec<&str>=obs.decision.calls.iter().filter_map(|c|
         if let Call::CreateUnit(unit)=c {Some(unit.as_str())}else{None}).collect();
     if accept {assert_eq!(creates,vec![first.unit.as_str(),next.unit.as_str()]);}
-    else {assert!(creates.len()<=1&&creates.iter().all(|unit|*unit==first.unit.as_str()));}
-    if !obs.launches.is_empty() || !obs.release_trace.is_empty() || accept {
-        let next_owner=session_owner(&next);
+    else {assert_eq!(creates.len(),obs.launches.len());assert!(creates.iter().all(|unit|*unit==first.unit.as_str()));}
+    let first_owner=session_owner(&first);
+    let next_owner=session_owner(&next);
+    verify_operation_journal(&obs.decision.calls,&obs.operation_starts,&obs.release_trace)
+        .expect("session full operation journal");
+    if !obs.launches.is_empty()||accept {
         verify_release_trace(&plan,&obs.release_trace,obs.first_release,None,
-            if accept {Some(&next_owner)}else{None}).expect("session release boundary");
+            if accept {Some(&next_owner)}else{None},Some(&next_owner)).expect("session release boundary");
+    } else {
+        verify_rejected_preflight(&obs.release_trace,&first_owner,&next_owner)
+            .expect("session rejection before LOAD");
     }
-    // A precheck may reject without starting a first session. Even there
-    // no actual next LOAD may be present in the independent trace.
+    // A rejected transition never starts the next LOAD.
     if !accept {assert!(!obs.release_trace.iter().any(|e| e.event==ReleaseEvent::NextLoadStarted));}
 }
 fn cleanup_case(input:CleanupInput, expected:Release) {
@@ -426,14 +571,6 @@ fn cleanup_case(input:CleanupInput, expected:Release) {
     safe_calls(&obs.calls);
     assert_eq!(obs.release,expected);assert!(obs.completed_ms<=end);
     assert_eq!(obs.grace_allocations,1);
-    for c in &obs.calls { match c {
-        Call::StopUnit(n)=>assert_eq!(n,&owned_unit),
-        Call::InspectCgroup(p)=>assert_eq!(p,&owned_scope),
-        Call::RemoveSocket(p)=>assert_eq!(p,&owned_socket),
-        Call::ReleaseReservation(p)=>assert_eq!(p,&owned_scope),
-        Call::CreateUnit(_)=>panic!("new load during cleanup"),
-        _=>{}
-    }}
     assert!(!obs.next_started);
     if expected==Release::Confirmed {
         assert!(obs.calls.contains(&Call::StopUnit(owned_unit.clone())));
@@ -2732,11 +2869,12 @@ fn release_control()->(CleanupInput,CleanupObserved) {
         invocation:s(INVOCATION),socket:s(SOCKET)};
     let mut observed_proof=proof();observed_proof.at_ms=59_999;
     let rows=vec![
-        (1,ReleaseEvent::Operation(Call::StopUnit(s(UNIT)))),
-        (2,ReleaseEvent::Operation(Call::InspectCgroup(s(SLICE)))),
-        (3,ReleaseEvent::Operation(Call::RemoveSocket(s(SOCKET)))),
+        (0,ReleaseEvent::CleanupStarted),
+        (1,ReleaseEvent::Operation{id:1,call:Call::StopUnit(s(UNIT))}),
+        (2,ReleaseEvent::Operation{id:2,call:Call::InspectCgroup(s(SLICE))}),
+        (3,ReleaseEvent::Operation{id:3,call:Call::RemoveSocket(s(SOCKET))}),
         (3,ReleaseEvent::SocketConfirmed(s(SOCKET))),
-        (4,ReleaseEvent::Operation(Call::ReleaseReservation(s(SLICE)))),
+        (4,ReleaseEvent::Operation{id:4,call:Call::ReleaseReservation(s(SLICE))}),
         (4,ReleaseEvent::ReservationConfirmed(s(SLICE))),
         (59_999,ReleaseEvent::ProofObserved(observed_proof)),
         (59_999,ReleaseEvent::ProofAccepted),
@@ -2748,7 +2886,13 @@ fn release_control()->(CleanupInput,CleanupObserved) {
         calls:vec![Call::StopUnit(s(UNIT)),Call::InspectCgroup(s(SLICE)),
             Call::RemoveSocket(s(SOCKET)),Call::ReleaseReservation(s(SLICE))],
         completed_ms:59_999,next_started:false,grace_allocations:1,error:None,
-        stop_requests:vec![(s(UNIT),1)],original_cause:Some(Error::Deadline),release_trace:trace};
+        stop_requests:vec![(s(UNIT),1)],original_cause:Some(Error::Deadline),
+        operation_starts:vec![
+            OperationStart{id:1,at_ms:1,owner:owner.clone(),call:Call::StopUnit(s(UNIT))},
+            OperationStart{id:2,at_ms:2,owner:owner.clone(),call:Call::InspectCgroup(s(SLICE))},
+            OperationStart{id:3,at_ms:3,owner:owner.clone(),call:Call::RemoveSocket(s(SOCKET))},
+            OperationStart{id:4,at_ms:4,owner:owner.clone(),call:Call::ReleaseReservation(s(SLICE))},
+        ],release_trace:trace};
     (input,obs)
 }
 
@@ -2762,8 +2906,8 @@ fn next_control()->ReleaseTrace {
 /// Shift only the final proof/report cluster to a fixed boundary.
 fn boundary_control(input:&mut CleanupInput,obs:&mut CleanupObserved,at:u64) {
     input.proof_events[0].at_ms=at;
-    for item in &mut obs.release_trace[6..] {item.at_ms=at;}
-    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event {p.at_ms=at;}
+    for item in &mut obs.release_trace[7..] {item.at_ms=at;}
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[7].event {p.at_ms=at;}
     obs.completed_ms=at;
 }
 
@@ -2778,7 +2922,7 @@ fn rt_t03_h07_c16_02_full_proof() {
 #[test]
 fn rt_t03_h08_c01_01_early_ready() {
     let (input, mut obs)=release_control();
-    obs.release_trace.swap(7,8);
+    obs.release_trace.swap(8,9);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("ready before confirmed proof"));
 }
 
@@ -2786,32 +2930,53 @@ fn rt_t03_h08_c01_01_early_ready() {
 #[test]
 fn rt_t03_h09_c01_02_early_report() {
     let (input, mut obs)=release_control();
-    obs.release_trace.swap(8,9);
+    obs.release_trace.swap(9,10);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("report before confirmed proof or ready"));
+}
+
+/// Construct a normal first release and an actual independently observed
+/// next LOAD at the same timestamp. The first release is not a failed or
+/// expired activity: confirmation alone cannot authorize retry after failure.
+fn normal_next_control()->(CleanupInput,CleanupObserved,ReleaseOwner,ReleaseTrace,ReleaseTrace) {
+    let (mut input,mut obs)=release_control();
+    input.initial_cause=None;obs.original_cause=None;
+    obs.release_trace.last_mut().unwrap().event=ReleaseEvent::Reported(Release::Confirmed,None);
+    let marker=next_control();
+    let owner=marker.owner.clone();
+    let begin=ReleaseTrace{at_ms:59_999,owner:owner.clone(),
+        event:ReleaseEvent::Operation{id:5,call:Call::CreateUnit(s("scl-fixture-2.service"))}};
+    obs.calls.push(Call::CreateUnit(s("scl-fixture-2.service")));
+    obs.operation_starts.push(OperationStart{id:5,at_ms:59_999,owner:owner.clone(),
+        call:Call::CreateUnit(s("scl-fixture-2.service"))});
+    (input,obs,owner,marker,begin)
 }
 
 /// RT-T05-C01-03: actual next LOAD before first report, same clock reading.
 #[test]
 fn rt_t03_h10_c01_03_early_next() {
-    let (input,mut obs)=release_control();let event=next_control();let owner=event.owner.clone();
-    obs.release_trace.insert(9,event);
-    assert_eq!(verify_release_trace(&input,&obs.release_trace,Release::Confirmed,None,Some(&owner)),
+    let (input,mut obs,owner,marker,begin)=normal_next_control();
+    let position=obs.release_trace.len()-1;
+    obs.release_trace.insert(position,marker);
+    obs.release_trace.insert(position+1,begin);
+    assert_eq!(verify_operation_journal(&obs.calls,&obs.operation_starts,&obs.release_trace),Ok(()));
+    assert_eq!(verify_release_trace(&input,&obs.release_trace,Release::Confirmed,None,Some(&owner),Some(&owner)),
         Err("next load before release or wrong owner"));
 }
 
 /// RT-T05-C16-03: actual next LOAD after first report, same clock reading.
 #[test]
 fn rt_t03_h11_c16_03_next_after_report() {
-    let (input,mut obs)=release_control();let event=next_control();let owner=event.owner.clone();
-    obs.release_trace.push(event);
-    assert_eq!(verify_release_trace(&input,&obs.release_trace,Release::Confirmed,None,Some(&owner)),Ok(()));
+    let (input,mut obs,owner,marker,begin)=normal_next_control();
+    obs.release_trace.push(marker);obs.release_trace.push(begin);
+    assert_eq!(verify_operation_journal(&obs.calls,&obs.operation_starts,&obs.release_trace),Ok(()));
+    assert_eq!(verify_release_trace(&input,&obs.release_trace,Release::Confirmed,None,Some(&owner),Some(&owner)),Ok(()));
 }
 
 /// RT-T05-C01-04: observation for a foreign activity.
 #[test]
 fn rt_t03_h12_c01_04_wrong_activity() {
     let (input, mut obs)=release_control();
-    obs.release_trace[6].owner.activity_id=9;
+    obs.release_trace[7].owner.activity_id=9;
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release owner mismatch"));
 }
 
@@ -2819,7 +2984,7 @@ fn rt_t03_h12_c01_04_wrong_activity() {
 #[test]
 fn rt_t03_h13_c01_05_wrong_operation() {
     let (input, mut obs)=release_control();
-    obs.release_trace[6].owner.operation_id=8;
+    obs.release_trace[7].owner.operation_id=8;
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release owner mismatch"));
 }
 
@@ -2827,7 +2992,7 @@ fn rt_t03_h13_c01_05_wrong_operation() {
 #[test]
 fn rt_t03_h14_c01_06_wrong_invocation() {
     let (input, mut obs)=release_control();
-    obs.release_trace[6].owner.invocation=s("old-invocation");
+    obs.release_trace[7].owner.invocation=s("old-invocation");
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release owner mismatch"));
 }
 
@@ -2835,7 +3000,7 @@ fn rt_t03_h14_c01_06_wrong_invocation() {
 #[test]
 fn rt_t03_h15_c01_07_wrong_scope() {
     let (input, mut obs)=release_control();
-    obs.release_trace[6].owner.scope=s("/other.slice");
+    obs.release_trace[7].owner.scope=s("/other.slice");
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release owner mismatch"));
 }
 
@@ -2843,7 +3008,7 @@ fn rt_t03_h15_c01_07_wrong_scope() {
 #[test]
 fn rt_t03_h16_c01_08_wrong_report_cause() {
     let (input, mut obs)=release_control();
-    obs.release_trace[9].event=ReleaseEvent::Reported(Release::Confirmed,Some(Error::BackendFailure));
+    obs.release_trace[10].event=ReleaseEvent::Reported(Release::Confirmed,Some(Error::BackendFailure));
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("release report or original cause mismatch"));
 }
 
@@ -2867,7 +3032,7 @@ fn rt_t03_h18_c01_10_inconsistent_operation_journal() {
 #[test]
 fn rt_t03_h19_c02_01_missing_socket_confirmation() {
     let (input, mut obs)=release_control();
-    obs.release_trace.remove(3);
+    obs.release_trace.remove(4);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
 }
 
@@ -2875,7 +3040,7 @@ fn rt_t03_h19_c02_01_missing_socket_confirmation() {
 #[test]
 fn rt_t03_h20_c02_02_missing_reservation_confirmation() {
     let (input, mut obs)=release_control();
-    obs.release_trace.remove(5);
+    obs.release_trace.remove(6);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
 }
 
@@ -2883,7 +3048,7 @@ fn rt_t03_h20_c02_02_missing_reservation_confirmation() {
 #[test]
 fn rt_t03_h21_c02_03_socket_before_request() {
     let (input, mut obs)=release_control();
-    obs.release_trace.swap(2,3);
+    obs.release_trace.swap(3,4);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("socket completion without owned successful request"));
 }
 
@@ -2891,7 +3056,7 @@ fn rt_t03_h21_c02_03_socket_before_request() {
 #[test]
 fn rt_t03_h22_c02_04_reservation_before_request() {
     let (input, mut obs)=release_control();
-    obs.release_trace.swap(4,5);
+    obs.release_trace.swap(5,6);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("reservation completion without owned successful request"));
 }
 
@@ -2901,7 +3066,7 @@ fn rt_t03_h23_c02_05_partial_before_grace() {
     let (mut input, mut obs)=release_control();
     input.proof_events[0].clients_done=false;
     let mut late=proof();late.at_ms=60_001;input.proof_events.push(late);
-    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event{p.clients_done=false;}
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[7].event{p.clients_done=false;}
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
 }
 
@@ -2909,7 +3074,7 @@ fn rt_t03_h23_c02_05_partial_before_grace() {
 #[test]
 fn rt_t03_h24_c02_06_unmatched_raw_proof() {
     let (input, mut obs)=release_control();
-    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event{p.clients_done=false;}
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[7].event{p.clients_done=false;}
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("unmatched proof observation"));
 }
 
@@ -2917,8 +3082,8 @@ fn rt_t03_h24_c02_06_unmatched_raw_proof() {
 #[test]
 fn rt_t03_h25_c02_07_late_without_restopping() {
     let (mut input, mut obs)=release_control();
-    input.late_start_ms=Some(10);let owner=obs.release_trace[0].owner.clone();
-    obs.release_trace.insert(6,ReleaseTrace{at_ms:10,owner,event:ReleaseEvent::LateStartObserved});
+    input.late_start_ms=Some(10);let owner=obs.release_trace[1].owner.clone();
+    obs.release_trace.insert(7,ReleaseTrace{at_ms:10,owner,event:ReleaseEvent::LateStartObserved});
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
 }
 
@@ -2926,7 +3091,7 @@ fn rt_t03_h25_c02_07_late_without_restopping() {
 #[test]
 fn rt_t03_h26_c02_08_mistimed_proof() {
     let (input, mut obs)=release_control();
-    obs.release_trace[6].at_ms=59_998;
+    obs.release_trace[7].at_ms=59_998;
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("proof arrival time mismatch"));
 }
 
@@ -2935,7 +3100,7 @@ fn rt_t03_h26_c02_08_mistimed_proof() {
 fn rt_t03_h27_c02_09_foreign_raw_scope() {
     let (mut input, mut obs)=release_control();
     input.proof_events[0].scope=Some(s("/other.slice"));
-    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event{p.scope=Some(s("/other.slice"));}
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[7].event{p.scope=Some(s("/other.slice"));}
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
 }
 
@@ -2945,7 +3110,7 @@ fn rt_t03_h28_c02_10_ambiguous_cgroup() {
     let (mut input, mut obs)=release_control();
     let raw=b"populated 0\npopulated 1\n".to_vec();
     input.proof_events[0].cgroup_events=Some(raw.clone());
-    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[6].event{p.cgroup_events=Some(raw);}
+    if let ReleaseEvent::ProofObserved(p)=&mut obs.release_trace[7].event{p.cgroup_events=Some(raw);}
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
 }
 
@@ -2970,9 +3135,9 @@ fn rt_t03_h30_c03_02_after_grace() {
 fn rt_t03_h31_c16_04_unknown_at_grace() {
     let (mut input, mut obs)=release_control();
     boundary_control(&mut input,&mut obs,60_000);
-    obs.release_trace.remove(7);
-    obs.release_trace[7].event=ReleaseEvent::SlotChanged(Slot::Quarantined);
-    obs.release_trace[8].event=ReleaseEvent::Reported(Release::Unknown,Some(Error::Deadline));
+    obs.release_trace.remove(8);
+    obs.release_trace[8].event=ReleaseEvent::SlotChanged(Slot::Quarantined);
+    obs.release_trace[9].event=ReleaseEvent::Reported(Release::Unknown,Some(Error::Deadline));
     obs.release=Release::Unknown;obs.slot=Slot::Quarantined;obs.error=Some(Error::TerminationUnknown);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Unknown),Ok(()));
 }
@@ -2981,14 +3146,18 @@ fn rt_t03_h31_c16_04_unknown_at_grace() {
 #[test]
 fn rt_t03_h32_c16_05_late_restop() {
     let (mut input, mut obs)=release_control();
-    input.late_start_ms=Some(10);let owner=obs.release_trace[0].owner.clone();
+    input.late_start_ms=Some(10);let owner=obs.release_trace[1].owner.clone();
     let rows=vec![(10,ReleaseEvent::LateStartObserved),
-        (11,ReleaseEvent::Operation(Call::StopUnit(s(UNIT)))),
-        (12,ReleaseEvent::Operation(Call::InspectCgroup(s(SLICE)))),
+        (11,ReleaseEvent::Operation{id:5,call:Call::StopUnit(s(UNIT))}),
+        (12,ReleaseEvent::Operation{id:6,call:Call::InspectCgroup(s(SLICE))}),
         (13,ReleaseEvent::SocketConfirmed(s(SOCKET))),
         (14,ReleaseEvent::ReservationConfirmed(s(SLICE)))];
-    drop(obs.release_trace.splice(6..6,rows.into_iter().map(|(at_ms,event)|ReleaseTrace{at_ms,owner:owner.clone(),event})));
+    drop(obs.release_trace.splice(7..7,rows.into_iter().map(|(at_ms,event)|ReleaseTrace{at_ms,owner:owner.clone(),event})));
     obs.calls.extend([Call::StopUnit(s(UNIT)),Call::InspectCgroup(s(SLICE))]);
+    obs.operation_starts.extend([
+        OperationStart{id:5,at_ms:11,owner:owner.clone(),call:Call::StopUnit(s(UNIT))},
+        OperationStart{id:6,at_ms:12,owner:owner.clone(),call:Call::InspectCgroup(s(SLICE))},
+    ]);
     obs.stop_requests.push((s(UNIT),11));
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
 }
@@ -3116,7 +3285,7 @@ fn rt_t03_h47_c16_08_limited_cause() {
 fn rt_t03_h48_c01_11_early_report_time() {
     let (input,mut obs)=release_control();
     let mut report=obs.release_trace.pop().unwrap();report.at_ms=5;obs.completed_ms=5;
-    obs.release_trace.insert(6,report);
+    obs.release_trace.insert(7,report);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("report before confirmed proof or ready"));
 }
 
@@ -3124,7 +3293,133 @@ fn rt_t03_h48_c01_11_early_report_time() {
 #[test]
 fn rt_t03_h49_c02_11_snapshot_before_completion() {
     let (input,mut obs)=release_control();
-    let mut completion=obs.release_trace.remove(3);completion.at_ms=59_999;
-    obs.release_trace.insert(6,completion);
+    let mut completion=obs.release_trace.remove(4);completion.at_ms=59_999;
+    obs.release_trace.insert(7,completion);
     assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("accepted incomplete release evidence"));
+}
+
+/// RT-T03-H50 / RR02: complete ordinary owned cleanup, with every actual
+/// operation start represented in both independent records in order.
+#[test]
+fn rt_t03_h50_cleanup_valid() {
+    let (mut input,mut obs)=release_control();
+    input.initial_cause=None;obs.original_cause=None;
+    obs.release_trace.last_mut().unwrap().event=ReleaseEvent::Reported(Release::Confirmed,None);
+    let owner=obs.release_trace[0].owner.clone();
+    obs.calls.push(Call::InspectUnit(s(UNIT)));
+    obs.operation_starts.push(OperationStart{id:9,at_ms:5,owner:owner.clone(),
+        call:Call::InspectUnit(s(UNIT))});
+    obs.release_trace.insert(7,ReleaseTrace{at_ms:5,owner,
+        event:ReleaseEvent::Operation{id:9,call:Call::InspectUnit(s(UNIT))}});
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
+}
+
+/// Synthetic independent observations of one client already in flight at
+/// the cleanup boundary. Equal timestamps do not hide actual start order.
+fn inflight_control()->(CleanupInput,CleanupObserved) {
+    let (mut input,mut obs)=release_control();
+    input.http_waiting=true;
+    let owner=obs.release_trace[0].owner.clone();
+    obs.calls.insert(0,Call::Http(Api::Completion));
+    obs.operation_starts.insert(0,OperationStart{id:9,at_ms:0,owner:owner.clone(),
+        call:Call::Http(Api::Completion)});
+    obs.release_trace.insert(0,ReleaseTrace{at_ms:0,owner,
+        event:ReleaseEvent::Operation{id:9,call:Call::Http(Api::Completion)}});
+    (input,obs)
+}
+
+/// RT-T03-H51 / RR02: a result from an HTTP call already in flight can
+/// arrive after stop. Its independently observed discard is not a new call.
+/// Check both arrival before complete proof and after an UNKNOWN report.
+#[test]
+fn rt_t03_h51_inflight_arrival() {
+    let (input,mut obs)=inflight_control();
+    let owner=obs.release_trace[0].owner.clone();
+    obs.release_trace.insert(8,ReleaseTrace{at_ms:5,owner,
+        event:ReleaseEvent::HttpFinished{id:9,api:Api::Completion,disposition:HttpDisposition::Discarded}});
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
+
+    // An unfinished client cannot justify CONFIRMED. The external observer
+    // may later see the discarded result without extending the report time
+    // or changing UNKNOWN/QUARANTINED.
+    let (mut input,mut obs)=inflight_control();
+    input.proof_events[0].at_ms=60_000;input.proof_events[0].clients_done=false;
+    for row in &mut obs.release_trace[8..] {row.at_ms=60_000;}
+    let ReleaseEvent::ProofObserved(raw)=&mut obs.release_trace[8].event else {panic!("control proof row missing");};
+    raw.at_ms=60_000;raw.clients_done=false;
+    obs.release_trace.remove(9);
+    obs.release_trace[9].event=ReleaseEvent::SlotChanged(Slot::Quarantined);
+    obs.release_trace[10].event=ReleaseEvent::Reported(Release::Unknown,Some(Error::Deadline));
+    obs.release=Release::Unknown;obs.slot=Slot::Quarantined;obs.completed_ms=60_000;
+    obs.error=Some(Error::TerminationUnknown);
+    let owner=obs.release_trace[0].owner.clone();
+    obs.release_trace.push(ReleaseTrace{at_ms:60_001,owner,
+        event:ReleaseEvent::HttpFinished{id:9,api:Api::Completion,disposition:HttpDisposition::Discarded}});
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Unknown),Ok(()));
+}
+
+/// Negative RR02 control: a fresh call after stop is present in *all* start
+/// observations. It must be rejected for the prohibited operation itself,
+/// not for a missing record, a fixture panic, or absent product binding.
+fn reject_new_cleanup_call(call:Call) {
+    let (input,mut obs)=release_control();
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
+    let owner=obs.release_trace[0].owner.clone();
+    obs.calls.push(call.clone());
+    obs.operation_starts.push(OperationStart{id:9,at_ms:5,owner:owner.clone(),call:call.clone()});
+    obs.release_trace.insert(7,ReleaseTrace{at_ms:5,owner,
+        event:ReleaseEvent::Operation{id:9,call}});
+    assert_eq!(verify_operation_journal(&obs.calls,&obs.operation_starts,&obs.release_trace),Ok(()));
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),
+        Err("new load or HTTP operation during cleanup"));
+}
+
+/// RT-T03-H52 / RR02: new GET /health after stop.
+#[test]
+fn rt_t03_h52_poststop_health() {reject_new_cleanup_call(Call::Http(Api::Health));}
+/// RT-T03-H53 / RR02: new GET /props after stop.
+#[test]
+fn rt_t03_h53_poststop_props() {reject_new_cleanup_call(Call::Http(Api::Props));}
+/// RT-T03-H54 / RR02: new POST /apply-template after stop.
+#[test]
+fn rt_t03_h54_poststop_template() {reject_new_cleanup_call(Call::Http(Api::ApplyTemplate));}
+/// RT-T03-H55 / RR02: new POST /tokenize after stop.
+#[test]
+fn rt_t03_h55_poststop_tokenize() {reject_new_cleanup_call(Call::Http(Api::Tokenize));}
+/// RT-T03-H56 / RR02: new POST /completion after stop.
+#[test]
+fn rt_t03_h56_poststop_completion() {reject_new_cleanup_call(Call::Http(Api::Completion));}
+/// RT-T03-H57 / RR02: new service creation during abnormal cleanup.
+#[test]
+fn rt_t03_h57_poststop_create() {reject_new_cleanup_call(Call::CreateUnit(s(UNIT)));}
+
+/// RT-T03-H58 / RR02: the former filtered comparison could omit an actual
+/// HTTP start. Test both directions of the full comparison independently.
+#[test]
+fn rt_t03_h58_unjournaled_begin() {
+    // Actual call and start spy see a new HTTP call, but release journal omits it.
+    let (input,mut obs)=release_control();
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
+    let owner=obs.release_trace[0].owner.clone();
+    obs.calls.push(Call::Http(Api::Completion));
+    obs.operation_starts.push(OperationStart{id:9,at_ms:5,owner,
+        call:Call::Http(Api::Completion)});
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("operation journal mismatch"));
+
+    // Only the independent raw call list sees the prohibited call. This
+    // reproduces the original filtered-list counterexample directly.
+    let (input,mut obs)=release_control();
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
+    obs.calls.push(Call::Http(Api::Completion));
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("operation journal mismatch"));
+
+    // Reverse direction: even a permitted owned read-only inspection seen
+    // by the causal journal cannot be absent from the independent start log.
+    let (input,mut obs)=release_control();
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Ok(()));
+    let owner=obs.release_trace[0].owner.clone();
+    obs.release_trace.insert(7,ReleaseTrace{at_ms:5,owner,
+        event:ReleaseEvent::Operation{id:9,call:Call::InspectUnit(s(UNIT))}});
+    assert_eq!(verify_release_trace(&input,&obs.release_trace,Release::Confirmed,Some(obs.completed_ms),None,None),Ok(()));
+    assert_eq!(verify_cleanup_evidence(&input,&obs,Release::Confirmed),Err("operation journal mismatch"));
 }

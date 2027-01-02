@@ -58,6 +58,15 @@ REINFORCEMENT = [
     "rt_t03_h47_c16_08_limited_cause",
     "rt_t03_h48_c01_11_early_report_time",
     "rt_t03_h49_c02_11_snapshot_before_completion",
+    "rt_t03_h50_cleanup_valid",
+    "rt_t03_h51_inflight_arrival",
+    "rt_t03_h52_poststop_health",
+    "rt_t03_h53_poststop_props",
+    "rt_t03_h54_poststop_template",
+    "rt_t03_h55_poststop_tokenize",
+    "rt_t03_h56_poststop_completion",
+    "rt_t03_h57_poststop_create",
+    "rt_t03_h58_unjournaled_begin",
 ]
 COUNTS = {"A01":7,"A02":15,"A03":6,"A04":12,"A05":9,"A06":15,"A07":9,"A08":12,"A09":12,"A10":17,"A11":111,"A12":10,"A13":11,"A14":2,"A15":14,"A16":12,"A17":31,"A18":9,"A19":10,"A20":13,"A21":10,"A22":10,"A23":5}
 
